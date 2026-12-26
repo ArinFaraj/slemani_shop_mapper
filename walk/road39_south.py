@@ -163,3 +163,71 @@ OUT = ["Bakery with its shutters down (between Harem and Road 37)", "The shut sh
 # the picture was later extended to the east: every x above is counted from the old left edge
 SHIFT = 5073
 STREETS = [(a, x + SHIFT, n) for a, x, n in STREETS]; S = [(k, n, t, l, x + SHIFT, y, o) for k, n, t, l, x, y, o in S]
+
+# ---------- 26 Dec 2026: every sign looked at again in the newest photos (15 Oct 2026, a few 19 Aug), Kurdish and Arabic names read by Claude, for Rawaz to check ----------
+FA = {"shop": "fabric"}; DO = {"amenity": "doctors", "healthcare": "doctor"}; ph = lambda *n: ";".join(P + q for q in n)
+S += [("SK29", "", D, "1", 83071 + SHIFT - 65, 410, dict(ku=1, n=K)), ("SK30", "", D, "1", 83071 + SHIFT - 130, 410, dict(ku=1, n=K))]   # the long grey sign over the pharmacy names three doctors
+_ck = lambda n: dict(ck=1, n=n); _ok = lambda n="": dict(ck=0, n=n)
+READ = {
+ "S01": ("شیرینی جۆڵای نوێ", _ok("OSM has it already, so this updates that point.")), "S02": ("نەخۆشخانەی ڤێتنەری ڤێت پلەس", _ok()),
+ "S03": ("", dict(lv="0")), "S04": ("", dict(lv="0", ck=0, n="The white and black building. Cavalli has a second building 60 m west, and both signs were still up on 15 October 2026.")),
+ "S05": ("", dict(lv="0", ck=0, n="The board on the door gives a floor each to men, women and children, so it's one big clothes shop.")),
+ "SK01": ("صالۆن زەیتون", _ok("A hairdresser for women, by its logo.")), "S06": ("الملكية الأردنية", _ok()),
+ "SK02": ("کۆمپانیای ڕێگای گەشتڤان", dict(ck=0, tags=T, pic="@i9k1425", n="I read this name from the sign above Royal Jordanian. Check the spelling.")),
+ "S07": ("کلینیکی جوانکاری کاڤاڵی", dict(lv="0", ck=0, n="The dark building next to Jersey Shop.")),
+ "S09": ("پەڕاوگەی B&B", dict(ck=1, tags={"shop": "stationery"}, n="The pole sign says stationery and printing. Is it in the glass building between Jersey Shop and Asya Travel?")),
+ "S11": ("بێست زەمان فۆن", _ok()), "S14": ("بەیک فۆر می بای ڕێناس", _ok("A cake shop. The white board next door is theirs too.")),
+ "S15": ("ئاڵای زانست", _ok()), "SK04": ("نوسینگەی گوڵی جوان", _ok()), "SK05": ("پزیشکی ددان د. کۆچیار ڕۆستەم", dict(ck=0, ph=ph("770 381 3636"), n="I read this name from the tooth sign on the pole. The door is between Manolia and Onex.")),
+ "S18": ("", _ok("Gent's barber and ladies salon.")), "S19": ("", dict(lv="0")), "S20": ("", _ck("Can people pay bills here? Then keep payment centre. If it's only the company's office, pick Company office.")),
+ "SK06": ("سەنتەری بینایی", _ok("I read this name from the sign. Hengst is only the filter brand.")), "SK07": ("کلینیکی پسپۆڕی ددان د. ڕەوا جەمال عەبدول", _ck("I read this name from the red sign. Which floor?")),
+ "S22": ("جیهانی نێرگەلەی ئەکسەرای", _ok()), "SK08": ("الشرقية المتحدة", _ck("I read this name from the sign. What do they do?")), "S23": ("جبال زون", dict(kl="ar", ck=1, n="The windows were covered with iPhone posters in October 2026. Is it still open?")),
+ "S25": ("ئەدیلا", dict(name="Adela Boutique", ck=0, ph=ph("770 183 0404"), tags=C | {"clothes": "women"}, two=1, more="website=https://www.instagram.com/adela.suli/", n="OSM has it as tags on the building. Add it here, then use the correction that takes the shop tags off the building.")),
+ "S26": ("", _ck("The board by the stairs also names د. دەرون سعید. Which floor?")), "S27": ("ئارایشتگای تانیا بیوتی", _ck("Board by the stairs. Which floor?")), "S28": ("فڕنی سەمون و شیرینی سیتی ستار", _ok()),
+ "S29": ("ئێف ئێس", dict(name="FS Commando", ck=1, n="What does it sell?")), "S30": ("لوکسۆر گرووپ", dict(name="Luxor Group", ck=0, tags=O, pic="@8Au", n="The gold sign is under the second-floor windows.")),
+ "S32": ("کۆمپانیای أعالي السحاب", dict(kl="ckb", ck=0, n="Lifts and escalators, says the sign.")), "S33": ("", _ck("Can people pay bills here? Then keep payment centre. If it's only an office, pick Company office.")),
+ "S34": ("خالد النقشبندي", dict(kl="ar")), "SK09": ("د. تیشکۆ غفور فرج", _ok("I read this name from the sign. His specialty is too small to read.")), "S35": ("ئەیتیز", _ck("New since August 2026. Café, restaurant or fast food?")),
+ "S102": ("کۆمپانیای بێشکان", dict(lv="1", ck=0, n="On the side of the corner building, which carries the same name.")),
+ "S36": ("کۆمەڵەی ڕۆژ", dict(lv="0", n="For people with disabilities, says the sign.")), "SK10": ("بەڕێوبەرایەتی گشتی ئاوەدانکردنەوە و نیشتەجێکردنی سلێمانی", _ok("The board also names the directorate under it. Check the spelling.")),
+ "SK11": ("جیهانی جگەرە", dict(lv="0", ck=0, n="Kiosk for cigarettes, hookah tobacco and phone cards.")), "S38": ("", _ok("OSM has the point 19 m too far east. This moves it into its building.")), "S39": ("بستنی نعمت", dict(kl="fa", n="The sign is in Persian.")),
+ "SK12": ("هێزی هاوبەش", dict(name="HB", lv="1", ck=1, n="I read this from the upstairs windows. What do they do?")), "S40": ("تۆپ دیزاین", dict(ck=1, tags={"office": "engineer"}, n="The sign seems to say engineering consultants. Which floor?")),
+ "S43": ("", dict(ck=1, n="Sign on the west side of MQ's building. Which floor, and what do they do?")), "S44": ("", dict(lv="0")), "S45": ("دۆلفین سی", _ck("Food stand under a tent, by the statue. A fixed place, or only sometimes there?")),
+ "S46": ("دۆندرمەی گوڵان", _ok()), "SK13": ("کۆمپانیای دراگۆن", dict(ck=0, tags={"office": "lawyer"}, n="Scales and a gavel on the window, and contracts in the text, so a law office. Check the spelling.")),
+ "S47": ("کۆمپانیای ئامشۆ", _ok()), "S48": ("کۆمپانیای بایۆلاب", dict(lv="1", ck=0, n="Supplies for laboratories, says the blue sign above Amsho. Their other sign is on the ground floor next door.")),
+ "S50": ("", _ok()), "S53": ("مکتب رويل", dict(kl="ar")), "S55": ("", dict(ck=1, ph=ph("770 800 0143", "771 989 4524"), n="Still open?")),
+ "SK14": ("ئاڵای نەورۆز تیلیکۆم", dict(name="Newroz Telecom, Fastlink", ck=0, n="I read this name from the sign. Check the spelling.")), "S56": ("سەرتاشخانەی زانا", _ok()), "S57": ("کافتریای شەوانی پاییز", _ok()),
+ "S58": ("نوسینگەی میرانی حاجی یاسین", dict(name="Miran Car Rental")), "SK15": ("کۆمپانیای کاخان", _ok("Lit £ and $ signs in the window.")), "S59": ("فڕنی صمونی حجری یارا", _ok("Stone-oven bread. The orange banner says Yara Oven.")),
+ "SK16": ("فرۆشگا و شیرەمەنی هانا", _ok("Yoghurt, cheese and cream, says the sign.")), "S60": ("", _ck("FlyErbil and Star Air share this ground floor. Two offices, or one travel agency? If it's one, leave the other out.")), "S61": ("", _ck("The same office as FlyErbil?")),
+ "SK17": ("کۆمپانیای عەقاراتی شای بابان", dict(ck=1, tags=E, n="Real-estate company, says the sign. Ground floor or upstairs?")), "S63": ("", _ck("Which floor?")), "SK18": ("د. تاژان عوسمان بەرزنجی", _ok("I read this name from the sign.")),
+ "SK19": ("نریمان احمد رشید", _ck("Lawyer's board by the stairs, next to Reza's. Which floor?")), "SK20": ("کوتاڵی گەڵا", _ok("The sign says fabric. Finished dresses stand in the window.")),
+ "SK21": ("ماجد 3", dict(kl="ar", ck=0, n="The logo says Majd Brand Vape.")), "SK22": ("علي مدريد", _ok()), "S65": ("کڵاود تراڤڵ", _ok()), "SK24": ("کۆمپانیای عقاراتی موڵکی سلێمانی", _ok("I read this name from the sign.")),
+ "S68": ("فرۆشگای پرۆست", _ok("CHIVAS is the biggest word on the sign, but the shop calls itself Prost Shop. Keep or shorten the English name.")), "S69": ("", _ok("Spelled like this on the sign. Vases, glass and china in the window.")), "S71": ("", _ck("What do they sell?")), "S73": ("أزياء الأميرات", _ok()), "S74": ("", {}),
+ "S77": ("دایمۆند", dict(ck=0, tags={"shop": "interior_decoration"}, n="Wallpaper, wall panels, ceilings and parquet, says the green side sign.")), "S78": ("حازم عبود", dict(kl="ar", ck=0, n="OSM has this shop tagged as a hostel. This makes it cosmetics and takes the hostel tag off.")),
+ "S79": ("", _ok("Snooker and billiards. The sign is on the second-floor balcony.")), "S83": ("", dict(ck=0, tags={"amenity": "training"}, n="The posters list languages, management and communication courses.")), "S85": ("شادمان فاشیۆن", _ok("OSM has it already, so this updates that point.")),
+ "S87": ("", _ck("Curly writing on both sides of the building: Amina, Anika or Anita? And which floor?")), "S88": ("", _ck("Beauty courses, it seems. Which floor?")), "S92": ("", {}), "S93": ("ووشە فۆن", {}),
+ "S94": ("کۆمپانیای دڵی گەرمیان", dict(name="Dli Garmian Company", more="brand=Shyaw", ck=0, n="Ice cream and dairy maker. Its brand, Shyaw, is on the upstairs windows.")), "S96": ("ئارایشتگەی گۆڵد", {}), "SK25": ("کلینیکی پزیشکی ددانی د. محمد احمد حاجی", dict(name="Dr. Mohammed Haji Dental Clinic", ck=0, n="I read this name from the windows.")),
+ "SK26": ("كاف للأزياء", _ok()), "SK27": ("دەرمانخانەی چناران", _ok()), "SK28": ("د. یوسف جمال گوڵەیی", dict(ck=0, ph=ph("773 153 6363", "751 151 6363"), tags=DO | {"healthcare:speciality": "dermatology"}, n="Skin doctor. The long grey sign over the pharmacy names three doctors: he's the one on the right.")),
+ "SK29": ("د. تروسکە فەرەیدون مجید", dict(ck=0, ph=ph("773 153 6363"), n="Dentist, in the middle of the long grey sign over the pharmacy.")), "SK30": ("د. تێشوو فەرەیدون مجید", dict(ck=0, ph=ph("773 153 6363"), n="Dentist, on the left of the long grey sign over the pharmacy. Check the spelling.")),
+ "S97": ("", dict(ck=0, tags=DO | {"healthcare:speciality": "dermatology"}, n="Skin clinic of د. گوڵاڵە قادر کۆکۆیی, says the sign.")), "S100": ("", dict(n="Its sign was still up on 15 October 2026.")), "S101": ("", dict(lv="0")),
+}
+GONE = ["S99", "SK03", "S37", "S49", "S67", "S84", "SK23"]   # MAAD Center is in OSM on its building; SK03 is Bake for me's own board; the rest show no name
+OUT += ["MAAD Center (in OSM already, on its building)", "Red kiosk, no sign (between Harem and Road 37)", "Blue logo of a woman's head next to Suli Outdoor, no name", "Travel agency left of موڵکی سلێمانی, no name seen", "Beauty posters above Organic Juices, no name", "Office with drawings of buildings, left of Ngin Boutique, no name readable"]
+CLOSED = []   # the street picture here is from August and October 2026, and every shop in it was still there on 15 October
+def _pic(q):   # "@i9k1425": that drive's photo nearest to that place along the road; "@8Au": the photo of its building
+    import json
+    if not str(q).startswith("@"): return q
+    if q == "@8Au": return json.load(open("walk/south_building_photos.json"))["City Star"][0]
+    return min((abs(v[1] - float(q[4:])), i) for i, v in json.load(open("walk/south_2026_frames.json")).items() if v[0][:3] == q[1:4])[1]
+def _read():
+    for k, name, tags, lv, x, y, o in S:
+        if k in GONE: continue
+        ku, c = READ.get(k, ("", {})); c = dict(c); r = (k, c.pop("name", name), c.pop("tags", tags), c.pop("lv", lv), x, y); o = {**o, **c}
+        if "pic" in o: o["pic"] = _pic(o["pic"])
+        if ku: o["kn"] = ku; o["n"] = o.get("n", "").replace(K, "I read this name from the sign. Check the spelling.").strip()
+        assert not (o.get("n") or "").startswith(K), k
+        yield (*r, {**o, "cd": "2026-08-19" if k == "SK05" else "2026-10-15"})   # the newest photo in which the shop can be seen
+assert not (set(READ) | set(GONE)) - {q[0] for q in S}, (set(READ) | set(GONE)) - {q[0] for q in S}
+S = list(_read())
+FIXES = [
+ {"name": "Adela Boutique: only on its point", "why": "OSM has Adela's shop tags on the whole building with Rossana in it. Upload the Adela shop first. This then takes the shop tags off the building, so Adela isn't there twice.", "on": 0, "pic": "1377580891013431", "items": [{"t": "way", "id": 1076985003, "v": 5, "set": {k: None for k in ("name", "shop", "clothes", "phone", "website")}}]},
+ {"name": "Valan collection: not there any more?", "why": "Payo's building still has the shop tags of Valan collection from 2021. No Valan sign shows in the photos from 2025 and 2026. Tick this if it has gone.", "on": 0, "pic": "1632817724859988", "items": [{"t": "way", "id": 1008750470, "v": 6, "set": {k: None for k in ("name", "shop", "clothes", "operator", "phone", "website")}}]},
+]
