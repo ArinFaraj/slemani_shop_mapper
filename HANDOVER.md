@@ -28,8 +28,8 @@ Jobs "osm shops and streets", "shop signs", "front photos", "sign crops". `after
 1. Put `buildings_read.json` in `data/s198/`, run `python3 check_buildings.py s198`, then compare it with `data/s198/fronts/` building by building. Floors are the likeliest mistakes. Correct the file.
 2. Add the road to `roads.js` on `main` with the id `s198`, so that it matches `data/s198/`. Its line is section 198 in `sections.json`; write it to `data/s198/road.geojson`.
 3. `bash fetch.sh "osm shops and streets" "45.3939 35.5761 45.4006 35.5813" "s198"` for everything OpenStreetMap has around it.
-4. Street picture for each side (`playbook/1-prepare.md`). The pages need it, and the widths come from it. Best drives: 15 Oct 2026 (both sides, wide), 28 Jul and 31 Oct (nearer).
-5. Draft the outlines (`playbook/2-buildings.md`), check them on Mapbox and against the side streets, publish both sides, and only then ask the mapper to look.
+4. Outlines: `playbook/draw-buildings.md`. Prepared for section 198; Gemini fills in `outline.json`. Compare it with the satellite picture block by block.
+5. Put `outlines.geojson` on the Buildings page for both sides. The page still expects a street picture per side: either make one (15 Oct 2026 is the best drive) or let the page do without.
 
 ## Traps we fell into
 - Mapillary gives two camera directions. `compass_angle` is the car's and wrong for side windows; use `computed_compass_angle`.

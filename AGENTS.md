@@ -11,7 +11,7 @@ This project maps the shops of Slemani (Sulaymaniyah) in OpenStreetMap from stre
 - Never push to `main` or `tools`. Make your own branch and open a pull request into the branch you started from. If you can't open one, push the branch and say its name.
 - Never change `.github/`, `*.html`, `*.js`, or files of another road.
 - Never invent anything. A name, letter or digit you can't read stays empty and is marked as not sure. A gap is fine, a wrong name is not.
-- Never copy from Google Maps or any other map or website, and don't search the web for the shops. Use only the pictures in this repo.
+- Never copy from Google Maps or any other map or website, and don't search the web for the shops. Use only the pictures in this repo. One exception: for `playbook/draw-buildings.md` you read the satellite picture in OpenStreetMap's own editor, through the links in `satellite.md`.
 
 ## Always
 - Look at the pictures themselves. If you can't see pictures, say so at once and stop.

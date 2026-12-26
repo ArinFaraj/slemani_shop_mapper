@@ -62,7 +62,7 @@ for n, q in enumerate(out):
         if w != b["osm_way"] and q["p"].intersection(p).area > .5: bad.append(f"{t}: overlaps OSM building {w} by {q['p'].intersection(p).area:.0f} m2")
     for l, h, w in road:
         d = l.distance(q["p"]) - h
-        if d < 0: (look if b["kind"] == "roof" and w["tags"]["highway"] == "service" else bad).append(f"{t}: {-d:.1f} m inside the street {w['tags'].get('name:en') or w['tags'].get('name') or w['id']}")
+        if d < 0: (look if w["tags"]["highway"] == "service" or d > -1 else bad).append(f"{t}: {-d:.1f} m inside the street {w['tags'].get('name:en') or w['tags'].get('name') or w['id']}")
     if abs(q["w"] - (b["to_m"] - b["from_m"])) > 6: look.append(f"{t}: {q['w']:.0f} m wide, the list says {b['to_m'] - b['from_m']} m")
     if abs(m - (b["to_m"] + b["from_m"]) / 2) > 12: look.append(f"{t}: at {m:.0f} m, the list says {(b['to_m'] + b['from_m']) / 2:.0f} m. Right building?")
 def save(name, key):

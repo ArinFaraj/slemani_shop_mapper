@@ -13,7 +13,7 @@ Every road has an entry in `roads.js` on `main`. Run the tools with `ROAD=<id>` 
 | Step | Page | Who |
 |---|---|---|
 | 1 Choose the road, fetch photos and Mapillary's shop signs | `playbook/1-prepare.md` | GitHub jobs, then Claude |
-| 2 Buildings: described from photos first, then drawn | `playbook/describe-buildings.md`, `playbook/2-buildings.md` | Gemini or another AI describes, Claude checks and drafts, the mapper checks and uploads |
+| 2 Buildings: described from photos first, then measured on the satellite picture and drawn by a script | `playbook/describe-buildings.md`, `playbook/draw-buildings.md`, `playbook/2-buildings.md` | Gemini or another AI describes and measures, Claude checks, the mapper checks and uploads |
 | 3 Shops: cut the signs out of Mapillary first, read them, only then look for gaps | `playbook/3-signs.md`, `playbook/read-signs.md` | Gemini or another AI reads, Claude checks |
 | 4 Page, tests, publish | `playbook/4-pages.md` | Claude |
 | 5 After an upload | `playbook/5-after-upload.md` | one command |
