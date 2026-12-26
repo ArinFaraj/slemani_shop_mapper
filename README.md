@@ -35,3 +35,10 @@ Before uploading, the page reads OSM again. A shop that already seems to be mapp
 
 A street is ready when Mapillary has daylight photos of both sides and of the view ahead from at least two different days, and is still being filmed. Usable means at least one day. The map only counts photos: it can't see roadworks, glare or a parked bus.
 
+## Help map a street
+
+Anyone who maps in OpenStreetMap and reads Kurdish and Arabic can soon take a street of their own, with their own Claude account: see [Help map a street](CONTRIBUTING.md). The second road, Galawezh, is the trial.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The street photos and the pictures made from them are CC BY-SA 4.0 (Mapillary contributors), and the map data is ODbL (© OpenStreetMap contributors).
