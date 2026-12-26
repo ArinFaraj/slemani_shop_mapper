@@ -1032,8 +1032,8 @@ async function send(ok, now, comment) {
 
   setBg(MBX.key() && load("ssm_bbg", "Mapbox") === "Mapbox" ? "Mapbox" : "Bing");
   view(roofs);
+  draw();                                                   // first the card, which takes room from the map, then fit the buildings into what's left
   fitAll();
-  draw();
 
   let rt;
   addEventListener("resize", () => {
