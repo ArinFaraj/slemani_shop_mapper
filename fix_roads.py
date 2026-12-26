@@ -1,7 +1,7 @@
 """26 Dec 2026, after Rawaz saw in the 3D editor that corner buildings stand in the side streets. Two causes, told apart with the street picture (width of every opening) and Mapbox (where the asphalt is):
 1. Four blocks stand about 3 m too far west along Jamal Erfan. Their outlines were fitted to the Mapbox roofs with one lean for every floor, but the shops' tall ground floors make the roofs lean further. Block and shops move together.
 2. 117-16, 111-46 and 111-48 are drawn beside their asphalt (Bing 2013): the first stretch of the line moves, the buildings stay. On 113-22 and 113-2 only the end moves about 1 m; 113-22 can't go further, because the outline of Bakhtyari Mosque is in the way.
-Writes shop_mapper/fix.json for the buildings page, and data/road_shift.json for shops_into_buildings.py."""
+Writes shop_mapper/fix.json for the buildings page."""
 import json, math
 from shapely.geometry import LineString, Point, Polygon
 A = json.load(open("data/osm_now.json")); L = json.load(open("data/osm_lines.json")); MLAT, mlon = 110950, 111320 * math.cos(math.radians(35.56))
@@ -45,4 +45,3 @@ if __name__ == "__main__":
            {"id": "side-streets", "title": "the line of five side streets", "button": "Move the street lines", "short": "Here the buildings are right, but the lines of 117-16, 113-22, 111-46, 111-48 and 113-2 run too close to them.",
             "text": "This moves the first stretch of 117-16, 111-46 and 111-48 sideways by 2 to 4 m, onto the asphalt in the Mapbox picture, and the ends of 113-22 and 113-2 by about 1 m. No building moves. Jamal Erfan itself keeps its shape.", "comment": "Slemani: put the first stretch of 117-16, 113-22, 111-46, 111-48 and 113-2 on the asphalt at Jamal Erfan street (39)", "v": v(ST, st), "nodes": st, "ways": {}, "gone": {"way": [], "node": []}, "img": "south/fix_streets.webp"}]
     json.dump(OUT, open("shop_mapper/fix.json", "w"), separators=(",", ":"), ensure_ascii=False)
-    json.dump({"south": {"Italian + Nemat": 2.5}}, open("data/road_shift.json", "w"))
