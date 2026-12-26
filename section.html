@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slemani Shop Mapper: section</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="mapbox.js"></script>
+<style>
+:root{--bg:#17191e;--panel:#1f2229;--line:#363b46;--fg:#f1f2f4;--mut:#a3a9b5;--acc:#3f86f5;--ok:#1f9d55;--warn:#f0b429;--sel:#ffe14d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 360px;grid-template-areas:"head head" "map card"}
+header{grid-area:head;display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+.sp{flex:1}
+.b,select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px;white-space:nowrap}
+a.b{color:inherit;text-decoration:none;text-align:center}
+.b.pri{background:var(--acc);border-color:var(--acc);font-weight:600}
+.b.ok{background:var(--ok);border-color:var(--ok);font-weight:600}
+.b.on{border-color:var(--sel);color:var(--sel)}
+.b:disabled{opacity:.45;cursor:default}
+#mapBox{grid-area:map;position:relative;min-height:180px}
+#map{position:absolute;inset:0;background:#0d0e11}
+#map .leaflet-control-attribution{font-size:10px}
+#view{position:absolute;left:8px;top:8px;z-index:900;display:flex}
+#view .b{background:#17191ee6;padding:8px 12px;font-size:14px;border-radius:0}
+#view .b:first-child{border-radius:9px 0 0 9px}
+#view .b:last-child{border-radius:0 9px 9px 0;border-left:0}
+#low{position:absolute;left:8px;bottom:32px;z-index:900;display:flex;gap:8px}
+#undo:disabled{display:none}
+#low .b{background:#17191ee6;padding:8px 12px;font-size:14px}
+#bgs{display:flex}
+#bgs .b:first-child{border-radius:9px 0 0 9px}
+#bgs .b:last-child{border-radius:0 9px 9px 0;border-left:0}
+.h{width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}
+.h::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--sel);border:3px solid #1b1400;box-shadow:0 0 0 1px #fff}
+.lab{background:#000b;color:#fff;border:0;box-shadow:none;font-size:13px;font-weight:600;padding:0 5px;border-radius:5px}
+.lab::before{display:none}
+.lab.sel{background:var(--sel);color:#1b1400}
+.lab small{font-weight:400;font-size:12px;margin-left:5px}
+.lab.osm{background:#0b4b57d9;font-weight:400;font-size:12px}
+#card{grid-area:card;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:auto;padding:12px;gap:9px}
+#card h1{font-size:19px;margin:0;line-height:1.25}
+#card p{margin:0}
+.mut{color:var(--mut);font-size:14px}
+.note{padding:7px 10px;border-left:3px solid var(--warn);background:var(--panel);font-size:15px}
+.note.in{border-left-color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>.b{flex:1 1 auto;min-width:max-content;padding-left:10px;padding-right:10px}
+.f{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;align-items:center}
+.f.top{align-items:flex-start}
+.f.top>span{padding-top:8px}
+.f>span{color:var(--mut);font-size:14px}
+#card select,#card input[type="text"],#card input:not([type]){width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px}
+#fl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#fl button{padding:8px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#fl .on{background:var(--acc);border-color:var(--acc);font-weight:600}
+#coRow{display:flex;gap:8px;align-items:center}
+#coPick{width:42px;height:40px;padding:2px;background:var(--panel);border:1px solid var(--line);border-radius:8px;flex:none}
+#co{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#co button{width:32px;height:32px;border-radius:8px;border:2px solid var(--line);padding:0}
+#co button.on{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+#co button[data-c=""]{background:linear-gradient(to top right,var(--panel) 47%,#d0312d 47% 53%,var(--panel) 53%)}
+#tab{border-collapse:collapse;width:100%;font-size:15px}
+#tab th{font-weight:400;color:var(--mut);font-size:13px;text-align:right;padding:2px 0 4px}
+#tab td{text-align:right;padding:5px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+#tab td:first-child,#tab th:first-child{text-align:left}
+#tab i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.pics{display:flex;gap:6px;flex-wrap:wrap}
+.pics .b{padding:5px 10px;font-size:13px}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 14px;border-radius:10px;display:none;z-index:3000;max-width:min(560px,92vw);width:max-content}
+dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(560px,94vw);max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:20px;outline:none}
+dialog p,dialog ol{margin:0 0 12px}
+dialog input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;margin-top:4px}
+#sum{list-style:none;padding:0;margin:0 0 12px}
+#sum li{border-top:1px solid var(--line);padding:6px 0;margin:0}
+#sum small{display:block;color:var(--mut);word-break:break-word}
+@media(max-width:760px){
+  #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"head" "map" "card"}
+  header{flex-wrap:wrap;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+  header #selBld{order:-1;flex:1 1 calc(100% - 96px);min-width:0}
+  header #prev,header #next{order:-1}
+  header .b,header select{padding:8px 10px}
+  header .sp{display:none}
+  header #bUp,header a.b{flex:1 0 auto;text-align:center}
+  #view .b,#low .b{padding:6px 10px;font-size:13px}
+  #card{border-left:0;border-top:1px solid var(--line);max-height:44dvh;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));gap:7px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="b" id="prev" aria-label="Previous building">‹</button>
+    <select id="selBld" aria-label="Building in this section"></select>
+    <button class="b" id="next" aria-label="Next building">›</button>
+    <span class="sp"></span>
+    <a class="b" href="buildings.html">Road 39</a>
+    <button class="b pri" id="bUp" disabled>Upload</button>
+  </header>
+  <div id="mapBox">
+    <div id="map"></div>
+    <div id="view" role="group" aria-label="Where to draw the outlines">
+      <button class="b" id="vR">On the roofs</button>
+      <button class="b" id="vG">As in OSM</button>
+    </div>
+    <div id="low">
+      <button class="b" id="undo" disabled>Undo</button>
+      <span id="bgs" role="group" aria-label="Satellite picture">
+        <button class="b" id="bM">Mapbox</button>
+        <button class="b" id="bB">Bing</button>
+      </span>
+    </div>
+  </div>
+  <section id="card"></section>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+
+// Section building reviewer and uploader. Uses the OSM token stored by buildings.html (same origin).
+const CONFIG = {
+  OSM_URL: "https://www.openstreetmap.org",
+  API_URL: "https://api.openstreetmap.org",
+  TOKEN_KEY: "ssm_osm_token",
+  MAX_PER_CS: 60,
+  OVERLAP_M2: 0.5,
+  NODE_REUSE_M: 0.3,
+  SHARED_M: 0.15,
+  MAPBOX_WEST_PER_FLOOR_M: 0.42
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("This browser isn't saving your work. Upload before closing the page.", 7000); } };
+function toast(m, ms = 3500) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = "none"), ms); }
+function dialog(html, ok) {
+  const d = $("dlg");
+  d.innerHTML = html;
+  const h = d.querySelector("h2");
+  if (h) { h.tabIndex = -1; h.autofocus = true; }
+  d.showModal();
+  d.scrollTop = 0;
+  d.querySelectorAll("[data-x]").forEach((b) => (b.onclick = () => d.close()));
+  const o = d.querySelector("[data-ok]");
+  if (o && ok) o.onclick = () => { d.close(); ok(); };
+}
+
+const KINDS = [
+  ["commercial", "Shops, clinics or offices mixed"],
+  ["retail", "One shop, or only shops"],
+  ["hotel", "Hotel or motel"],
+  ["apartments", "Apartments"],
+  ["residential", "Residential"],
+  ["house", "House"],
+  ["office", "Office"],
+  ["roof", "Roof / canopy"],
+  ["construction", "Under construction"],
+  ["yes", "Building, type unknown"]
+];
+const COLOURS = {
+  white: "#f5f5f5", beige: "#e3d6b8", yellow: "#f2c94c", orange: "#e8894a",
+  brown: "#8a5a3c", red: "#d0312d", grey: "#8d9199", black: "#26272b",
+  blue: "#4a86d8", turquoise: "#3fc3bd", green: "#3f9a55", purple: "#7046a0"
+};
+const COL = { up: "#a3a9b5", q: "#2fd07a", no: "#6b7180", look: "#f0b429", new: "#5b9bff" };
+
+const sid = new URLSearchParams(location.search).get("s") || "s198";
+const SAVE_KEY = "ssm_section_" + sid;
+
+let B = [];              // buildings in this section
+let sel = null;          // currently selected building
+let picIdx = 0;          // currently viewed photo index for selected building
+let roofs = load("ssm_bview", "roof") !== "ground";
+let bg = "";
+let osm = [];            // existing OSM buildings from last readOsm
+let undo = [];
+let uploading = false;
+let refLat = 35.579, refLon = 45.397, street = "", openNotes = [];
+
+// ---------- local planar geometry in metres ----------
+const MLAT = 110950;
+const mlon = () => 111320 * Math.cos(refLat * Math.PI / 180);
+const xy = (ll) => [(ll[1] - refLon) * mlon(), (ll[0] - refLat) * MLAT];
+const distM = (a, b) => { const p = xy(a), q = xy(b); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+const polyArea = (pts) => {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    s += a[0] * b[1] - b[0] * a[1];
+  }
+  return Math.abs(s) / 2;
+};
+
+// Ear-clipping triangulation + Sutherland-Hodgman triangle-triangle overlap for exact area of any simple polygons
+function ccw(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    s += a[0] * b[1] - b[0] * a[1];
+  }
+  return s < 0 ? [...pts].reverse() : [...pts];
+}
+function ptInTri(p, a, b, c) {
+  const s1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+  const s2 = (c[0] - b[0]) * (p[1] - b[1]) - (c[1] - b[1]) * (p[0] - b[0]);
+  const s3 = (a[0] - c[0]) * (p[1] - c[1]) - (a[1] - c[1]) * (p[0] - c[0]);
+  return s1 >= -1e-9 && s2 >= -1e-9 && s3 >= -1e-9;
+}
+function triangulate(raw) {
+  const pts = ccw(raw.filter((p, i, a) => {
+    const q = a[(i + 1) % a.length];
+    return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6;
+  }));
+  const tris = [];
+  if (pts.length < 3) return tris;
+  const idx = pts.map((_, i) => i);
+  let guard = idx.length * idx.length + 10;
+  while (idx.length > 3 && guard-- > 0) {
+    let clipped = false;
+    for (let i = 0; i < idx.length; i++) {
+      const a = pts[idx[(i - 1 + idx.length) % idx.length]];
+      const b = pts[idx[i]];
+      const c = pts[idx[(i + 1) % idx.length]];
+      const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (cross <= 1e-9) continue;
+      let any = false;
+      for (let j = 0; j < idx.length; j++) {
+        if (j === (i - 1 + idx.length) % idx.length || j === i || j === (i + 1) % idx.length) continue;
+        if (ptInTri(pts[idx[j]], a, b, c)) { any = true; break; }
+      }
+      if (!any) { tris.push([a, b, c]); idx.splice(i, 1); clipped = true; break; }
+    }
+    if (!clipped) break;
+  }
+  if (idx.length === 3) tris.push([pts[idx[0]], pts[idx[1]], pts[idx[2]]]);
+  return tris;
+}
+function clipConvex(subject, clip) {
+  let out = subject;
+  for (let i = 0; i < clip.length && out.length; i++) {
+    const a = clip[i], b = clip[(i + 1) % clip.length];
+    const side = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    const inp = out;
+    out = [];
+    for (let j = 0; j < inp.length; j++) {
+      const p = inp[j], q = inp[(j + 1) % inp.length], sp = side(p), sq = side(q);
+      if (sp >= 0) out.push(p);
+      if ((sp >= 0) !== (sq >= 0)) {
+        const t = sp / (sp - sq);
+        out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+      }
+    }
+  }
+  return out.length >= 3 ? polyArea(out) : 0;
+}
+function overlapAreaM2(llA, llB) {
+  const a = llA.map(xy), b = llB.map(xy);
+  // Fast bounding-box reject
+  let ax0 = Infinity, ay0 = Infinity, ax1 = -Infinity, ay1 = -Infinity;
+  for (const p of a) { if (p[0] < ax0) ax0 = p[0]; if (p[1] < ay0) ay0 = p[1]; if (p[0] > ax1) ax1 = p[0]; if (p[1] > ay1) ay1 = p[1]; }
+  let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+  for (const p of b) { if (p[0] < bx0) bx0 = p[0]; if (p[1] < by0) by0 = p[1]; if (p[0] > bx1) bx1 = p[0]; if (p[1] > by1) by1 = p[1]; }
+  if (ax1 <= bx0 || bx1 <= ax0 || ay1 <= by0 || by1 <= ay0) return 0;
+  const tA = triangulate(a), tB = triangulate(b);
+  let total = 0;
+  for (const ta of tA) for (const tb of tB) total += clipConvex(ta, tb);
+  return total;
+}
+
+// ---------- roof-lean projection ----------
+function floorShiftLL(lat, lv, kind) {
+  const n = kind === "roof" ? 0 : (Number(lv) || 2);
+  if (!roofs || !n) return [0, 0];
+  if (bg === "Bing") {
+    const moved = MBX.move([lat, refLon], "Bing", n);
+    return [moved[0] - lat, moved[1] - refLon];
+  }
+  // Mapbox in this section: roof appears 0.42 m further west per floor than ground walls
+  return [0, (-CONFIG.MAPBOX_WEST_PER_FLOOR_M * n) / (111320 * Math.cos(lat * Math.PI / 180))];
+}
+// a shared corner leans with the tallest building that has it, so neighbours stay joined on the roofs too
+function cornerShift(ll) {
+  let n = 0;
+  for (const o of B) if (o.pts.some((p) => distM(p, ll) < CONFIG.SHARED_M)) n = Math.max(n, o.t === "roof" ? 0 : Number(o.lv) || 2);
+  return n ? floorShiftLL(ll[0], n, "") : [0, 0];
+}
+function displayRing(b, r = roofs) {
+  return b.pts.map((p) => { const [y, x] = r ? cornerShift(p) : [0, 0]; return [p[0] + y, p[1] + x]; });
+}
+function displayOsmRing(o) {
+  if (!roofs) return o.ll;
+  const lv = Number(o.tags["building:levels"]) || (o.tags.building === "roof" ? 0 : 2);
+  const [dLat, dLon] = floorShiftLL(o.ll[0][0], lv, o.tags.building);
+  return o.ll.map((p) => [p[0] + dLat, p[1] + dLon]);
+}
+
+// ---------- building state & tags ----------
+const cls = (b) => (b.st === "up" ? "up" : b.st === "q" ? "q" : b.st === "no" ? "no" : (b.guess || !b.lvOk || b.why) ? "look" : "new");
+const open = (b) => !b.st;
+const fixed = (b) => b.st === "up";
+const flLabel = (b) => (b.lv ? `${b.lv}${b.lvOk ? "" : "?"} fl` : "? fl");
+
+function tagsOf(b) {
+  const t = { building: b.t || "yes" };
+  if (b.lv && b.lvOk) t["building:levels"] = String(b.lv);
+  if (b.c) t["building:colour"] = b.c;
+  if (b.ph) t.mapillary = b.ph;
+  if (b.nm) t.name = b.nm;
+  if (b.note) t.note = b.note;                              // where it is, for any other mapper
+  return t;
+}
+
+function save() {
+  const out = {};
+  for (const b of B) {
+    out[b.id] = {
+      src: b.src, pts: b.pts, t: b.t, lv: b.lv, lvOk: b.lvOk, c: b.c,
+      nm: b.nm, ph: b.ph, st: b.st, way: b.way, cs: b.cs, why: b.why
+    };
+  }
+  store(SAVE_KEY, { v: 1, b: out });
+}
+
+function snap() {
+  undo.push(JSON.stringify({
+    b: B.map((b) => ({ id: b.id, pts: b.pts, t: b.t, lv: b.lv, lvOk: b.lvOk, c: b.c, nm: b.nm, ph: b.ph, st: b.st, why: b.why })),
+    s: sel ? sel.id : null
+  }));
+  if (undo.length > 40) undo.shift();
+  $("undo").disabled = false;
+}
+
+$("undo").onclick = () => {
+  if (uploading) return;
+  const raw = undo.pop();
+  if (!raw) return;
+  const p = JSON.parse(raw);
+  const byId = new Map(p.b.map((x) => [x.id, x]));
+  for (const b of B) {
+    if (b.st === "up") continue;
+    const prev = byId.get(b.id);
+    if (prev) Object.assign(b, { pts: prev.pts, t: prev.t, lv: prev.lv, lvOk: prev.lvOk, c: prev.c, nm: prev.nm, ph: prev.ph, st: prev.st, why: prev.why });
+  }
+  sel = B.find((b) => b.id === p.s) || null;
+  $("undo").disabled = !undo.length;
+  save();
+  draw();
+};
+
+// Shared corner lookup & movement (moves ALL buildings sharing that ground corner)
+function sharedCorners(b, vi) {
+  const origin = b.pts[vi];
+  const matches = [];
+  for (const o of B) {
+    for (let j = 0; j < o.pts.length; j++) {
+      if (distM(o.pts[j], origin) < CONFIG.SHARED_M) matches.push([o, j]);
+    }
+  }
+  return matches;
+}
+
+function moveCorner(b, vi, newGroundLL) {
+  const matches = sharedCorners(b, vi);
+  if (matches.some(([o]) => fixed(o))) return false;
+  for (const [o, j] of matches) {
+    o.pts[j] = [newGroundLL[0], newGroundLL[1]];
+    if (o.st === "q") o.st = "";
+  }
+  return matches;
+}
+
+// ---------- map ----------
+const quad = (x, y, z) => { let q = ""; for (let i = z; i > 0; i--) q += ((x >> (i - 1)) & 1) + 2 * ((y >> (i - 1)) & 1); return q; };
+const map = L.map("map", { zoomControl: false, maxZoom: 23, zoomSnap: 0.25, preferCanvas: false }).setView([35.579, 45.397], 19);
+map.attributionControl.setPrefix(false);
+L.control.zoom({ position: "topright" }).addTo(map);
+const bing = L.tileLayer("", { maxZoom: 23, maxNativeZoom: 19, attribution: "Bing Maps Aerial, © OpenStreetMap contributors" });
+bing.getTileUrl = (c) => `https://ecn.t${(c.x + c.y) % 4}.tiles.virtualearth.net/tiles/a${quad(c.x, c.y, c.z)}.jpeg?g=1`;
+
+let mbx = null;
+function setBg(n) {
+  if (n === "Mapbox" && !MBX.key()) return MBX.setup(() => setBg("Mapbox"));
+  if (n === bg) return;
+  bing.remove();
+  if (mbx) mbx.remove();
+  mbx = null;
+  bg = n;
+  store("ssm_bbg", n);
+  if (n === "Mapbox") {
+    mbx = MBX.layer(23, () => {
+      toast("Mapbox isn't sending its picture just now, so this is Bing.", 8000);
+      setBg("Bing");
+    }).addTo(map).bringToBack();
+  } else {
+    bing.addTo(map).bringToBack();
+  }
+  for (const [i, k] of [["bM", "Mapbox"], ["bB", "Bing"]]) {
+    $(i).classList.toggle("on", k === n);
+    $(i).setAttribute("aria-pressed", String(k === n));
+  }
+  if (B.length) { drawOld(); drawShapes(); drawGrips(); card(); }
+}
+$("bM").onclick = () => setBg("Mapbox");
+$("bB").onclick = () => setBg("Bing");
+
+const oldLayer = L.layerGroup().addTo(map);
+const shapesLayer = L.layerGroup().addTo(map);
+const gripsLayer = L.layerGroup().addTo(map);
+const polys = new Map();
+
+function drawOld() {
+  oldLayer.clearLayers();
+  const upWays = new Set(B.filter((b) => b.st === "up" && b.way).map((b) => b.way));
+  for (const o of osm) {
+    if (upWays.has(o.id)) continue;
+    L.polygon(displayOsmRing(o), { color: "#37d0e6", weight: 1.5, fillOpacity: 0.06, dashArray: "4 4" })
+      .bindTooltip("In OSM" + (o.tags.name ? ": " + esc(o.tags.name) : ""), { permanent: map.getZoom() >= 20, direction: "bottom", className: "lab osm" })
+      .addTo(oldLayer);
+  }
+}
+
+function drawShapes() {
+  shapesLayer.clearLayers();
+  polys.clear();
+  const z = map.getZoom(), far = z < 18;
+  for (const b of B) {
+    const k = cls(b), c = COL[k];
+    const p = L.polygon(displayRing(b), {
+      color: b === sel ? "#ffe14d" : c,
+      weight: b === sel ? 3 : far ? 1.5 : 2,
+      fillColor: c,
+      fillOpacity: b === sel ? 0.12 : far ? 0.55 : k === "q" ? 0.28 : 0.14,
+      dashArray: !far && k === "no" ? "5 5" : null
+    }).addTo(shapesLayer);
+    polys.set(b, p);
+    p.on("click", (e) => { L.DomEvent.stop(e); select(b); });
+    if (z >= 18.25) {
+      p.bindTooltip(`${esc(b.id)}${z >= 19.5 ? `<small>${esc(flLabel(b))}</small>` : ""}`, {
+        permanent: true, direction: "center", className: "lab" + (b === sel ? " sel" : "")
+      });
+    }
+  }
+}
+
+function drawGrips() {
+  gripsLayer.clearLayers();
+  const b = sel;
+  if (!b || fixed(b)) return;
+  const ring = displayRing(b);
+  ring.forEach((ll, vi) => {
+    const dLat = ll[0] - b.pts[vi][0], dLon = ll[1] - b.pts[vi][1];
+    const m = L.marker(ll, {
+      draggable: true, autoPan: false, zIndexOffset: 900,
+      icon: L.divIcon({ className: "", html: '<div class="h"></div>', iconSize: [0, 0] })
+    }).addTo(gripsLayer);
+    let linked = null;
+    m.on("dragstart", () => {
+      linked = sharedCorners(b, vi);
+      if (linked.some(([o]) => fixed(o))) {
+        linked = null;
+        toast("This corner belongs to a building that's already uploaded");
+        return;
+      }
+      snap();
+    });
+    m.on("drag", () => {
+      if (!linked) { m.setLatLng(displayRing(b)[vi]); return; }
+      const pos = m.getLatLng();
+      const groundLL = [pos.lat - dLat, pos.lng - dLon];
+      for (const [o, j] of linked) {
+        o.pts[j] = [groundLL[0], groundLL[1]];
+        if (o.st === "q") o.st = "";
+        const poly = polys.get(o);
+        if (poly) poly.setLatLngs(displayRing(o));
+      }
+    });
+    m.on("dragend", () => {
+      if (!linked) { m.setLatLng(displayRing(b)[vi]); return; }
+      const countMoved = new Set(linked.map(([o]) => o.id)).size;
+      linked = null;
+      save();
+      draw();
+      if (countMoved > 1) toast(`Moved shared corner in ${countMoved} buildings`, 2500);
+    });
+  });
+}
+
+function view(r) {
+  roofs = r;
+  store("ssm_bview", r ? "roof" : "ground");
+  $("vR").classList.toggle("on", r);
+  $("vG").classList.toggle("on", !r);
+  $("vR").setAttribute("aria-pressed", String(r));
+  $("vG").setAttribute("aria-pressed", String(!r));
+  if (B.length) {
+    if (sel) map.fitBounds(L.latLngBounds(displayRing(sel)).pad(0.6), { animate: false, maxZoom: 21.5 });
+    drawOld();
+    drawShapes();
+    drawGrips();
+  }
+}
+$("vR").onclick = () => view(true);
+$("vG").onclick = () => {
+  view(false);
+  toast("This is where the outlines go in OSM (on the ground). On Mapbox, roofs show about 0.42 m west per floor.", 5500);
+};
+
+// ---------- card ----------
+function card() {
+  const c = $("card"), b = sel;
+  if (!b) {
+    const good = B.filter((x) => open(x) && cls(x) === "new");
+    const look = B.filter((x) => open(x) && cls(x) === "look");
+    const ready = B.filter((x) => x.st === "q");
+    const up = B.filter((x) => x.st === "up");
+    const no = B.filter((x) => x.st === "no");
+    const left = good.length + look.length;
+    const dot = (k) => `<i style="background:${COL[k]}"></i>`;
+    c.innerHTML = `
+      <h1>${esc(street || "Section")}, ${esc(sid)}</h1>
+      ${MBX.key() ? "" : `<div class="note"><p style="margin:0 0 8px">You can show Mapbox Satellite here using your token.</p><button class="b" id="mb">Set up Mapbox</button></div>`}
+      <p>${left ? `${left} building${left === 1 ? "" : "s"} to check` : "All checked"}</p>
+      <table id="tab">
+        <tr><th></th><th>${dot("new")}Good</th><th>${dot("look")}Look</th><th>${dot("q")}Ready</th><th>${dot("up")}In OSM</th></tr>
+        <tr><td>All (${B.length})</td><td>${good.length}</td><td>${look.length}</td><td>${ready.length}</td><td>${up.length}</td></tr>
+      </table>
+      ${no.length ? `<p class="mut">${no.length} left out.</p>` : ""}
+      ${openNotes.map((n) => `<div class="note">${esc(n)}</div>`).join("")}
+      <p class="mut">Tap a building on the map to check its photo, tags and corners. Blue ones look good; amber ones need a closer look.</p>
+      <div class="row">
+        ${good.length ? `<button class="b ok" id="allGood">All good ones are right (${good.length})</button>` : ""}
+        ${left ? `<button class="b" id="nxtLook">Next: ${look.length ? `${look.length} to look at` : `${good.length} good`}</button>` : ""}
+      </div>`;
+    if ($("mb")) $("mb").onclick = () => setBg("Mapbox");
+    if ($("allGood")) $("allGood").onclick = () => {
+      snap();
+      good.forEach((x) => (x.st = "q"));
+      save();
+      draw();
+      toast(`${good.length} ready to upload${look.length ? `, ${look.length} still to look at` : ""}`);
+    };
+    if ($("nxtLook")) $("nxtLook").onclick = () => nextBuilding(true);
+    return;
+  }
+
+  const f = fixed(b);
+  const areaM2 = Math.round(polyArea(b.pts.map(xy)));
+  const pic = b.photos[picIdx] || b.ph || "";
+  const mlyLink = pic ? `<a href="https://www.mapillary.com/app/?pKey=${esc(pic)}&focus=photo" target="_blank" rel="noopener" style="color:inherit">Open photo in Mapillary</a>` : "";
+  const photoHtml = pic
+    ? `<iframe title="The front, from the street" src="https://www.mapillary.com/embed?image_key=${esc(pic)}&style=photo" style="border:0;border-radius:9px;width:100%;height:200px;flex:none"></iframe>
+       <p class="mut">${mlyLink}${b.photos.length > 1 ? ` · Photo ${picIdx + 1} of ${b.photos.length}. The one you see here goes into OSM` : ""}</p>
+       ${b.photos.length > 1 ? `<div class="pics">${b.photos.map((p, i) => `<button class="b${i === picIdx ? " on" : ""}" data-pi="${i}">${i === 0 ? "Wide" : `Photo ${i + 1}`}</button>`).join("")}</div>` : ""}`
+    : `<p class="mut">No Mapillary photo listed.</p>`;
+
+  const kindOpts = KINDS.some(([v]) => v === b.t) ? KINDS : [[b.t, b.t], ...KINDS];
+  const flVals = ["?", 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  if (b.lv && !flVals.includes(Number(b.lv))) flVals.push(Number(b.lv));
+  const hexVal = /^#[0-9a-f]{6}$/i.test(b.c) ? b.c : (COLOURS[b.c] || "#8d9199");
+
+  const upNote = f
+    ? `<div class="note in"><p><b>Already in OSM ✓</b>${b.way ? ` Way ${esc(b.way)}: <a href="${CONFIG.OSM_URL}/way/${esc(b.way)}" target="_blank" rel="noopener" style="color:inherit">see tags</a> or <a href="${CONFIG.OSM_URL}/edit?editor=id&way=${esc(b.way)}" target="_blank" rel="noopener" style="color:inherit">edit in iD</a>.` : ""}</p>
+       <div class="row" style="margin-top:8px"><button class="b pri" id="nx2">Next to check</button><button class="b" id="back">All buildings</button></div></div>`
+    : "";
+
+  c.innerHTML = `
+    <h1>${esc(b.id)}${b.nm ? ` · <bdi>${esc(b.nm)}</bdi>` : ""}</h1>
+    <p class="mut">${b.note ? `${esc(b.note)}. ` : ""}~${areaM2} m² · ${esc(flLabel(b))}</p>
+    ${upNote}
+    ${photoHtml}
+    ${b.why ? `<div class="note">${esc(b.why)}</div>` : ""}
+    ${b.remark ? `<div class="note">${esc(b.remark)}</div>` : ""}
+    ${!f && b.guess ? `<p class="mut">Drag a yellow dot to move a corner. A shared corner moves in both buildings.</p>` : ""}
+    ${f ? "" : `
+      <label class="f"><span>Type</span>
+        <select id="kd">${kindOpts.map(([v, l]) => `<option value="${esc(v)}"${v === b.t ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      </label>
+      <div class="f top"><span>Floors</span>
+        <div>
+          <div id="fl">${flVals.map((n) => `<button data-n="${esc(n)}" class="${String(b.lv || "?") === String(n) ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
+          ${!b.lvOk && b.lv ? `<p class="mut" style="margin-top:4px">Not sure of ${esc(b.lv)} floors — tap ${esc(b.lv)} to confirm, or pick another number.</p>` : ""}
+        </div>
+      </div>
+      <div class="f top"><span>Colour</span>
+        <div>
+          <div id="coRow">
+            <input type="color" id="coPick" value="${esc(hexVal)}" aria-label="Pick front colour">
+            <input type="text" id="coIn" value="${esc(b.c || "")}" placeholder="e.g. #e2e2df or beige">
+          </div>
+          <div id="co" role="group" aria-label="Front colour presets">
+            ${["", ...Object.keys(COLOURS)].map((n) => `<button data-c="${esc(n)}" aria-label="${esc(n || "no colour")}" class="${(b.c || "") === n ? "on" : ""}" style="${n ? `background:${COLOURS[n]}` : ""}"></button>`).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="f top"><span>Name</span>
+        <div>
+          <input type="text" id="nmI" dir="auto" value="${esc(b.nm || "")}" placeholder="Only if the building has its own sign">
+          ${b.board && b.nm !== b.board ? `<p class="mut" style="margin-top:4px">Sign on building: <bdi>${esc(b.board)}</bdi> <button class="b" id="useBoard" style="padding:3px 8px;font-size:13px;margin-left:4px">Use sign</button></p>` : b.nm ? `<p class="mut" style="margin-top:4px"><button class="b" id="clrNm" style="padding:3px 8px;font-size:13px">Leave name blank</button></p>` : ""}
+        </div>
+      </div>
+      <div class="row">
+        <button class="b ok" id="yes">${b.st === "q" ? "Ready ✓" : "Looks right"}</button>
+        <button class="b" id="no">${b.st === "no" ? "Put it back" : "Leave out"}</button>
+        <button class="b" id="back">All</button>
+      </div>
+    `}`;
+
+  c.querySelectorAll("[data-pi]").forEach((btn) => {
+    btn.onclick = () => { picIdx = Number(btn.dataset.pi); if (!f) { snap(); b.ph = b.photos[picIdx]; save(); } card(); };
+  });
+  if ($("back")) $("back").onclick = () => { sel = null; draw(); };
+  if ($("nx2")) $("nx2").onclick = () => nextBuilding(false);
+  if (f) return;
+
+  $("kd").onchange = (e) => { snap(); b.t = e.target.value; save(); draw(); };
+  $("fl").onclick = (e) => {
+    const n = e.target.dataset.n;
+    if (!n) return;
+    snap();
+    if (n === "?") { b.lv = ""; b.lvOk = false; }
+    else { b.lv = Number(n); b.lvOk = true; }
+    save();
+    draw();
+  };
+  $("coPick").onchange = (e) => { snap(); b.c = e.target.value; save(); draw(); };
+  $("coIn").onchange = (e) => { const v = e.target.value.trim().toLowerCase(); if (v && !/^(#[0-9a-f]{6}|[a-z]+)$/.test(v)) { toast("A colour is a word like beige, or # and six digits"); return card(); } snap(); b.c = v; save(); draw(); };
+  $("co").onclick = (e) => {
+    const n = e.target.dataset.c;
+    if (n === undefined) return;
+    snap();
+    b.c = n;
+    save();
+    const y = c.scrollTop;
+    draw();
+    c.scrollTop = y;
+  };
+  $("nmI").onchange = (e) => { snap(); b.nm = e.target.value.trim(); save(); draw(); };
+  if ($("useBoard")) $("useBoard").onclick = () => { snap(); b.nm = b.board; save(); draw(); };
+  if ($("clrNm")) $("clrNm").onclick = () => { snap(); b.nm = ""; save(); draw(); };
+  $("yes").onclick = () => { snap(); b.st = "q"; b.why = ""; save(); nextBuilding(false); };
+  $("no").onclick = () => { snap(); b.st = b.st === "no" ? "" : "no"; save(); b.st ? nextBuilding(false) : draw(); };
+}
+
+function select(b) {
+  sel = b;
+  picIdx = Math.max(0, b.photos.indexOf(b.ph));
+  draw();
+  map.fitBounds(L.latLngBounds(displayRing(b)).pad(0.6), { animate: true, maxZoom: 21.5 });
+  $("card").scrollTop = 0;
+}
+
+function nextBuilding(preferAmber) {
+  const i = sel ? B.indexOf(sel) : -1;
+  const order = [...B.slice(i + 1), ...B.slice(0, i + 1)].filter(open);
+  const t = (preferAmber && order.find((x) => cls(x) === "look")) || order[0];
+  if (!t) { sel = null; draw(); return toast("All buildings in this section are checked"); }
+  select(t);
+}
+
+function step(d) {
+  if (!B.length) return;
+  if (!sel) { select(d > 0 ? B[0] : B[B.length - 1]); return; }
+  const i = (B.indexOf(sel) + d + B.length) % B.length;
+  select(B[i]);
+}
+
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("selBld").onchange = (e) => {
+  if (e.target.value === "all") { sel = null; draw(); fitAll(); return; }
+  const b = B.find((x) => x.id === e.target.value);
+  if (b) select(b);
+};
+map.on("click", () => { if (sel) { sel = null; draw(); } });
+map.on("zoomend", () => { if (B.length) { drawOld(); drawShapes(); } });
+
+function count() {
+  const q = B.filter((b) => b.st === "q").length;
+  $("bUp").textContent = q ? `Upload ${q}` : "Upload";
+  $("bUp").disabled = !q || uploading;
+  const e = $("selBld");
+  const left = B.filter(open).length;
+  e.innerHTML = `<option value="all">${esc(sid)} (${left} left of ${B.length})</option>` +
+    B.map((b) => {
+      const k = cls(b);
+      const tag = k === "up" ? "✓" : k === "q" ? "●" : k === "no" ? "×" : k === "look" ? "!" : "";
+      return `<option value="${esc(b.id)}">${tag ? tag + " " : ""}${esc(b.id)}${b.nm ? " · " + esc(b.nm) : ""}</option>`;
+    }).join("");
+  e.value = sel ? sel.id : "all";
+}
+
+function fitAll() {
+  if (!B.length) return;
+  map.fitBounds(L.latLngBounds(B.flatMap((b) => displayRing(b))).pad(0.05), { animate: false });
+}
+
+function draw() {
+  drawShapes();
+  drawGrips();
+  card();
+  count();
+  map.invalidateSize({ animate: false, pan: false });
+}
+
+// ---------- OSM API & upload (no login code; uses token from buildings.html) ----------
+function needLogin() {
+  dialog(
+    `<h2>Log in on the Road 39 page first</h2>
+     <p>This page uses your OpenStreetMap login from the Road 39 page. Open it, log in there, then come back here to upload.</p>
+     <div class="row"><button class="b" data-x>Close</button><a class="b pri" href="buildings.html">Open Road 39 page</a></div>`
+  );
+}
+
+async function api(method, path, body, token) {
+  const r = await fetch(`${CONFIG.API_URL}/api/0.6/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "text/xml" },
+    body
+  });
+  if (r.status === 401) {
+    const err = new Error("401");
+    err.status = 401;
+    throw err;
+  }
+  if (!r.ok) {
+    const err = new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+    err.status = r.status;
+    throw err;
+  }
+  return r.text();
+}
+
+async function readOsm(list) {
+  const pts = list.flatMap((b) => b.pts);
+  const lats = pts.map((p) => p[0]), lons = pts.map((p) => p[1]), m = 0.0003;
+  const url = `${CONFIG.API_URL}/api/0.6/map.json?bbox=${Math.min(...lons) - m},${Math.min(...lats) - m},${Math.max(...lons) + m},${Math.max(...lats) + m}`;
+  const r = await fetch(url, { cache: "no-store" });
+  if (!r.ok) throw new Error("OSM answered " + r.status);
+  const E = (await r.json()).elements || [];
+  const N = new Map(E.filter((e) => e.type === "node").map((e) => [e.id, e]));
+  const parts = new Map(E.filter((e) => e.type === "relation" && e.tags && e.tags.building).flatMap((e) => e.members.filter((m) => m.type === "way" && m.role !== "inner").map((m) => [m.ref, e.tags])));
+  return E
+    .map((w) => (w.type === "way" && !(w.tags && w.tags.building) && parts.has(w.id) ? { ...w, tags: parts.get(w.id) } : w))
+    .filter((w) => w.type === "way" && w.tags && w.tags.building && Array.isArray(w.nodes) && w.nodes.length >= 4 && w.nodes.every((n) => N.has(n)))
+    .map((w) => {
+      const nodes = w.nodes.map((id) => N.get(id));
+      const openNodes = nodes[0].id === nodes[nodes.length - 1].id ? nodes.slice(0, -1) : nodes;
+      return { id: w.id, version: w.version, tags: w.tags, nodes: openNodes, ll: openNodes.map((n) => [n.lat, n.lon]) };
+    });
+}
+
+function checkOverlap(list, now) {
+  const ok = [], held = [];
+  for (const b of list) {
+    let best = null;
+    for (const o of now) {
+      const ov = overlapAreaM2(b.pts, o.ll);
+      if (ov > CONFIG.OVERLAP_M2 && (!best || ov > best.ov)) best = { o, ov };
+    }
+    if (best) {
+      b.st = "";
+      b.why = `Held back: overlaps existing OSM building (way ${best.o.id}${best.o.tags.name ? `, "${best.o.tags.name}"` : ""}) by ${best.ov.toFixed(1)} m².`;
+      held.push({ b, o: best.o, ov: best.ov });
+    } else {
+      ok.push(b);
+    }
+  }
+  save();
+  return { ok, held };
+}
+
+// an outline that crosses itself, is tiny, or lies over a neighbour of this section can't go up
+function crosses(p) {
+  const n = p.length, o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+    if (i === 0 && j === n - 1) continue;
+    const a = p[i], b = p[i + 1], c = p[j], d = p[(j + 1) % n];
+    if (o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0) return true;
+  }
+  return false;
+}
+function badShape(b) {
+  const p = b.pts.map(xy);
+  if (crosses(p)) return "its outline crosses itself";
+  if (polyArea(p) < 10) return "its outline is tiny";
+  const o = B.find((x) => x !== b && x.st !== "no" && overlapAreaM2(b.pts, x.pts) > CONFIG.OVERLAP_M2);
+  return o ? `it lies over ${o.id}` : "";
+}
+
+function buildOsmChange(ok, now, cs) {
+  const placed = []; // { id, lat, lon }
+  const oldNodes = [];
+  const seenOld = new Set();
+  for (const o of now) {
+    for (const n of o.nodes) {
+      if (!seenOld.has(n.id)) { seenOld.add(n.id); oldNodes.push(n); }
+    }
+  }
+  let nid = 0, nodesXml = "", waysXml = "";
+  const tagXml = (t) => Object.entries(t).map(([k, v]) => `<tag k="${esc(k)}" v="${esc(v)}"/>`).join("");
+
+  function getNodeId(ll) {
+    // 1. Reuse a node already placed/reused in this changeset for a shared corner
+    for (const p of placed) {
+      if (distM([p.lat, p.lon], ll) < CONFIG.SHARED_M) return p.id;
+    }
+    // 2. Reuse an existing OSM building corner within 0.3 m instead of creating a new node
+    let nearest = null, bestD = CONFIG.NODE_REUSE_M;
+    for (const o of oldNodes) {
+      const d = distM([o.lat, o.lon], ll);
+      if (d < bestD) { bestD = d; nearest = o; }
+    }
+    if (nearest) {
+      placed.push({ id: nearest.id, lat: nearest.lat, lon: nearest.lon });
+      return nearest.id;
+    }
+    // 3. Create a new node
+    const id = -(++nid);
+    placed.push({ id, lat: ll[0], lon: ll[1] });
+    nodesXml += `<node id="${id}" changeset="${esc(cs)}" lat="${ll[0].toFixed(7)}" lon="${ll[1].toFixed(7)}"/>`;
+    return id;
+  }
+
+  ok.forEach((b, i) => {
+    const refs = b.pts.map(getNodeId).filter((id, idx, arr) => idx === 0 || id !== arr[idx - 1]);
+    if (refs.length > 1 && refs[refs.length - 1] === refs[0]) refs.pop();
+    refs.push(refs[0]);
+    const nd = refs.map((id) => `<nd ref="${id}"/>`).join("");
+    waysXml += `<way id="${-(i + 1)}" changeset="${esc(cs)}">${nd}${tagXml(tagsOf(b))}</way>`;
+  });
+
+  // Strictly <create> only — never <modify> or <delete>
+  return `<osmChange version="0.6" generator="Slemani Shop Mapper"><create>${nodesXml}${waysXml}</create></osmChange>`;
+}
+
+$("bUp").onclick = async () => {
+  if (uploading) return;
+  const token = load(CONFIG.TOKEN_KEY, null);
+  if (!token) return needLogin();
+
+  const allReady = B.filter((b) => b.st === "q");
+  if (!allReady.length) return;
+  const odd = allReady.map((b) => [b, badShape(b)]).filter(([, w]) => w);
+  if (odd.length) {
+    odd.forEach(([b, w]) => { b.st = ""; b.why = `Not uploaded: ${w}. Move its corners.`; });
+    save();
+    draw();
+    return dialog(`<h2>Look at these first</h2><ul id="sum">${odd.map(([b, w]) => `<li>${esc(b.id)}: ${esc(w)}</li>`).join("")}</ul><p>Nothing was uploaded.</p><div class="row"><button class="b pri" data-x>Close</button></div>`);
+  }
+  const batch = allReady.slice(0, CONFIG.MAX_PER_CS);
+  const extra = allReady.length - batch.length;
+
+  toast("Checking OSM for existing buildings…", 15000);
+  let now;
+  try {
+    now = osm = await readOsm(batch);
+  } catch (e) {
+    return toast("Couldn't check OSM, so nothing was uploaded: " + e.message, 7000);
+  }
+  $("toast").style.display = "none";
+
+  const { ok, held } = checkOverlap(batch, now);
+  drawOld();
+  draw();
+
+  if (!ok.length) {
+    const names = held.map((h) => esc(h.b.id)).join(", ");
+    return dialog(
+      `<h2>Nothing to upload</h2>
+       <p>Held back because OSM already has a building there: <b>${names}</b>.</p>
+       <div class="row"><button class="b pri" data-x>Close</button></div>`
+    );
+  }
+
+  const heldHtml = held.length
+    ? `<div class="note" style="margin-bottom:12px">Held back (overlaps OSM by &gt; ${CONFIG.OVERLAP_M2} m²): <b>${held.map((h) => esc(h.b.id)).join(", ")}</b></div>`
+    : "";
+  const extraHtml = extra
+    ? `<p class="mut">Uploading the first ${CONFIG.MAX_PER_CS} buildings in this changeset (${extra} more will stay ready for the next).</p>`
+    : "";
+  const defaultComment = `Add ${ok.length} building${ok.length === 1 ? "" : "s"}${street ? ` on ${street}` : ""}, Slemani: outlines from aerial imagery, floors and colours from street-level photos`;
+
+  dialog(
+    `<h2>Add ${ok.length} building${ok.length === 1 ? "" : "s"} to OSM?</h2>
+     <p>One changeset under your OSM account. Only new buildings are created.</p>
+     ${heldHtml}${extraHtml}
+     <ul id="sum">${ok.map((b) => `<li>${esc(b.id)}${b.nm ? ` · <bdi>${esc(b.nm)}</bdi>` : ""}<small>${esc(Object.entries(tagsOf(b)).map(([k, v]) => `${k}=${v}`).join(", "))}</small></li>`).join("")}</ul>
+     <label>Changeset comment<input id="fCom" value="${esc(defaultComment)}"></label>
+     <p></p>
+     <div class="row"><button class="b" data-x>Cancel</button><button class="b ok" data-ok>Upload to OSM</button></div>`,
+    () => send(ok, now, $("fCom").value.trim() || defaultComment)
+  );
+};
+
+async function send(ok, now, comment) {
+  const token = load(CONFIG.TOKEN_KEY, null);
+  if (!token) return needLogin();
+
+  uploading = true;
+  count();
+  toast("Uploading…", 30000);
+  let cs = "", sending = false, sent = false;
+
+  try {
+    now = osm = await readOsm(ok);
+    const { held } = checkOverlap(ok, now);
+    if (held.length) { toast(`Nothing was uploaded. OSM has a building now where ${held.map((h) => h.b.id).join(", ")} should go.`, 9000); return; }
+    const csTags = {
+      created_by: "Slemani Shop Mapper",
+      comment,
+      source: "Mapillary;Mapbox Satellite",
+      imagery_used: "Mapbox Satellite;Mapillary Images",
+      hashtags: "#SlemaniShopMapper"
+    };
+    const csXml = `<osm><changeset>${Object.entries(csTags).map(([k, v]) => `<tag k="${esc(k)}" v="${esc(v)}"/>`).join("")}</changeset></osm>`;
+    cs = (await api("PUT", "changeset/create", csXml, token)).trim();
+    sending = true;
+    const diffText = await api("POST", `changeset/${cs}/upload`, buildOsmChange(ok, now, cs), token);
+    sent = true;
+    const doc = new DOMParser().parseFromString(diffText, "text/xml");
+    ok.forEach((b, i) => {
+      const node = doc.querySelector(`way[old_id="${-(i + 1)}"]`);
+      b.st = "up";
+      b.cs = cs;
+      b.why = "";
+      b.way = node ? Number(node.getAttribute("new_id")) : 0;
+    });
+    undo = [];
+    $("undo").disabled = true;
+    save();
+    toast(`Uploaded ${ok.length} building${ok.length === 1 ? "" : "s"}. Changeset ${cs}.`, 9000);
+  } catch (e) {
+    if (e.status === 401) {
+      $("toast").style.display = "none";
+      needLogin();
+    } else if (sent) {
+      toast(`Uploaded in changeset ${cs}, but the page couldn't record it: ${e.message}`, 12000);
+    } else if (sending && !e.status) {
+      toast(`The connection dropped during changeset ${cs}. Look at your OSM history first before uploading again.`, 12000);
+    } else {
+      toast("Upload failed, nothing was changed in OSM: " + e.message, 12000);
+    }
+  } finally {
+    if (cs) api("PUT", `changeset/${cs}/close`, "", token).catch(() => {});
+    uploading = false;
+    sel = null;
+    draw();
+    readOsm(B).then((o) => { osm = o; drawOld(); }).catch(() => {});
+  }
+}
+
+// ---------- startup ----------
+(async () => {
+  if (!/^[a-zA-Z0-9_-]+$/.test(sid)) {
+    $("card").innerHTML = `<h1>Invalid section</h1><p class="note">Section name may only contain letters, numbers, - and _.</p>`;
+    return;
+  }
+  document.title = `Slemani Shop Mapper: ${sid}`;
+
+  let fc;
+  try {
+    const r = await fetch(`sections/${sid}.geojson`, { cache: "no-cache" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    fc = await r.json();
+  } catch (e) {
+    $("card").innerHTML = `<h1>Section ${esc(sid)}</h1><p class="note">Couldn't load sections/${esc(sid)}.geojson (${esc(e.message)}).</p>`;
+    return;
+  }
+
+  street = String(fc.street || "");
+  openNotes = Array.isArray(fc.open) ? fc.open.map(String) : [];
+  const saved = (load(SAVE_KEY, null) || {}).b || {};
+  B = (fc.features || [])
+    .filter((f) => f && f.geometry && f.geometry.type === "Polygon" && f.geometry.coordinates && f.geometry.coordinates[0])
+    .map((f, idx) => {
+      const p = f.properties || {};
+      const raw = f.geometry.coordinates[0];
+      const ring = raw.length > 1 && raw[0][0] === raw[raw.length - 1][0] && raw[0][1] === raw[raw.length - 1][1] ? raw.slice(0, -1) : raw;
+      const pts = ring.map(([lon, lat]) => [lat, lon]);
+      const photos = Array.isArray(p.photos) ? p.photos.filter(Boolean).map(String) : [];
+      const b = {
+        id: String(p.id || `B${idx + 1}`),
+        side: String(p.side || ""),
+        order: Number.isFinite(p.order) ? p.order : idx,
+        guess: !!p.guess,
+        t: String(p.building || "yes"),
+        lv: p["building:levels"] != null && p["building:levels"] !== "" ? Number(p["building:levels"]) : "",
+        lvOk: !!p.levels_sure,
+        c: String(p["building:colour"] || ""),
+        board: String(p.board || ""),
+        nm: String(p.board || ""),
+        remark: String(p.remark || ""),
+        note: String(p.note || ""),
+        src: JSON.stringify(pts),
+        photos,
+        ph: photos[0] || "",
+        pts,
+        st: "",
+        way: 0,
+        cs: "",
+        why: ""
+      };
+      const s = saved[b.id];
+      if (s && (s.src === b.src || s.st === "up")) {         // the outline in the file was corrected since: start this building afresh
+        if (Array.isArray(s.pts) && s.pts.length >= 3) b.pts = s.pts;
+        if (s.t) b.t = s.t;
+        if (s.lv !== undefined) b.lv = s.lv;
+        if (s.lvOk !== undefined) b.lvOk = !!s.lvOk;
+        if (s.c !== undefined) b.c = s.c;
+        if (s.nm !== undefined) b.nm = s.nm;
+        if (s.ph !== undefined) b.ph = s.ph;
+        if (s.st !== undefined) b.st = s.st;
+        if (s.way) b.way = s.way;
+        if (s.cs) b.cs = s.cs;
+        if (s.why !== undefined) b.why = s.why;
+      }
+      return b;
+    });
+
+  if (B.length) {
+    const allPts = B.flatMap((b) => b.pts);
+    refLat = allPts.reduce((a, p) => a + p[0], 0) / allPts.length;
+    refLon = allPts.reduce((a, p) => a + p[1], 0) / allPts.length;
+  }
+
+  setBg(MBX.key() && load("ssm_bbg", "Mapbox") === "Mapbox" ? "Mapbox" : "Bing");
+  view(roofs);
+  fitAll();
+  draw();
+
+  let rt;
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { map.invalidateSize(); }, 150);
+  });
+
+  if (B.length) {
+    readOsm(B).then((o) => { osm = o; drawOld(); }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
