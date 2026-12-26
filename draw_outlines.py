@@ -2,8 +2,8 @@
 """Draws the building outlines of a section from numbers read off the satellite picture (playbook/draw-buildings.md). Nobody places a corner by hand.
   python3 draw_outlines.py s198
 Reads data/s198/outline.json (the readings) and buildings_read.json (floors, colours). Writes outlines.geojson (on the ground, for OSM) and outlines_roofs.geojson (on the roofs, to lay over the satellite picture)."""
-import json, statistics, subprocess, sys
-from shapely.geometry import LineString, Polygon
+import json, math, statistics, sys
+from shapely.geometry import LineString, Point, Polygon
 from section_geo import Line, lonlat, xy
 sid = sys.argv[1]; D = f"data/{sid}/"; G = Line(sid); O = json.load(open(D + "outline.json")); L = {(b["side"], b["order"]): b for b in json.load(open(D + "buildings_read.json"))}
 A = json.load(open(f"data/around_{sid}.json")); N = {n["id"]: xy(n["lon"], n["lat"]) for n in A if n["type"] == "node"}; W = [w for w in A if w["type"] == "way" and w.get("tags") and all(i in N for i in w["nodes"])]
@@ -50,6 +50,15 @@ for B in O["own"]:
     if not pts: todo.append(f"{side} {i}: corners not read yet"); continue
     d = lean(side, pts[0][0], L[side, i]["floors"]); put(side, i, [G.out(side, *q) for q in pts], [G.out(side, s + d[0], c + d[1]) for s, c in pts], B.get("note", ""))
 
+for q in out:                                              # where a neighbour's corner sits on this wall, the wall gets a point there, so that both share it in OSM
+    c = list(q["p"].exterior.coords)[:-1]
+    for r in out:
+        for v in list(r["p"].exterior.coords)[:-1]:
+            if r is q or any(math.dist(v, w) < .15 for w in c): continue
+            n = min(range(len(c)), key=lambda n: LineString([c[n], c[(n + 1) % len(c)]]).distance(Point(v)))
+            if LineString([c[n], c[(n + 1) % len(c)]]).distance(Point(v)) < .1: c.insert(n + 1, v)
+    q["p"] = Polygon(c)
+
 have = {(q["side"], q["order"]) for q in out}; later = {(q["side"], q["building"]): q["why"] for q in O["later"]}; named = {(b["side"], i) for b in O["blocks"] for i in b["buildings"]} | {(b["side"], b["building"]) for b in O["own"]}
 for k, b in L.items():
     if b["what"] == "building" and b["osm_way"] is None and k not in named and k not in later: bad.append(f"{k[0]} {k[1]} {b['name']}: in none of the lists")
@@ -67,8 +76,11 @@ for n, q in enumerate(out):
         if d < 0: (look if w["tags"]["highway"] == "service" or d > -1 else bad).append(f"{t}: {-d:.1f} m inside the street {w['tags'].get('name:en') or w['tags'].get('name') or w['id']}")
     if abs(q["w"] - (b["to_m"] - b["from_m"])) > 6: look.append(f"{t}: {q['w']:.0f} m wide, the list says {b['to_m'] - b['from_m']} m")
     if abs(m - (b["to_m"] + b["from_m"]) / 2) > 12: look.append(f"{t}: at {m:.0f} m, the list says {(b['to_m'] + b['from_m']) / 2:.0f} m. Right building?")
+rows = json.load(open(D + "fronts.json"))["rows"]
+def photo(q):                                              # the wide and the nearer photo taken closest to the middle of the front
+    s = [G.sc(v)[1] for v in list(q["r"].exterior.coords)[:2]]; m = sum(s) / 2; r = min((r for r in rows if r["side"] == q["side"]), key=lambda r: abs(r["at"] - m)); return [f["id"] for f in r["photos"][:2]]
 def save(name, key):
-    F = [{"type": "Feature", "properties": {"side": q["side"], "order": q["order"], "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": q["note"]}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
+    F = [{"type": "Feature", "properties": {"id": f"{q['side'][0].upper()}{q['order']}", "side": q["side"], "order": q["order"], "guess": q["order"] in O.get("guess", {}).get(q["side"], []), "photos": photo(q), "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": q["note"]}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
     json.dump({"type": "FeatureCollection", "features": F}, open(D + name, "w"), ensure_ascii=False)
 save("outlines.geojson", "p")
 R = [{"type": "Feature", "properties": {}, "geometry": {"type": "LineString", "coordinates": [lonlat(*p) for p in q["r"].exterior.coords]}} for q in out]      # lines, not areas: iD would shade areas and hide the roof edges

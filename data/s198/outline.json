@@ -465,5 +465,25 @@
    "building": 33,
    "why": "Past the end of the section"
   }
- ]
+ ],
+ "guess": {
+  "left": [
+   6,
+   7,
+   14
+  ],
+  "right": [
+   2,
+   6,
+   7,
+   9,
+   10,
+   11,
+   12,
+   20,
+   21,
+   22,
+   23
+  ]
+ }
 }

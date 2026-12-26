@@ -23,6 +23,7 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 | `walls` | One more than there are buildings: start, every shared wall, end. A number is s. For a slanting wall give `[s at the front, s at the back]` |
 | `backs` | Only for a building whose back isn't on the row's line: its number and its c |
 | `own` | A building that stands alone or at an angle: its corners as `[s, c]`, in order around it |
+| `guess` | Per side, the numbers of buildings with a wall or depth you guessed. The mapper looks at those first |
 | `later` | Buildings the mapper decides about, with the reason |
 | `lean` | Metres east and north, per floor, from a roof to its walls. The script uses it; you read roofs only |
 
