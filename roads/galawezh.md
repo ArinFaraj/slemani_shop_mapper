@@ -23,7 +23,7 @@ Gemini read all 124 cut-outs following `playbook/read-signs.md`; Claude compared
 - at the very end, about 460 to 477 m, in 119, 123 and 124: LILAND HOTEL, مۆتێل ئیلیا, فەرشی ئارتین, AGT. They may belong to the next section.
 
 ## Next
-1. **Describe the buildings** (`playbook/describe-buildings.md`), for Gemini: the photos are ready, 16 sheets in `data/s198/fronts/`. Result: `data/s198/buildings_read.json`. Not back yet on 27 Dec, 00:10.
+1. **Describe the buildings** (`playbook/describe-buildings.md`), for Gemini: the photos are ready, 16 sheets in `data/s198/fronts/`. **Done 27 Dec:** Gemini's list checked against all 16 sheets and corrected, `data/s198/buildings_read.json` (marked `Claude:` in the notes). Still unsure: floors of the MADO tower, NASA, Kako, Marka and Halder; check when drawing.
 2. **Draw the buildings** from that list (`HANDOVER.md` has the steps, then `playbook/2-buildings.md`): only 7 along the section are in OSM. Checked and uploaded by the mapper before any shop is shown.
 3. Look up the shops listed above, and look for others without a Mapillary sign.
 4. The Shops page, where the mapper compares every name with its sign, then the upload.

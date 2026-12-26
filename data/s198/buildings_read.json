@@ -1,0 +1,1273 @@
+[
+ {
+  "side": "left",
+  "order": 1,
+  "what": "gap",
+  "from_m": 0,
+  "to_m": 16,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_01"
+  ],
+  "sure": true,
+  "note": "Fenced planted area/trees (mosque dome visible behind) and side street 128-1 (at 12 m in OSM); OSM building way 1165396032 (0-12 m) is not visible on the road frontage"
+ },
+ {
+  "side": "left",
+  "order": 2,
+  "what": "building",
+  "from_m": 16,
+  "to_m": 110,
+  "name": "سلێمانی پۆینت",
+  "kind": "commercial",
+  "floors": 4,
+  "floors_sure": true,
+  "colour": "#ae9e90",
+  "osm_way": 1236083539,
+  "shops": [
+   3,
+   8,
+   9,
+   11
+  ],
+  "extra": [
+   {
+    "name": "mondi",
+    "tag": "shop=furniture",
+    "floor": "",
+    "sure": true
+   },
+   {
+    "name": "کۆمەڵگەی پزیشکی نورون",
+    "tag": "healthcare=clinic",
+    "floor": "",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "left_01",
+   "left_02"
+  ],
+  "sure": true,
+  "note": "Sulemany Point mall: cream travertine and dark charcoal facade; main body has 4 floors (ground + 2 mid levels + top row of small square windows, matching OSM building:levels=4), with a taller central domed tower"
+ },
+ {
+  "side": "left",
+  "order": 3,
+  "what": "gap",
+  "from_m": 110,
+  "to_m": 122,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_02"
+  ],
+  "sure": true,
+  "note": "Side street 128-3 (at 119 m in OSM) between Sulemany Point and the next block"
+ },
+ {
+  "side": "left",
+  "order": 4,
+  "what": "building",
+  "from_m": 122,
+  "to_m": 132,
+  "name": "HOTEL RAWAND",
+  "kind": "hotel",
+  "floors": 5,
+  "floors_sure": true,
+  "colour": "#e2e2df",
+  "osm_way": null,
+  "shops": [
+   16
+  ],
+  "extra": [],
+  "photos": [
+   "left_02",
+   "left_03"
+  ],
+  "sure": true,
+  "note": "Narrow off-white hotel with dark window columns; ground floor has فرۆشگای رەوەند (ABSOLUT sign)"
+ },
+ {
+  "side": "left",
+  "order": 5,
+  "what": "building",
+  "from_m": 132,
+  "to_m": 146,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#9e937f",
+  "osm_way": null,
+  "shops": [
+   15,
+   17
+  ],
+  "extra": [],
+  "photos": [
+   "left_03"
+  ],
+  "sure": true,
+  "note": "Two-storey older tan building with AHMAD on the left and بالەی ئەوروپی (AtoZ) on the right | Claude: 3 floors, not 2"
+ },
+ {
+  "side": "left",
+  "order": 6,
+  "what": "building",
+  "from_m": 146,
+  "to_m": 157,
+  "name": "",
+  "kind": "retail",
+  "floors": 2,
+  "floors_sure": false,
+  "colour": "#2f3133",
+  "osm_way": null,
+  "shops": [
+   19
+  ],
+  "extra": [],
+  "photos": [
+   "left_03"
+  ],
+  "sure": true,
+  "note": "Charcoal 3D diamond-clad facade for Yad Lighting; no upper windows visible so floor count is uncertain (likely 2)"
+ },
+ {
+  "side": "left",
+  "order": 7,
+  "what": "building",
+  "from_m": 157,
+  "to_m": 166,
+  "name": "MOTEL FRANKFURT",
+  "kind": "hotel",
+  "floors": 4,
+  "floors_sure": false,
+  "colour": "#d5d7d4",
+  "osm_way": null,
+  "shops": [
+   18
+  ],
+  "extra": [],
+  "photos": [
+   "left_03"
+  ],
+  "sure": true,
+  "note": "Light grey building with blue reflective curtain wall; 4 window levels visible (ground + mezzanine row + 2 levels in curtain wall, could be 3)"
+ },
+ {
+  "side": "left",
+  "order": 8,
+  "what": "building",
+  "from_m": 166,
+  "to_m": 184,
+  "name": "فندق قصر السلطان",
+  "kind": "hotel",
+  "floors": 7,
+  "floors_sure": true,
+  "colour": "#9c6b5a",
+  "osm_way": null,
+  "shops": [
+   20,
+   21,
+   22,
+   25
+  ],
+  "extra": [
+   {
+    "name": "داهێن تەکنەلۆژیا",
+    "tag": "shop=electronics",
+    "floor": "0",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "left_03",
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Terracotta-brown and beige hotel building; 7 window/balcony rows (ground + mezzanine + blue window row above دبي كافي + 4 balcony floors); left ground-floor shop looks like داهێن تەکنەلۆژیا (Dahen Technology)"
+ },
+ {
+  "side": "left",
+  "order": 9,
+  "what": "gap",
+  "from_m": 184,
+  "to_m": 214,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Wide junction of 98 Galawezh street (OSM 178-195 m and 206-229 m) with electricity pylon and bus shelter; sign #26 (لقمان) was seen along this side street"
+ },
+ {
+  "side": "left",
+  "order": 10,
+  "what": "building",
+  "from_m": 214,
+  "to_m": 227,
+  "name": "",
+  "kind": "yes",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#c8bd9e",
+  "osm_way": 825114309,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Low 1-storey beige structure inside walled compound with trees (matches OSM way 825114309)"
+ },
+ {
+  "side": "left",
+  "order": 11,
+  "what": "building",
+  "from_m": 227,
+  "to_m": 247,
+  "name": "",
+  "kind": "yes",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#c8bd9e",
+  "osm_way": 825114310,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Walled compound frontage with covered metal canopy behind beige perimeter wall (matches OSM way 825114310)"
+ },
+ {
+  "side": "left",
+  "order": 12,
+  "what": "gap",
+  "from_m": 247,
+  "to_m": 284,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_05"
+  ],
+  "sure": true,
+  "note": "Wide side-street junction and paved forecourt (OSM unnamed side streets at 246-296 m) with a small utility/kiosk booth on the island"
+ },
+ {
+  "side": "left",
+  "order": 13,
+  "what": "building",
+  "from_m": 284,
+  "to_m": 302,
+  "name": "",
+  "kind": "retail",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#525658",
+  "osm_way": null,
+  "shops": [
+   30,
+   31
+  ],
+  "extra": [],
+  "photos": [
+   "left_05",
+   "left_06"
+  ],
+  "sure": true,
+  "note": "Single-storey dark grey retail building housing رێبین فرێش (Rebin Fresh) on the left and وڵات شەید on the right"
+ },
+ {
+  "side": "left",
+  "order": 14,
+  "what": "building",
+  "from_m": 302,
+  "to_m": 310,
+  "name": "",
+  "kind": "roof",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#6b7073",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_06"
+  ],
+  "sure": true,
+  "note": "Small dark grey canopy with two dispensers/kiosks and a rooftop billboard between وڵات شەید and کلیلسازی زریان"
+ },
+ {
+  "side": "left",
+  "order": 15,
+  "what": "building",
+  "from_m": 310,
+  "to_m": 328,
+  "name": "",
+  "kind": "commercial",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#7d8388",
+  "osm_way": null,
+  "shops": [
+   34,
+   36
+  ],
+  "extra": [],
+  "photos": [
+   "left_06"
+  ],
+  "sure": true,
+  "note": "Claude: single-storey workshop strip (key maker, BINAIY oil service); safe box shop is a separate building"
+ },
+ {
+  "side": "left",
+  "order": 16,
+  "what": "building",
+  "from_m": 328,
+  "to_m": 342,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#c9b999",
+  "osm_way": null,
+  "shops": [
+   38
+  ],
+  "extra": [],
+  "photos": [
+   "left_06"
+  ],
+  "sure": true,
+  "note": "Claude: two-storey tan building with blue windows, BEST SAFE BOX; split from the workshop strip"
+ },
+ {
+  "side": "left",
+  "order": 17,
+  "what": "gap",
+  "from_m": 342,
+  "to_m": 355,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_06"
+  ],
+  "sure": true,
+  "note": "Low planted wall and driveway approach between BEST SAFE BOX and the fuel station canopy"
+ },
+ {
+  "side": "left",
+  "order": 18,
+  "what": "building",
+  "from_m": 355,
+  "to_m": 385,
+  "name": "BINAIY OIL",
+  "kind": "roof",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#7c7f7e",
+  "osm_way": null,
+  "shops": [
+   48
+  ],
+  "extra": [],
+  "photos": [
+   "left_06",
+   "left_07"
+  ],
+  "sure": true,
+  "note": "Large angled grey fuel station canopy for BINAIY OIL"
+ },
+ {
+  "side": "left",
+  "order": 19,
+  "what": "building",
+  "from_m": 385,
+  "to_m": 410,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#757774",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_07",
+   "left_08"
+  ],
+  "sure": true,
+  "note": "Modern grey fuel-station complex building (1-storey arched pavilion on left, 2-storey section with glass turret on right)"
+ },
+ {
+  "side": "left",
+  "order": 20,
+  "what": "building",
+  "from_m": 410,
+  "to_m": 442,
+  "name": "",
+  "kind": "retail",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#7c7e7b",
+  "osm_way": 777694483,
+  "shops": [
+   51
+  ],
+  "extra": [],
+  "photos": [
+   "left_08"
+  ],
+  "sure": true,
+  "note": "Single-storey grey carpet showroom housing فەرش و کومباری بینایی (matches OSM way 777694483 named farsh&kumbarBinayi, mapped slightly earlier at 390-395 m in OSM)"
+ },
+ {
+  "side": "left",
+  "order": 21,
+  "what": "gap",
+  "from_m": 442,
+  "to_m": 476,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_08"
+  ],
+  "sure": true,
+  "note": "Wide junction of شەقامی کامیاران ٨٠ (OSM 441-476 m) with parking and planted islands to the end of the section"
+ },
+ {
+  "side": "right",
+  "order": 1,
+  "what": "gap",
+  "from_m": 0,
+  "to_m": 18,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_01"
+  ],
+  "sure": true,
+  "note": "Side-street junction of 117-98 (0-5 m) and 117-95 (5-24 m) at the start of the right side"
+ },
+ {
+  "side": "right",
+  "order": 2,
+  "what": "building",
+  "from_m": 18,
+  "to_m": 40,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#cfc1b0",
+  "osm_way": null,
+  "shops": [
+   57
+  ],
+  "extra": [],
+  "photos": [
+   "right_01"
+  ],
+  "sure": true,
+  "note": "Two-storey beige/cream commercial-residential building with عقارات شاڕێی سلێمانی on the ground floor | Claude: 3 floors, not 2"
+ },
+ {
+  "side": "right",
+  "order": 3,
+  "what": "building",
+  "from_m": 40,
+  "to_m": 62,
+  "name": "",
+  "kind": "retail",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#3f4448",
+  "osm_way": null,
+  "shops": [
+   60
+  ],
+  "extra": [],
+  "photos": [
+   "right_01",
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Two-storey dark charcoal ribbed-metal and glass showroom housing Dunya Decor / دونیا دیکۆر"
+ },
+ {
+  "side": "right",
+  "order": 4,
+  "what": "gap",
+  "from_m": 62,
+  "to_m": 88,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Empty dirt plot/parking lot and side street 117-97 (54-84 m in OSM) between Dunya Decor and Hotel Starsky"
+ },
+ {
+  "side": "right",
+  "order": 5,
+  "what": "building",
+  "from_m": 88,
+  "to_m": 104,
+  "name": "HOTEL STARSKY",
+  "kind": "hotel",
+  "floors": 7,
+  "floors_sure": true,
+  "colour": "#4e5358",
+  "osm_way": null,
+  "shops": [
+   66
+  ],
+  "extra": [
+   {
+    "name": "فرۆجۆلا",
+    "tag": "amenity=restaurant",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Seven-storey dark charcoal and silver-grey striped hotel (HOTEL STARSKY / هۆتێل ستار سکای) with فرۆجۆلا restaurant on the ground floor"
+ },
+ {
+  "side": "right",
+  "order": 6,
+  "what": "building",
+  "from_m": 104,
+  "to_m": 113,
+  "name": "مۆتێل ناریتا",
+  "kind": "hotel",
+  "floors": 5,
+  "floors_sure": true,
+  "colour": "#c2ccb8",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "مۆتێل ناریتا",
+    "tag": "tourism=motel",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Five-storey pale sage-green and light grey motel building (Narita Motel / مۆتێل ناریتا) directly between Hotel Starsky and the بانە هۆم building"
+ },
+ {
+  "side": "right",
+  "order": 7,
+  "what": "building",
+  "from_m": 113,
+  "to_m": 122,
+  "name": "فندق فينوس",
+  "kind": "hotel",
+  "floors": 6,
+  "floors_sure": true,
+  "colour": "#5c6064",
+  "osm_way": null,
+  "shops": [
+   67
+  ],
+  "extra": [
+   {
+    "name": "فندق فينوس",
+    "tag": "tourism=hotel",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_02",
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Six-storey dark grey and light stone hotel building housing فندق فينوس and بانە هۆم on the ground floor"
+ },
+ {
+  "side": "right",
+  "order": 8,
+  "what": "building",
+  "from_m": 122,
+  "to_m": 130,
+  "name": "",
+  "kind": "commercial",
+  "floors": 4,
+  "floors_sure": true,
+  "colour": "#8c8982",
+  "osm_way": null,
+  "shops": [
+   68
+  ],
+  "extra": [],
+  "photos": [
+   "right_02",
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Five-storey warm grey/beige building housing SASAN on the ground floor | Claude: 4 floors, not 5"
+ },
+ {
+  "side": "right",
+  "order": 9,
+  "what": "building",
+  "from_m": 130,
+  "to_m": 136,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#d4d1c9",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "مەشخەڵان",
+    "tag": "shop=hairdresser",
+    "floor": "0",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Claude: low white house with outside stairs and a barber shop"
+ },
+ {
+  "side": "right",
+  "order": 10,
+  "what": "building",
+  "from_m": 136,
+  "to_m": 143,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#3f3d3c",
+  "osm_way": null,
+  "shops": [
+   71
+  ],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Claude: low dark building with CLASSIC barber shop"
+ },
+ {
+  "side": "right",
+  "order": 11,
+  "what": "building",
+  "from_m": 143,
+  "to_m": 153,
+  "name": "موتیل هەڵدێر",
+  "kind": "hotel",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#4f6f9a",
+  "osm_way": null,
+  "shops": [
+   72,
+   73
+  ],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Claude: blue glass tower with the Halder motel sign and Asar decor"
+ },
+ {
+  "side": "right",
+  "order": 12,
+  "what": "building",
+  "from_m": 153,
+  "to_m": 164,
+  "name": "مۆتێل برایان",
+  "kind": "hotel",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#a9adb0",
+  "osm_way": null,
+  "shops": [
+   74
+  ],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Claude: glass front with white arched crown"
+ },
+ {
+  "side": "right",
+  "order": 13,
+  "what": "building",
+  "from_m": 164,
+  "to_m": 186,
+  "name": "فندق الاناقة",
+  "kind": "hotel",
+  "floors": 7,
+  "floors_sure": true,
+  "colour": "#595b5d",
+  "osm_way": 777695119,
+  "shops": [
+   76,
+   79
+  ],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Seven-storey dark charcoal-grey hotel building with gridded windows housing فندق الاناقة and فندق النجوم (matches OSM way 777695119)"
+ },
+ {
+  "side": "right",
+  "order": 14,
+  "what": "building",
+  "from_m": 186,
+  "to_m": 198,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#729182",
+  "osm_way": null,
+  "shops": [
+   80
+  ],
+  "extra": [],
+  "photos": [
+   "right_03",
+   "right_04"
+  ],
+  "sure": true,
+  "note": "Three-storey green-tinted glass and grey stone corner building housing مندي حضرموت on the ground floor"
+ },
+ {
+  "side": "right",
+  "order": 15,
+  "what": "gap",
+  "from_m": 198,
+  "to_m": 232,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_04"
+  ],
+  "sure": true,
+  "note": "Wide divided cross-street junction (OSM unnamed streets at 201-265 m) between مندي حضرموت and White Hotel"
+ },
+ {
+  "side": "right",
+  "order": 16,
+  "what": "building",
+  "from_m": 232,
+  "to_m": 255,
+  "name": "فندق وايت",
+  "kind": "hotel",
+  "floors": 8,
+  "floors_sure": true,
+  "colour": "#e8e8e5",
+  "osm_way": 1583497367,
+  "shops": [
+   83,
+   84
+  ],
+  "extra": [],
+  "photos": [
+   "right_04",
+   "right_05"
+  ],
+  "sure": true,
+  "note": "Eight-storey curved white hotel building (White Hotel / فندق وايت, matching OSM way 1583497367) with نۆرث currency exchange on the ground floor and top-floor restaurant"
+ },
+ {
+  "side": "right",
+  "order": 17,
+  "what": "building",
+  "from_m": 255,
+  "to_m": 275,
+  "name": "",
+  "kind": "retail",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#8d9194",
+  "osm_way": null,
+  "shops": [
+   89,
+   92
+  ],
+  "extra": [],
+  "photos": [
+   "right_05"
+  ],
+  "sure": true,
+  "note": "Single-storey silver-grey showroom building housing فەرش و کومبار شازادە on the right and SARAY on the left"
+ },
+ {
+  "side": "right",
+  "order": 18,
+  "what": "building",
+  "from_m": 275,
+  "to_m": 288,
+  "name": "",
+  "kind": "commercial",
+  "floors": 7,
+  "floors_sure": false,
+  "colour": "#728896",
+  "osm_way": null,
+  "shops": [
+   91,
+   93
+  ],
+  "extra": [
+   {
+    "name": "فرۆشگای گەنجان",
+    "tag": "shop=alcohol",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_05"
+  ],
+  "sure": true,
+  "note": "Curved blue-glass commercial tower with MADO roof sign and بار دار بغداد and فرۆشگای گەنجان on the ground floor; ~7 levels (ground + 6 glass bands, lower join partly behind trees) | Claude: may be 8 or 9 floors"
+ },
+ {
+  "side": "right",
+  "order": 19,
+  "what": "building",
+  "from_m": 288,
+  "to_m": 296,
+  "name": "",
+  "kind": "retail",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#464a4d",
+  "osm_way": null,
+  "shops": [
+   96
+  ],
+  "extra": [],
+  "photos": [
+   "right_05"
+  ],
+  "sure": true,
+  "note": "Single-storey dark grey storefront housing فەرش و کومباری مەلیک"
+ },
+ {
+  "side": "right",
+  "order": 20,
+  "what": "building",
+  "from_m": 296,
+  "to_m": 306,
+  "name": "",
+  "kind": "retail",
+  "floors": 3,
+  "floors_sure": false,
+  "colour": "#d6cdb9",
+  "osm_way": null,
+  "shops": [
+   95
+  ],
+  "extra": [],
+  "photos": [
+   "right_05",
+   "right_06"
+  ],
+  "sure": true,
+  "note": "Tall beige/cream carpet showroom (Qalli) with large peacock emblem on the upper wall; no upper windows visible (~3 storeys tall)"
+ },
+ {
+  "side": "right",
+  "order": 21,
+  "what": "building",
+  "from_m": 306,
+  "to_m": 315,
+  "name": "",
+  "kind": "retail",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#d9b52b",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_06"
+  ],
+  "sure": true,
+  "note": "Two-storey bright yellow hardware/power-tool showroom displaying DeWALT, Milwaukee, and BOSCH brand logos"
+ },
+ {
+  "side": "right",
+  "order": 22,
+  "what": "building",
+  "from_m": 315,
+  "to_m": 326,
+  "name": "مۆتێل شانۆ",
+  "kind": "hotel",
+  "floors": 5,
+  "floors_sure": true,
+  "colour": "#7d5c4c",
+  "osm_way": null,
+  "shops": [
+   99
+  ],
+  "extra": [
+   {
+    "name": "مۆتێل شانۆ",
+    "tag": "tourism=motel",
+    "floor": "",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_06"
+  ],
+  "sure": true,
+  "note": "Five-storey dark-glass and terracotta-brown motel building (مۆتێل شانۆ) with هیوا بۆ فەرش و کومبار on the ground floor"
+ },
+ {
+  "side": "right",
+  "order": 23,
+  "what": "building",
+  "from_m": 326,
+  "to_m": 352,
+  "name": "مۆتێل هەرمێ",
+  "kind": "hotel",
+  "floors": 6,
+  "floors_sure": true,
+  "colour": "#5e6c75",
+  "osm_way": null,
+  "shops": [
+   102,
+   104
+  ],
+  "extra": [],
+  "photos": [
+   "right_06"
+  ],
+  "sure": true,
+  "note": "Six-storey wide dark-glass hotel building (مۆتێل هەرمێ / Motel Harme) with هوم کارپیت on the ground floor"
+ },
+ {
+  "side": "right",
+  "order": 24,
+  "what": "building",
+  "from_m": 352,
+  "to_m": 360,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#4e5356",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "کنۆ",
+    "tag": "shop=hairdresser",
+    "floor": "",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_06"
+  ],
+  "sure": true,
+  "note": "Small two-storey dark grey building housing the barber shop کنۆ between مۆتێل هەرمێ and the 3J car wash"
+ },
+ {
+  "side": "right",
+  "order": 25,
+  "what": "building",
+  "from_m": 360,
+  "to_m": 376,
+  "name": "",
+  "kind": "commercial",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#6e6a5e",
+  "osm_way": null,
+  "shops": [
+   106
+  ],
+  "extra": [],
+  "photos": [
+   "right_06"
+  ],
+  "sure": true,
+  "note": "Single-storey car wash and oil-change workshop (3J غەسل و ڕۆنگۆڕی) with shade canopy"
+ },
+ {
+  "side": "right",
+  "order": 26,
+  "what": "gap",
+  "from_m": 376,
+  "to_m": 385,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_07"
+  ],
+  "sure": true,
+  "note": "Side street 126-76 (at 379-380 m in OSM) between the 3J car wash and فەرش کشمیر"
+ },
+ {
+  "side": "right",
+  "order": 27,
+  "what": "building",
+  "from_m": 385,
+  "to_m": 402,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#c2c4c0",
+  "osm_way": null,
+  "shops": [
+   108,
+   110
+  ],
+  "extra": [],
+  "photos": [
+   "right_07"
+  ],
+  "sure": true,
+  "note": "Two-storey light grey corner building housing فەرش کشمیر on the ground floor and کافتریای شەوانی بەیروت (Cafe L&B) on floor 1 | Claude: 3 floors, not 2"
+ },
+ {
+  "side": "right",
+  "order": 28,
+  "what": "building",
+  "from_m": 402,
+  "to_m": 419,
+  "name": "",
+  "kind": "retail",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#b5b9bc",
+  "osm_way": null,
+  "shops": [
+   113
+  ],
+  "extra": [],
+  "photos": [
+   "right_07"
+  ],
+  "sure": true,
+  "note": "Four-storey light grey and glass furniture showroom (MARKA MOBILYA) | Claude: 5 floors, not 4"
+ },
+ {
+  "side": "right",
+  "order": 29,
+  "what": "building",
+  "from_m": 419,
+  "to_m": 433,
+  "name": "موتيل لندن بريدج",
+  "kind": "hotel",
+  "floors": 6,
+  "floors_sure": true,
+  "colour": "#8fa3ad",
+  "osm_way": null,
+  "shops": [
+   118
+  ],
+  "extra": [
+   {
+    "name": "فەرمان",
+    "tag": "shop=carpet",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_07",
+   "right_08"
+  ],
+  "sure": true,
+  "note": "Five-storey silver-grey and blue-glass motel building (موتيل لندن بريدج) with فەرمان carpet shop on the ground floor | Claude: 6 floors, not 5"
+ },
+ {
+  "side": "right",
+  "order": 30,
+  "what": "building",
+  "from_m": 433,
+  "to_m": 442,
+  "name": "مۆتێل ناسا",
+  "kind": "hotel",
+  "floors": 8,
+  "floors_sure": false,
+  "colour": "#a67565",
+  "osm_way": null,
+  "shops": [
+   114,
+   120
+  ],
+  "extra": [],
+  "photos": [
+   "right_08"
+  ],
+  "sure": true,
+  "note": "Six-storey terracotta-brown and light grey motel building (مۆتێل ناسا / MOTEL NASA) with ئیکۆ (eco flooring) on the ground floor | Claude: about 8 floors, not 6"
+ },
+ {
+  "side": "right",
+  "order": 31,
+  "what": "building",
+  "from_m": 442,
+  "to_m": 457,
+  "name": "",
+  "kind": "retail",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#3a3f44",
+  "osm_way": null,
+  "shops": [
+   117
+  ],
+  "extra": [],
+  "photos": [
+   "right_08"
+  ],
+  "sure": true,
+  "note": "Single-storey dark grey glass showroom housing فەرشی عباس"
+ },
+ {
+  "side": "right",
+  "order": 32,
+  "what": "building",
+  "from_m": 457,
+  "to_m": 469,
+  "name": "KAKO HOTEL",
+  "kind": "hotel",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#4c5054",
+  "osm_way": null,
+  "shops": [
+   119
+  ],
+  "extra": [
+   {
+    "name": "فەرشی ئارتین",
+    "tag": "shop=carpet",
+    "floor": "0",
+    "sure": true
+   },
+   {
+    "name": "LILAND HOTEL",
+    "tag": "tourism=hotel",
+    "floor": "",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_08"
+  ],
+  "sure": true,
+  "note": "Five-storey dark grey and glass hotel with bold red framing (KAKO HOTEL); فەرشی ئارتین on ground floor and LILAND HOTEL sign on its left wing"
+ },
+ {
+  "side": "right",
+  "order": 33,
+  "what": "building",
+  "from_m": 469,
+  "to_m": 476,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#d5d3cd",
+  "osm_way": null,
+  "shops": [
+   123
+  ],
+  "extra": [],
+  "photos": [
+   "right_08"
+  ],
+  "sure": false,
+  "note": "Two-storey light grey/charcoal commercial building at the end of the section housing کلاسیک کافێ (CLASSIC CAFE) on floor 1 above ground-floor shops (partially beyond right_08 edge, confirmed from sign cut-out 123)"
+ }
+]
