@@ -1,3 +1,5 @@
+> **Done on 27 Dec 2026.** `section.html` is live. Kept as the description of what the page has to do. Added since: the tag `note` with the location, a check for crossed or overlapping outlines, reading OSM once more at the moment of sending.
+
 # Task: one page on which a mapper checks and uploads the buildings of any section
 
 For Gemini or another AI. You write **one new file, `section.html`**, and nothing else. It's built once. After that it serves every section of the city: a new section only needs its data file, no AI and no new code.

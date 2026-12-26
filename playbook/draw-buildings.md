@@ -44,6 +44,9 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 
 **Hand in:** `outline.json`, with the script's output and the walls you guessed. That check can't see whether a wall is in the right place, so a person or another AI then lays `outlines_roofs.geojson` over the satellite picture (second link in `satellite.md`) and compares.
 
+## Put it on the site
+Copy `data/s198/outlines.geojson` to `sections/s198.geojson` on `main` (or put it in your pull request). The page is `section.html?s=s198`. No new code. After changes to `section.html`: `python3 tests/section_page.py`.
+
 ## For whoever prepares a section
 1. `data/s198/road.geojson` from `sections.json`, then `bash fetch.sh "osm shops and streets" "<box>" "s198"`.
 2. `python3 grid.py s198`, push. Links are in `satellite.md`. iD loads a grid only on a fresh page: when changing from grid to outlines, open the link in a new tab.
