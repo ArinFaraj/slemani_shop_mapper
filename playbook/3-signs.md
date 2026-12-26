@@ -11,7 +11,7 @@ API: `https://graph.mapillary.com`, with `MLY_TOKEN`, so it runs as a GitHub job
 |---|---|
 | `map_features?object_values=object--sign--store&bbox=w,s,e,n&fields=id,geometry,aligned_direction,first_seen_at,last_seen_at,images&limit=2000` | every sign as a point on the map, its dates, and the photos it was seen in. Use small boxes along the road |
 | `<photo id>/detections?fields=id,value,geometry` | the outline of each sign in that photo (`object--sign--store`). The geometry is packed; `check_signs.py` unpacks it |
-| `<sign id>/detections?fields=id,geometry,image` | the same outlines straight from the sign. In Mapillary's documentation as far as Claude knows, not tried here yet. Test it first, because it saves a step |
+| `<sign id>/detections?fields=id,geometry,image` | the same outlines straight from the sign, in every photo. Works, and saves a step |
 | `<photo id>?fields=thumb_original_url,captured_at` | the full-size photo to cut from, and its date |
 
 1. Get all sign points on both sides of the section.
@@ -20,10 +20,10 @@ API: `https://graph.mapillary.com`, with `MLY_TOKEN`, so it runs as a GitHub job
 4. Put signs of the same front together: one shop often has several (Road 39: 1,301 points for about 305 shops).
 5. Order them along each side, by block, and save sheets of 16 plus a list: sign id, side, block, photo, date, first and last seen.
 
-**To build for the next road:** one job, "shop signs", that does 1 to 5 for any box. Today `mly_signs.py` only knows Road 39, and `sign_crops.py` cuts what is in `data/crop_list.json`: `[[name, photo id, centre x, centre y, half width, half height], ...]`, as shares of the photo.
+**The job:** `bash fetch.sh "shop signs" "" "198"`, with the section number from the claim map, does 1 to 5 in about 3 minutes. It writes `data/s198/signs.json` and sheets of 12 cut-outs in `data/s198/signs/`. First run, 26 Dec 2026, section 198: 562 signs, 124 cut-outs, most of them easy to read. One shop can still show up in several cut-outs, also from across the road. Without computer: GitHub, Actions, "Fetch data", Run workflow, task "shop signs", the number in the last box.
 
 ## B. Read them
-1. Read the sheets and fill `walk/<road>_<side>.py`. Mapillary gives no text, no shop type and no floor.
+1. Read the sheets into `data/s<number>/read.json` (the format and rules are in `roads/galawezh.md`, task 1; any AI can do it, see `AGENTS.md`) and run `python3 check_reading.py s<number>`. Then fill `walk/<road>_<side>.py`. Mapillary gives no text, no shop type and no floor.
 2. Check each name against the sign again, letter by letter.
 3. Look for an old OSM point under another spelling within 25 m and reuse it. Two real shops with nearly the same name: option `two=1`.
 4. کوتاڵ is a fabric shop (`shop=fabric`), even with dresses in the window. A delivery bag, bank logo or billboard isn't a shop. A sign on the roof can be the building's name.
