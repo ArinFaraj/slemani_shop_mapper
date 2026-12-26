@@ -4,7 +4,9 @@ Replace `s198` with your section everywhere. **You don't place corners and you d
 
 ## Before you start
 You need a browser that shows you pictures of a page. Open the first link in `data/s198/satellite.md` and close the welcome window. You should see roofs with a pink grid and labels like `R120/40`.
-- **Can't open it, or see no picture?** Say so and stop. The person can open the links and give you a screenshot of each; then go on from those.
+- **Can't open it, or see no picture?** Say so and stop. Name the links you still need. The person gives you a screenshot of each, and you go on from those.
+- **Your browser may stop after a few pages** (Gemini's did after 4 on 27 Dec 2026). So save `outline.json` after every view, and hand in what you have.
+- **For the person taking screenshots:** a phone screen is too small, it shows about a third of a view. Use a computer or a tablet held sideways, hide the sidebar, and check that the labels at both ends can be read. Give them to the AI directly; never put them in the repo, because the picture belongs to Mapbox.
 - Never draw, save or log in in that editor.
 
 ## The grid
