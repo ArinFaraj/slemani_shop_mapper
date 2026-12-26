@@ -10,7 +10,7 @@ body:
     validations: {required: true}
   - type: dropdown
     id: role
-    attributes: {label: What will you do?, options: ["Prepare only: I check the names, an experienced mapper checks the buildings and uploads", "Prepare and upload myself: I have drawn buildings in OpenStreetMap before", "Validate only: I'm an experienced mapper and will check and upload a road someone else prepared"]}
+    attributes: {label: "What will you do?", options: ["Prepare only: I check the names, an experienced mapper checks the buildings and uploads", "Prepare and upload myself: I have drawn buildings in OpenStreetMap before", "Validate only: I'm an experienced mapper and will check and upload a road someone else prepared"]}
     validations: {required: true}
   - type: input
     id: osm
