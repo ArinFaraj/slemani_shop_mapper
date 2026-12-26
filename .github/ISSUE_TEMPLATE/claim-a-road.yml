@@ -1,0 +1,25 @@
+name: Claim a road
+description: Say which street you want to map, so nobody does it twice
+title: "Road: "
+body:
+  - type: markdown
+    attributes: {value: "Read [Help map a street](https://github.com/rawazrauf/slemani_shop_mapper/blob/main/CONTRIBUTING.md) first. One street per person at a time."}
+  - type: input
+    id: road
+    attributes: {label: Street, description: "Name or number as in OpenStreetMap, and from which side street to which (500 m or less)", placeholder: "Salim Street, from 109-10 to 109-16"}
+    validations: {required: true}
+  - type: input
+    id: osm
+    attributes: {label: Your OpenStreetMap user name}
+    validations: {required: true}
+  - type: dropdown
+    id: film
+    attributes: {label: Colour on the coverage map, options: ["Blue: ready", "Amber: usable", "Red: not enough, I will film it", "360 camera, on trial"]}
+    validations: {required: true}
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Please confirm
+      options:
+        - {label: "I have drawn buildings in OpenStreetMap before", required: true}
+        - {label: "I read Kurdish and Arabic, and will compare every name with its sign", required: true}
