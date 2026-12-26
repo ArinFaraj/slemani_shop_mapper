@@ -2,7 +2,7 @@
 """Pictures of whole building fronts along one road section, so that somebody (or an AI) can describe the buildings: playbook/describe-buildings.md
   python3 front_photos.py 198        after shop_signs.py 198 -> data/s198/fronts/left_01.jpg ... and data/s198/fronts.json
 Every 20 m on each side one row: a wide view from across the road, a nearer view of another day, and a view along the road for the upper floors.
-Yellow numbers are the sign cut-outs of data/s198/signs.json, drawn where Mapillary saw them. Needs MLY_TOKEN, so it runs as the job "front photos"."""
+Yellow numbers are the sign cut-outs of data/s198/signs.json, drawn where Mapillary saw them; thin white boxes are signs that were not read yet. Needs MLY_TOKEN, so it runs as the job "front photos"."""
 import collections, datetime as dt, io, json, math, sys, time, urllib.request
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -10,8 +10,12 @@ from shapely.geometry import LineString, Point, Polygon
 sys.argv = [sys.argv[0], sys.argv[1].lstrip("sS").zfill(3)]; src = open("shop_signs.py").read(); exec(src[:src.index("# 1. every store sign")])     # get, many, the section and its line
 exec("def outline" + src.split("def outline", 1)[1].split("many(outline", 1)[0])
 J = json.load(open(D + "/signs.json"))["fronts"]; S = [dict(id=s, no=f["no"]) for f in J for s in f["signs"]]; many(outline, S); MARK = collections.defaultdict(list)
+PH = {f["no"]: f["photo"] for f in J}; READ = {}                  # of the signs grouped under one number, only the largest in its cut-out was read
+for n_ in PH:
+    q = [((o[3] - o[1]) * (o[4] - o[2]), s["id"]) for s in S if s["no"] == n_ for o in s["o"] if o[0] == PH[n_]]
+    if q: READ[n_] = max(q)[1]
 for s in S:
-    for i, *b in s["o"]: MARK[i].append((s["no"], b))
+    for i, *b in s["o"]: MARK[i].append((s["no"] if READ.get(s["no"]) == s["id"] else None, b))
 def at(x, y):                                                     # metres along, metres to the left of the line, direction of the road there
     p = Point(x, y); a = line.project(p); q0, q1 = line.interpolate(max(0, a - 6)), line.interpolate(min(line.length, a + 6)); dx, dy = q1.x - q0.x, q1.y - q0.y; n = math.hypot(dx, dy); c = line.interpolate(a); return a, (dx * (p.y - c.y) - dy * (p.x - c.x)) / n, math.degrees(math.atan2(dx, dy)) % 360
 SL = {k: float(np.median([abs(at(f["ll"][1] * K, f["ll"][0] * M)[1]) for f in J if f["side"] == k])) for k in ("left", "right")}; print("signs stand", {k: round(v) for k, v in SL.items()}, "m from the line")
@@ -19,21 +23,22 @@ P = {}
 def box(s):
     c = line.interpolate(s); r = 50; o = []
     for k in (-1, 0, 1):
-        b = ((c.x + k * 34 - 17) / K, (c.y - r) / M, (c.x + k * 34 + 17) / K, (c.y + r) / M); d = get("images", bbox=",".join(f"{v:.6f}" for v in b), fields="id,captured_at,compass_angle,geometry,quality_score,camera_type,sequence", limit=2000); o += d.get("data", [])
+        b = ((c.x + k * 34 - 17) / K, (c.y - r) / M, (c.x + k * 34 + 17) / K, (c.y + r) / M); d = get("images", bbox=",".join(f"{v:.6f}" for v in b), fields="id,captured_at,compass_angle,computed_compass_angle,geometry,computed_geometry,quality_score,camera_type", limit=2000); o += d.get("data", [])
     return o
 for L in many(box, np.arange(0, line.length + 30, 30), 8):
     for x in L: P[x["id"]] = x
 V = []
 for x in P.values():
     t = dt.datetime.fromtimestamp(x["captured_at"] / 1000, dt.UTC)
-    if x.get("compass_angle") is None or x.get("camera_type") in ("spherical", "equirectangular") or not 5 <= t.hour <= 16 or (x.get("quality_score") or .5) < .25: continue
-    lo, la = x["geometry"]["coordinates"]; a, off, br = at(lo * K, la * M)
-    if abs(off) < 48: V.append(dict(id=x["id"], a=a, off=off, look=(x["compass_angle"] - br) % 360, day=str(t.date()), q=x.get("quality_score") or .5))
+    ang = x.get("computed_compass_angle"); solved = ang is not None; ang = ang if solved else x.get("compass_angle")      # the camera's own angle is the car's, wrong for side windows
+    if ang is None or x.get("camera_type") in ("spherical", "equirectangular") or not 5 <= t.hour <= 16 or (x.get("quality_score") or .5) < .25: continue
+    lo, la = (x.get("computed_geometry") or x["geometry"])["coordinates"]; a, off, br = at(lo * K, la * M)
+    if abs(off) < 48: V.append(dict(id=x["id"], a=a, off=off, look=(ang - br) % 360, solved=solved, day=str(t.date()), q=x.get("quality_score") or .5))
 print(len(P), "photos around,", len(V), "usable in daylight"); new = (dt.date.today() - dt.timedelta(days=210)).isoformat(); ROW = []
 rec = lambda d: max(0, 1 - (dt.date.today() - dt.date.fromisoformat(d)).days / 420)
 for side, sg in (("left", 1), ("right", -1)):
     far = lambda v: SL[side] - sg * v["off"]; mid = 270 if side == "left" else 90; spots = np.arange(10, line.length, 20)
-    sv = [v for v in V if abs((v["look"] - mid + 180) % 360 - 180) < 28 and far(v) > 6]; days = collections.defaultdict(list); [days[v["day"]].append(v) for v in sv if v["day"] >= new]
+    sv = [v for v in V if v["solved"] and abs((v["look"] - mid + 180) % 360 - 180) < 28 and far(v) > 6]; days = collections.defaultdict(list); [days[v["day"]].append(v) for v in sv if v["day"] >= new]
     def score(L): return sum(max([min(far(v), 45) / 45 * .6 + v["q"] * .25 + rec(v["day"]) * .15 for v in L if abs(v["a"] - s) < 7] or [0]) for s in spots)
     best = max(days, key=lambda d: score(days[d])) if days else None; print(side, "wide view:", best, "| other days:", sorted(days))
     for s in spots:
@@ -57,10 +62,12 @@ for side in ("left", "right"):
                 im = PIC.get(v["id"]) if v else None; x = k * (W + 12)
                 if im is None: dr.text((x + 20, y + 80), "no photo", fill=(200, 200, 200), font=font); continue
                 f = min(W / im.width, H / im.height); c = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS); d = ImageDraw.Draw(c)
-                for no_, b in sorted({m[0]: m for m in MARK.get(v["id"], [])}.items()):
-                    bx = b[1]; q = [bx[0] * c.width, bx[1] * c.height, bx[2] * c.width, bx[3] * c.height]; d.rectangle(q, outline=(255, 220, 0), width=2); w = d.textlength(str(no_), font=small); d.rectangle((q[0], q[1] - 25, q[0] + w + 8, q[1]), fill=(0, 0, 0)); d.text((q[0] + 4, q[1] - 25), str(no_), fill=(255, 220, 0), font=small)
+                for no_, bx in MARK.get(v["id"], []):
+                    q = [bx[0] * c.width, bx[1] * c.height, bx[2] * c.width, bx[3] * c.height]; d.rectangle(q, outline=(255, 220, 0) if no_ else (235, 235, 235), width=2 if no_ else 1)
+                    if not no_: continue
+                    w = d.textlength(str(no_), font=small); d.rectangle((q[0], q[1] - 25, q[0] + w + 8, q[1]), fill=(0, 0, 0)); d.text((q[0] + 4, q[1] - 25), str(no_), fill=(255, 220, 0), font=small)
                 sh.paste(c, (x, y + 38)); dr.text((x + (430 if k == 0 else 10), y + 6), f"{name}, {v['day']}", fill=(190, 198, 210), font=font)
-            out.append(dict(sheet=f"{side}_{n // PER + 1:02d}", side=side, at=r["s"], photos=[v and dict(id=v["id"], day=v["day"], signs=sorted({m[0] for m in MARK.get(v["id"], [])})) for v in r["v"]]))
+            out.append(dict(sheet=f"{side}_{n // PER + 1:02d}", side=side, at=r["s"], photos=[v and dict(id=v["id"], day=v["day"], signs=sorted({m[0] for m in MARK.get(v["id"], []) if m[0]})) for v in r["v"]]))
         sh.save(f"{D}/fronts/{side}_{n // PER + 1:02d}.jpg", quality=82)
 # what OpenStreetMap has there already
 E = json.load(urllib.request.urlopen(urllib.request.Request("https://api.openstreetmap.org/api/0.6/map.json?bbox=" + ",".join(f"{v:.6f}" for v in ((line.bounds[0] - 90) / K, (line.bounds[1] - 90) / M, (line.bounds[2] + 90) / K, (line.bounds[3] + 90) / M)), headers={"User-Agent": "slemani-shop-mapper (github.com/rawazrauf)"}), timeout=120))["elements"]
