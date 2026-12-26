@@ -1,5 +1,10 @@
 # 2. Buildings
 
+**Finish this step in OSM before showing Rawaz any shops.** He found it much faster this way (26 Dec 2026). On the south side of Road 39 he uploaded 123 shops within an hour of his last building changeset. On the north side shops came first, and points and outlines had to be corrected against each other afterwards.
+- The order for him: check all buildings, both sides; upload; `check_upload.py` clean; then the shops page.
+- Meanwhile, cut out and read the signs (page 3, parts A and B), so the shops are ready when the buildings are done.
+- Place each shop inside its uploaded building, with a floor that building really has, before he opens the page.
+
 1. Widths come from the street picture (70 px per metre), one back line per block from Mapbox. Neighbours touch and share their corner points. Upper floors may stick out over the pavement; that isn't the wall.
 2. Count floors on windscreen photos 25 to 35 m before the building, ground floor included.
 3. Roofs lean in the satellite picture. Never trace a roof. On Road 39 with Mapbox: about 1.8 m west and 0.5 m north per floor, and more for shop buildings with a tall ground floor (about 0.53 m per metre of height). Measure again on a new road.
