@@ -131,7 +131,7 @@ for k, name, tags, level, x, y, o in W.S:
 edges = [0] + [c[0] for c in cuts] + [TW]; blocks = []
 for i, (a, b) in enumerate(zip(edges, edges[1:])):
     n = [s for s in shops if a <= s["x"] < b]
-    if n:                                                  # finished blocks stay, so block numbers never shift
+    if n or any(a <= x < b for x in getattr(W, "HOLD", [])):   # finished blocks stay, so block numbers never shift
         lab = [cuts[j][1] for j in (i - 1, i) if 0 <= j < len(cuts)]
         if a == 0 and n: a = max(0, min(s["x"] for s in n) - (700 if FL < 0 else 1400))
         blocks.append({"x0": max(0, a - 420), "x1": min(TW, b + 420), "a": a, "b": b, "left": lab[0] if i else "", "right": lab[-1] if i < len(cuts) else ""})

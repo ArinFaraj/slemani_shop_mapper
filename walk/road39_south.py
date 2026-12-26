@@ -227,6 +227,329 @@ def _read():
         yield (*r, {**o, "cd": "2026-08-19" if k == "SK05" else "2026-10-15"})   # the newest photo in which the shop can be seen
 assert not (set(READ) | set(GONE)) - {q[0] for q in S}, (set(READ) | set(GONE)) - {q[0] for q in S}
 S = list(_read())
-FIXES = []   # all uploaded on 26 Dec 2026: 193822812 (six) and 193823597 (Tania Beauty on floor 2)
+# the earlier ones were uploaded on 26 Dec 2026: 193822812 (six) and 193823597 (Tania Beauty on floor 2)
+# clean-up of the older points along the whole road, both sides (Rawaz, 26 Dec 2026, 17:53)
+FIXES = [
+ {
+  "name": "Remove سه موونخانه (bakery)",
+  "why": "The name only means bakery. Mardin Bakery, 12 m away, is in OSM at its real place.",
+  "on": 1,
+  "pic": "1785778715940866",
+  "items": [
+   {
+    "t": "node",
+    "id": 4678954396,
+    "v": 4,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove maad store",
+  "why": "Maad Center is in OSM on its own building. This second point stands 66 m away from it.",
+  "on": 1,
+  "pic": "1074865691745293",
+  "items": [
+   {
+    "t": "node",
+    "id": 3740038805,
+    "v": 4,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove amay jola (bakery)",
+  "why": "It stands at a house without a shop. Jollai Nwê Sweets, 32 m away, is in OSM at its real place.",
+  "on": 1,
+  "pic": "1074865691745293",
+  "items": [
+   {
+    "t": "node",
+    "id": 5953891986,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Green Jet (money exchange)",
+  "why": "It stands in the road by Wsha Phone, where no Green Jet sign shows. Green Jet Travel is in OSM on the north side.",
+  "on": 1,
+  "pic": "1260656866037454",
+  "items": [
+   {
+    "t": "node",
+    "id": 11656213522,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Cheese Pizza",
+  "why": "No sign with this name in your photos from November 2025 or 2026. Cloud Travel, Ali Madrid and Majid's vape shop are there now.",
+  "on": 1,
+  "pic": "2160878968133546",
+  "items": [
+   {
+    "t": "node",
+    "id": 5105662921,
+    "v": 5,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove هيڤار (supermarket)",
+  "why": "No sign with this name in your photos from November 2025 or 2026. Basoz Cosmetic, Chenar and Suli Pizza are there now.",
+  "on": 1,
+  "pic": "829552266284090",
+  "items": [
+   {
+    "t": "node",
+    "id": 5222905423,
+    "v": 2,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove ايفار (convenience store)",
+  "why": "No sign with this name in your photos from November 2025 or 2026. Kamal's office, Alyas and Fouad Barber are there now.",
+  "on": 1,
+  "pic": "4139668809617679",
+  "items": [
+   {
+    "t": "node",
+    "id": 11065547174,
+    "v": 2,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove فلافل بنار 2 (falafel)",
+  "why": "No sign with this name in your photos from November 2025 or 2026. Gulan Ice Cream is there now.",
+  "on": 1,
+  "pic": "1765083887912227",
+  "items": [
+   {
+    "t": "node",
+    "id": 5568844023,
+    "v": 2,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove I Love Nutella",
+  "why": "No sign with this name in your photos from November 2025 or 2026. Vibe Beauty and Best Onex are there now.",
+  "on": 1,
+  "pic": "1654311586423746",
+  "items": [
+   {
+    "t": "node",
+    "id": 6698998085,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Barbera Cafe",
+  "why": "No sign with this name in your photos from November 2025 or 2026. It stands in the road, between the office هەمووان and the parking.",
+  "on": 1,
+  "pic": "1352818033046103",
+  "items": [
+   {
+    "t": "node",
+    "id": 6070335485,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Konkan Cafe",
+  "why": "No sign with this name in your photos from November 2025 or 2026. It stands in the road in front of Kral Boutique and Bee Beauty.",
+  "on": 1,
+  "pic": "1018761021222887",
+  "items": [
+   {
+    "t": "node",
+    "id": 10243670905,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Zhiannet Center (copy shop)",
+  "why": "No sign with this name in your photos from November 2025 or 2026. It stands in the road between Bay Deniz and Bake for me.",
+  "on": 1,
+  "pic": "1637440497751338",
+  "items": [
+   {
+    "t": "node",
+    "id": 5530263323,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Nafarga sim rishik (restaurant)",
+  "why": "No sign with this name in your photos from November 2025 or 2026. Shawani Paiz Cafeteria, Zana Barber and Newroz Telecom are in that building now.",
+  "on": 1,
+  "pic": "2893305947709897",
+  "items": [
+   {
+    "t": "node",
+    "id": 6269602191,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Zaneli Beauty Center",
+  "why": "No sign with this name in your photos from November 2025 or 2026. eSpace and Relooking fill that building now.",
+  "on": 1,
+  "pic": "1840090700344867",
+  "items": [
+   {
+    "t": "node",
+    "id": 5908033285,
+    "v": 2,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove two fast-food points without a name",
+  "why": "Both stand in the middle of the road in front of Zhyar Fashion, with no name or other detail.",
+  "on": 1,
+  "pic": "1555161322173748",
+  "items": [
+   {
+    "t": "node",
+    "id": 7205584085,
+    "v": 4,
+    "gone": 1
+   },
+   {
+    "t": "node",
+    "id": 7205584185,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "جبس الكرادة 3: date and address",
+  "why": "Your own kiosk from 24 December. It went up before we added the date and the address.",
+  "on": 1,
+  "pic": "1711065296778840",
+  "items": [
+   {
+    "t": "node",
+    "id": 14516834181,
+    "v": 2,
+    "set": {
+     "check_date": "2026-07-22",
+     "addr:street": "شەقامی جەمال عیرفان ٣٩",
+     "addr:street:en": "39 Jamal Erfan Street",
+     "addr:city": "سلێمانی",
+     "addr:postcode": "46001"
+    }
+   }
+  ]
+ },
+ {
+  "name": "Remove British Body (gym)?",
+  "why": "No sign with this name in your photos from November 2025 or 2026. But the gym added itself in 2023, and it could be upstairs or at the back. Tick this if it has gone.",
+  "on": 0,
+  "pic": "1483035400395223",
+  "items": [
+   {
+    "t": "node",
+    "id": 10760046005,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove Dayholiday (travel company)?",
+  "why": "No sign with this name in your photos from November 2025 or 2026. An office can be upstairs without a sign, so tick this only if you know it has gone.",
+  "on": 0,
+  "pic": "1735223831108455",
+  "items": [
+   {
+    "t": "node",
+    "id": 4936223424,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove GOBAN Architects?",
+  "why": "No sign with this name in your photos from November 2025 or 2026. It stands in the road near iZone. An office can be upstairs without a sign.",
+  "on": 0,
+  "pic": "1248914894104739",
+  "items": [
+   {
+    "t": "node",
+    "id": 6030618685,
+    "v": 4,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove GOLY SAN Co.?",
+  "why": "No sign with this name in your photos from November 2025 or 2026. It stands behind Cavalli and Amez, so it may be on the street behind.",
+  "on": 0,
+  "pic": "3574541582711452",
+  "items": [
+   {
+    "t": "node",
+    "id": 6485089385,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove ICON reklam?",
+  "why": "Mapped as an artwork in the road by Maad Center. It looks like an advertising board, and none shows in the photos.",
+  "on": 0,
+  "pic": "1683181396913746",
+  "items": [
+   {
+    "t": "node",
+    "id": 5605100721,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ },
+ {
+  "name": "Remove the point تەلاری هەژان?",
+  "why": "The building itself has this name now. The point says holiday flat, with a phone number and opening hours. Tick this if no flats are rented out there.",
+  "on": 0,
+  "pic": "2586204191853486",
+  "items": [
+   {
+    "t": "node",
+    "id": 6871861785,
+    "v": 3,
+    "gone": 1
+   }
+  ]
+ }
+]
 # uploaded by Rawaz on 26 Dec 2026, 17:13 to 17:15 (changesets 193821570, 193821623 and 193821633): shop key -> OSM node
 DONE = {"SK29": 14522826100, "S100": 14522832514, "S01": 8274581462, "S02": 14522832515, "S03": 14522832516, "S04": 14522832517, "S05": 14522832518, "SK01": 14522832519, "SK02": 14522832520, "S06": 14522832521, "S07": 14522832522, "S08": 14522832523, "S09": 14522832524, "S10": 14522832525, "S11": 14522832526, "S12": 14522832527, "S13": 14522832528, "S14": 14522832529, "S15": 14522832530, "SK04": 14522832531, "S16": 14522832532, "S17": 14522832533, "SK05": 14522832534, "S18": 14522832535, "S19": 14522832536, "S20": 14522832537, "S21": 14522832538, "SK06": 14522832539, "SK07": 14522832540, "S22": 14522832541, "SK08": 14522832542, "S23": 14522832543, "S24": 14522832544, "S25": 14522832545, "S26": 14522832546, "S27": 14522832547, "S28": 14522832549, "S30": 14522832548, "S29": 14522832550, "S31": 14522832551, "S32": 14522832552, "S33": 14522832553, "S34": 14522832554, "SK09": 14522832555, "S35": 14522832556, "S102": 14522832557, "S36": 14522832558, "SK10": 14522832559, "SK11": 14522832560, "S38": 12201444401, "SK12": 14522832561, "S39": 14522832562, "S40": 14522832563, "S41": 14522832564, "S42": 14522832565, "S43": 14522832566, "S44": 14522832567, "S45": 14522832568, "S46": 14522832569, "SK13": 14522832570, "S47": 11842914965, "S48": 14522831555, "S50": 14522831556, "S52": 14522831557, "S51": 14522831558, "S53": 14522831559, "S54": 14522831560, "S55": 14522831561, "SK14": 14522831562, "S57": 14522831563, "S56": 14522831564, "S58": 14522831565, "SK15": 14522831566, "S59": 14522831567, "SK16": 14522831568, "S60": 14522831569, "S61": 14522831570, "SK17": 14522831571, "S62": 14522831572, "S63": 14522831573, "SK19": 14522831575, "SK18": 14522831574, "S64": 14522831576, "SK20": 14522831577, "SK21": 14522831578, "SK22": 14522831579, "S65": 14522831580, "S66": 14522831581, "SK24": 14522831582, "S68": 14522831583, "S69": 14522831584, "S70": 14522831585, "S73": 14522831586, "S72": 14522831588, "S71": 14522831587, "S74": 14522831589, "S75": 14522831590, "S76": 14522831591, "S77": 14522831592, "S78": 7823877985, "S79": 14522831593, "S80": 14522831594, "S81": 14522831595, "S82": 14522831596, "S83": 14522831597, "S85": 13347123301, "S86": 14522831598, "S87": 14522831599, "S88": 14522831600, "S89": 14522844101, "S90": 14522844102, "S91": 14522844103, "S92": 14522844104, "S93": 14522844105, "S94": 14522844106, "S95": 14522844107, "S96": 14522844108, "SK26": 14522844110, "SK25": 14522844109, "SK27": 14522844111, "SK30": 14522844112, "SK28": 14522827264, "S97": 14522827265, "S98": 14522827266}
