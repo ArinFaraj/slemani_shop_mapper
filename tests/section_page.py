@@ -1,0 +1,86 @@
+"""The section page (section.html on main) against a pretend OSM: python3 tests/section_page.py [s198]. Nothing reaches the real OSM: every other address is blocked.
+Needs Leaflet 1.9.4 in /tmp/leaf/package (npm pack leaflet@1.9.4)."""
+import http.server, json, math, os, random, sys, threading, xml.etree.ElementTree as ET
+from functools import partial
+from playwright.sync_api import sync_playwright
+from shapely.geometry import Polygon
+SITE = os.path.abspath("shop_mapper"); SID = sys.argv[1] if len(sys.argv) > 1 else "s198"
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Q, directory=SITE)); threading.Thread(target=srv.serve_forever, daemon=True).start(); URL = f"http://127.0.0.1:{srv.server_port}/section.html?s={SID}"
+DATA = json.load(open(f"{SITE}/sections/{SID}.geojson")); F = {f["properties"]["id"]: f for f in DATA["features"]}
+class Osm:
+    def __init__(s): s.n, s.w, s.next, s.log, s.token, s.mode = {}, {}, 9000, [], set(), ""
+    def add(s, ring, tags): ids = []; [(s.n.__setitem__(s.next, p), ids.append(s.next), setattr(s, "next", s.next + 1)) for p in ring]; s.w[s.next] = (ids + ids[:1], tags); s.next += 1
+    def handle(s, r):
+        q = r.request; u = q.url; a = q.headers.get("authorization", ""); s.log.append((q.method, u.split("/0.6/")[1][:30]))
+        if q.method == "GET":
+            assert not a, "reading needs no token"
+            return r.fulfill(json={"elements": [{"type": "node", "id": i, "lat": p[1], "lon": p[0], "version": 1} for i, p in s.n.items()] + [{"type": "way", "id": i, "version": 1, "nodes": n, "tags": t} for i, (n, t) in s.w.items()]})
+        assert a == "Bearer pretend"; s.token.add(u.split("/")[2])
+        if s.mode == "401": return r.fulfill(status=401, body="no")
+        if u.endswith("changeset/create"): s.cs = q.post_data; return r.fulfill(body="77")
+        if u.endswith("/upload"):
+            if s.mode == "drop": return r.abort()
+            x = ET.fromstring(q.post_data); s.body = q.post_data; assert [c.tag for c in x] == ["create"], "only create"
+            new = {}; res = ""
+            for e in x[0].findall("node"): assert float(e.get("lat")) and e.get("id") not in new; new[e.get("id")] = s.next; s.n[s.next] = [float(e.get("lon")), float(e.get("lat"))]; res += f'<node old_id="{e.get("id")}" new_id="{s.next}" new_version="1"/>'; s.next += 1
+            for e in x[0].findall("way"):
+                ids = [new.get(n.get("ref"), n.get("ref")) for n in e.findall("nd")]; ids = [int(i) for i in ids]; assert all(i in s.n for i in ids) and ids[0] == ids[-1] and len(ids) >= 4 and len(set(ids)) == len(ids) - 1
+                s.w[s.next] = (ids, {t.get("k"): t.get("v") for t in e.findall("tag")}); res += f'<way old_id="{e.get("id")}" new_id="{s.next}" new_version="1"/>'; s.next += 1
+            return r.fulfill(body=f"<diffResult>{res}</diffResult>", content_type="text/xml")
+        return r.fulfill(body="")
+ok = lambda n, c, d="": (print("ok  " if c else "FAIL", n, d), bad.append(n) if not c else None); bad = []; outside = set()
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    def page(osm, token=True, size=(1180, 820)):
+        c = b.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+        def route(r):
+            u = r.request.url; h = u.split("/")[2]
+            if h.startswith("127.0.0.1"): return r.continue_()
+            if h == "api.openstreetmap.org": return osm.handle(r)
+            if "leaflet@1.9.4" in u: return r.fulfill(path="/tmp/leaf/package/dist/" + u.split("/dist/")[1])
+            outside.add(h); assert "pretend" not in u + str(r.request.headers), "the token left"; return r.abort()
+        c.route("**/*", route); g = c.new_page(); g.errs = []; g.on("pageerror", lambda e: g.errs.append(str(e)))
+        if token: c.add_init_script('try { localStorage.setItem("ssm_osm_token", JSON.stringify("pretend")) } catch (e) {}')   # the photo's frame has no storage
+        g.goto(URL); g.wait_for_function("B.length>0"); g.wait_for_timeout(300); return g
+    ready = lambda g, ids: g.evaluate("ids=>{for(const b of B)b.st=ids.includes(b.id)?'q':b.st;save();draw()}", ids)
+    def send(g): g.click("#bUp"); g.wait_for_selector("#dlg[open]"); t = g.inner_text("#dlg"); g.click("[data-ok]") if g.query_selector("[data-ok]") else None; g.wait_for_timeout(500); return t
+    o = Osm(); g = page(o); n = g.evaluate("B.length"); amber = g.evaluate("B.filter(b=>cls(b)==='look').map(b=>b.id)"); want = [i for i, f in F.items() if f["properties"]["guess"] or not f["properties"]["levels_sure"]]
+    ok("all buildings, the right ones amber", n == len(F) and amber == want, f"{n}, {len(amber)} amber")
+    # overlap areas against shapely
+    worst = 0; random.seed(1)
+    for _ in range(150):
+        P = []
+        for _ in range(2): x, y = random.uniform(-6, 6), random.uniform(-6, 6); k = random.randint(3, 7); a = sorted(random.uniform(0, 2 * math.pi) for _ in range(k)); P.append([(x + r * math.cos(t), y + r * math.sin(t)) for t in a for r in [random.uniform(4, 12)]])
+        A, B_ = map(Polygon, P)
+        if not (A.is_valid and B_.is_valid): continue
+        v = g.evaluate("([a,b])=>{const u=(q)=>[refLat+q[1]/MLAT,refLon+q[0]/mlon()];return overlapAreaM2(a.map(u),b.map(u))}", P); worst = max(worst, abs(v - A.intersection(B_).area))
+    ok("overlap area as shapely has it", worst < .01, f"worst {worst:.4f} m2")
+    # a real drag with the mouse
+    g.evaluate("select(B.find(b=>b.id==='L5'))"); g.wait_for_timeout(700); before = g.evaluate("JSON.stringify(B.map(b=>b.pts))")
+    h = g.query_selector_all(".h")[1].bounding_box(); x, y = h["x"] + 22, h["y"] + 22; g.mouse.move(x, y); g.mouse.down(); g.mouse.move(x + 15, y + 10, steps=4); g.mouse.move(x + 30, y + 14, steps=4); g.mouse.up(); g.wait_for_timeout(200)
+    mv = g.evaluate("(old)=>{old=JSON.parse(old);return B.flatMap((b,i)=>b.pts.flatMap((p,j)=>p[0]!==old[i][j][0]?[[b.id,p[0],p[1]]]:[]))}", before)
+    ok("dragging a shared corner moves both", len(mv) == 2 and {m[0] for m in mv} == {"L5", "L6"} and mv[0][1:] == mv[1][1:], str([m[0] for m in mv])); z = g.evaluate("roofs=true,B.filter(b=>[\"L4\",\"L5\",\"L6\",\"L7\",\"L8\"].includes(b.id)).map(b=>displayRing(b)).flat().map(p=>p.map(v=>v.toFixed(7)).join()).filter((p,i,a)=>a.indexOf(p)===i).length"); ok("on the roofs neighbours stay joined", z == 12, f"{z} corners"); g.click("#undo"); ok("undo", g.evaluate("JSON.stringify(B.map(b=>b.pts))") == before)
+    # upload five attached buildings
+    five = ["L4", "L5", "L6", "L7", "L8"]; ready(g, five); t = send(g); x = ET.fromstring(o.body)[0]
+    ok("five attached: 12 corners, 5 ways", len(x.findall("node")) == 12 and len(x.findall("way")) == 5, f"{len(x.findall('node'))} nodes"); T = {k for w in x.findall("way") for k in (q.get("k") for q in w.findall("tag"))}
+    ok("tags", T <= {"building", "building:levels", "building:colour", "mapillary", "name", "note"} and "note" in T, str(sorted(T))); lv = [("building:levels" in [q.get("k") for q in w.findall("tag")]) for w in x.findall("way")]; ok("unsure floors stay out", lv == [bool(F[i]["properties"]["levels_sure"]) for i in five], str(lv))
+    ok("changeset", "Malik Mahmud Ring Road" in o.cs and SID not in o.cs and "s198" not in o.cs, ET.fromstring(o.cs)[0][1].get("v")[:70]); ok("recorded", g.evaluate("B.filter(b=>b.st==='up'&&b.way>0).length") == 5)
+    g.reload(); g.wait_for_function("B.length>0"); g.wait_for_timeout(300); ok("after a reload nothing is offered twice", g.evaluate("B.filter(b=>b.st==='up').length") == 5 and g.is_disabled("#bUp"))
+    # its neighbours in a second round: joined to what is in OSM
+    o.w.clear(); o.n.clear(); L = [q for q in F["R6"]["geometry"]["coordinates"][0][:-1]]; o.add(L, {"building": "yes"}); ready(g, ["R5", "R6", "R7"]); t = send(g); x = ET.fromstring(o.body)[0]
+    ok("one that OSM has already is held back and named", "Held back" in t and "R6" in t and len(x.findall("way")) == 2); ok("neighbours join its corners", len(x.findall("node")) == 4, f"{len(x.findall('node'))} new corners"); g.context.close()
+    # somebody maps it while the summary is open
+    o = Osm(); g = page(o); ready(g, ["R5"]); g.click("#bUp"); g.wait_for_selector("#dlg[open]"); o.add(F["R5"]["geometry"]["coordinates"][0][:-1], {"building": "yes"}); g.click("[data-ok]"); g.wait_for_timeout(500); ok("mapped by somebody else meanwhile: nothing sent", not any(m != "GET" for m, _ in o.log), g.inner_text("#toast")[:60]); g.context.close()
+    # bad shapes
+    o = Osm(); g = page(o); g.evaluate("(()=>{const b=B.find(b=>b.id==='L18');[b.pts[1],b.pts[2]]=[b.pts[2],b.pts[1]];const c=B.find(b=>b.id==='L13');c.pts=c.pts.map(()=>c.pts[0])})()"); ready(g, ["L18", "L13"]); g.click("#bUp"); g.wait_for_selector("#dlg[open]"); t = g.inner_text("#dlg"); ok("crossed and tiny outlines are stopped", "crosses itself" in t and "tiny" in t and not any(m != "GET" for m, _ in o.log)); g.context.close()
+    for mode, words in (("401", "Log in on the Road 39 page first"), ("drop", "Look at your OSM history first")):
+        o = Osm(); o.mode = mode; g = page(o); ready(g, ["R5"]); send(g); ok(f"{mode}", words in g.inner_text("body") and g.evaluate("B.find(b=>b.id==='R5').st") == "q"); g.context.close()
+    o = Osm(); g = page(o, token=False); ready(g, ["R5"]); k = len(o.log); g.click("#bUp"); g.wait_for_timeout(200); ok("no token: no request", len(o.log) == k and "Log in on the Road 39 page first" in g.inner_text("#dlg")); g.context.close()
+    # a corrected file replaces what the browser kept, except for buildings that are in OSM
+    o = Osm(); g = page(o); g.evaluate("(()=>{const k='ssm_section_'+sid,s=()=>{save();const d=JSON.parse(localStorage[k]);d.b.L4.src='old';d.b.L4.st='q';d.b.L5.src='old';d.b.L5.st='up';localStorage[k]=JSON.stringify(d)};s()})()"); g.reload(); g.wait_for_function("B.length>0"); ok("corrected outlines come through", g.evaluate("[B.find(b=>b.id==='L4').st,B.find(b=>b.id==='L5').st].join()") == ",up")
+    g.evaluate("select(B.find(b=>b.id==='R20'))"); g.wait_for_timeout(500); g.click("[data-pi='1']"); ok("the photo shown is the one for OSM", g.evaluate("B.find(b=>b.id==='R20').ph") == F["R20"]["properties"]["photos"][1]); e1 = g.errs; g.screenshot(path="/tmp/s198/page_ipad.png"); g.context.close()
+    o = Osm(); g = page(o, size=(390, 844)); w = g.evaluate("document.documentElement.scrollWidth"); g.evaluate("select(B.find(b=>b.id==='R20'))"); g.wait_for_timeout(600); m = g.query_selector("#map").bounding_box(); ok("phone width", w <= 390 and g.evaluate("document.documentElement.scrollWidth") <= 390 and m["height"] > 200, f"map {m['height']:.0f} px high"); g.screenshot(path="/tmp/s198/page_phone.png"); ok("no errors on the page", not (e1 + g.errs), str((e1 + g.errs)[:2]))
+    b.close()
+print("addresses asked besides OSM:", sorted(outside)); print("RESULT:", f"{len(bad)} failed: {bad}" if bad else "all good")

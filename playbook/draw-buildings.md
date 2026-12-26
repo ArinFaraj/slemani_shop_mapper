@@ -24,6 +24,8 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 | `backs` | Only for a building whose back isn't on the row's line: its number and its c |
 | `own` | A building that stands alone or at an angle: its corners as `[s, c]`, in order around it |
 | `guess` | Per side, the numbers of buildings with a wall or depth you guessed. The mapper looks at those first |
+| `street`, `words`, `between` | The street's name in OSM, how its sides are called, and for each group of buildings which side streets it stands between, as OSM names them. The script writes the location note from it |
+| `remarks`, `open` | What the mapper should know, in plain words: per building (`L6`), and for the whole section |
 | `later` | Buildings the mapper decides about, with the reason |
 | `lean` | Metres east and north, per floor, from a roof to its walls. The script uses it; you read roofs only |
 

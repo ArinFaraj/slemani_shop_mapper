@@ -59,7 +59,9 @@ for q in out:                                              # where a neighbour's
             if LineString([c[n], c[(n + 1) % len(c)]]).distance(Point(v)) < .1: c.insert(n + 1, v)
     q["p"] = Polygon(c)
 
-have = {(q["side"], q["order"]) for q in out}; later = {(q["side"], q["building"]): q["why"] for q in O["later"]}; named = {(b["side"], i) for b in O["blocks"] for i in b["buildings"]} | {(b["side"], b["building"]) for b in O["own"]}
+have = {(q["side"], q["order"]) for q in out}; later = {(q["side"], q["building"]): q["why"] for q in O["later"]}; notes = [k for k in ({(q["side"], q["order"]) for q in out}) if not any(g["side"] == k[0] and k[1] in g["buildings"] for g in O.get("between", []))]
+if notes: todo.append(f"between: no place in words yet for {', '.join(f'{a} {b}' for a, b in sorted(notes))}")
+named = {(b["side"], i) for b in O["blocks"] for i in b["buildings"]} | {(b["side"], b["building"]) for b in O["own"]}
 for k, b in L.items():
     if b["what"] == "building" and b["osm_way"] is None and k not in named and k not in later: bad.append(f"{k[0]} {k[1]} {b['name']}: in none of the lists")
 WD = lambda t: float(t["width"]) if t.get("width", "").replace(".", "").isdigit() else 3.5 * int(t["lanes"]) + 1 if t.get("lanes", "").isdigit() else {"trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "service": 4}.get(t["highway"].removesuffix("_link"), 6)
@@ -79,9 +81,12 @@ for n, q in enumerate(out):
 rows = json.load(open(D + "fronts.json"))["rows"]
 def photo(q):                                              # the wide and the nearer photo taken closest to the middle of the front
     s = [G.sc(v)[1] for v in list(q["r"].exterior.coords)[:2]]; m = sum(s) / 2; r = min((r for r in rows if r["side"] == q["side"]), key=lambda r: abs(r["at"] - m)); return [f["id"] for f in r["photos"][:2]]
+def where(q):                                              # note=: where it is, for any mapper. Our own labels (L4, section 198) mean nothing in OSM
+    g = next((g for g in O.get("between", []) if g["side"] == q["side"] and q["order"] in g["buildings"]), None); w = O.get("words")
+    return f"Building {g['buildings'].index(q['order']) + 1} {g['text']}, {w[q['side']]} of {O['street']}, counted from the {w['from']}" if g and w else ""
 def save(name, key):
-    F = [{"type": "Feature", "properties": {"id": f"{q['side'][0].upper()}{q['order']}", "side": q["side"], "order": q["order"], "guess": q["order"] in O.get("guess", {}).get(q["side"], []), "photos": photo(q), "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": q["note"]}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
-    json.dump({"type": "FeatureCollection", "features": F}, open(D + name, "w"), ensure_ascii=False)
+    F = [{"type": "Feature", "properties": {"id": f"{q['side'][0].upper()}{q['order']}", "side": q["side"], "order": q["order"], "guess": q["order"] in O.get("guess", {}).get(q["side"], []), "photos": photo(q), "note": where(q), "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": O.get("remarks", {}).get(f"{q['side'][0].upper()}{q['order']}", "")}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
+    json.dump({"type": "FeatureCollection", "street": O.get("street", ""), "open": O.get("open", []), "features": F}, open(D + name, "w"), ensure_ascii=False)
 save("outlines.geojson", "p")
 R = [{"type": "Feature", "properties": {}, "geometry": {"type": "LineString", "coordinates": [lonlat(*p) for p in q["r"].exterior.coords]}} for q in out]      # lines, not areas: iD would shade areas and hide the roof edges
 R += [{"type": "Feature", "properties": {"name": f"{q['side'][0].upper()}{q['order']}"}, "geometry": {"type": "Point", "coordinates": lonlat(q["r"].centroid.x, q["r"].centroid.y)}} for q in out]
