@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Draws the building outlines of a section from numbers read off the satellite picture (playbook/draw-buildings.md). Nobody places a corner by hand.
+  python3 draw_outlines.py s198
+Reads data/s198/outline.json (the readings) and buildings_read.json (floors, colours). Writes outlines.geojson (on the ground, for OSM) and outlines_roofs.geojson (on the roofs, to lay over the satellite picture)."""
+import json, statistics, subprocess, sys
+from shapely.geometry import LineString, Polygon
+from section_geo import Line, lonlat, xy
+sid = sys.argv[1]; D = f"data/{sid}/"; G = Line(sid); O = json.load(open(D + "outline.json")); L = {(b["side"], b["order"]): b for b in json.load(open(D + "buildings_read.json"))}
+A = json.load(open(f"data/around_{sid}.json")); N = {n["id"]: xy(n["lon"], n["lat"]) for n in A if n["type"] == "node"}; W = [w for w in A if w["type"] == "way" and w.get("tags") and all(i in N for i in w["nodes"])]
+E, NO = O["lean"]; bad, look, todo, out = [], [], [], []
+
+
+def at(line, s):                                           # c of a front or back line at s
+    line = sorted(line); a, b = line[0], line[-1]
+    for p, q in zip(line, line[1:]):
+        if p[0] <= s <= q[0]: a, b = p, q; break
+    return a[1] if a[0] == b[0] else a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0])
+
+
+def lean(side, s, floors):                                 # what to add to a roof reading to come down to the ground, along and away from the road
+    _, _, u = G._at(s); k = 1 if side == "left" else -1; return (E * u[0] + NO * u[1]) * floors, k * (-E * u[1] + NO * u[0]) * floors
+
+
+def put(side, o, roof, ground, note):
+    b = L[side, o]; p = Polygon(ground); r = Polygon(roof)
+    if not p.is_valid or p.area < 15: bad.append(f"{side} {o}: the outline crosses itself or is tiny; check the readings"); return
+    out.append({"side": side, "order": o, "p": p, "r": r, "b": b, "note": note, "w": LineString(ground[:2]).length})
+
+
+for B in O["blocks"]:
+    side, ids, walls = B["side"], B["buildings"], B["walls"]; name = f"{side} {ids[0]} to {ids[-1]}"
+    if any((side, i) not in L or L[side, i]["what"] == "gap" for i in ids): bad.append(f"{name}: a number that isn't a building in buildings_read.json"); continue
+    if len(walls) != len(ids) + 1: bad.append(f"{name}: {len(ids)} buildings need {len(ids) + 1} walls, there are {len(walls)}"); continue
+    if any(w is None for w in walls): todo.append(f"{name}: {sum(w is None for w in walls)} walls not read yet"); continue
+    walls = [w if isinstance(w, list) else [w, w] for w in walls]
+    if any(b[0] - a[0] < 2 or b[1] - a[1] < 1 for a, b in zip(walls, walls[1:])): bad.append(f"{name}: walls have to go up, from low metres to high"); continue
+    fl = [L[side, i]["floors"] for i in ids]; mid = statistics.median(fl); cut = {}
+    for k, w in enumerate(walls):                          # a shared wall is read on the roof of the taller neighbour, so it leans with that one
+        f = max(fl[max(0, k - 1):k + 1]); cut[k] = (w, lean(side, w[0], f)[0], lean(side, w[0], mid)[1])
+    for k, i in enumerate(ids):
+        back = B.get("backs", {}).get(str(i))
+        def corner(j, end, moved):
+            w, ds, dc = cut[j]; cf, cb = at(B["front"], w[0]), at(B["back"], w[1]); c = cf if end == "front" else cb if back is None else back
+            a, b = (G.out(side, s + ds * moved, q + dc * moved) for s, q in ((w[0], cf), (w[1], cb))); f = (c - cf) / (cb - cf); return a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])   # on one straight wall, however deep each neighbour is
+        q = [(k, "front"), (k + 1, "front"), (k + 1, "back"), (k, "back")]; put(side, i, [corner(*c, False) for c in q], [corner(*c, True) for c in q], B.get("note", ""))
+for B in O["own"]:
+    side, i, pts = B["side"], B["building"], B["points"]
+    if not pts: todo.append(f"{side} {i}: corners not read yet"); continue
+    d = lean(side, pts[0][0], L[side, i]["floors"]); put(side, i, [G.out(side, *q) for q in pts], [G.out(side, s + d[0], c + d[1]) for s, c in pts], B.get("note", ""))
+
+have = {(q["side"], q["order"]) for q in out}; later = {(q["side"], q["building"]): q["why"] for q in O["later"]}; named = {(b["side"], i) for b in O["blocks"] for i in b["buildings"]} | {(b["side"], b["building"]) for b in O["own"]}
+for k, b in L.items():
+    if b["what"] == "building" and b["osm_way"] is None and k not in named and k not in later: bad.append(f"{k[0]} {k[1]} {b['name']}: in none of the lists")
+WD = lambda t: float(t["width"]) if t.get("width", "").replace(".", "").isdigit() else 3.5 * int(t["lanes"]) + 1 if t.get("lanes", "").isdigit() else {"trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "service": 4}.get(t["highway"].removesuffix("_link"), 6)
+road = [(LineString([N[i] for i in w["nodes"]]), WD(w["tags"]) / 2, w) for w in W if "highway" in w["tags"] and w["tags"]["highway"] not in ("footway", "path", "steps", "cycleway", "pedestrian") and len(w["nodes"]) > 1]
+osm = [(Polygon([N[i] for i in w["nodes"]]).buffer(0), w["id"]) for w in W if "building" in w["tags"] and len(w["nodes"]) > 3]
+for n, q in enumerate(out):
+    t = f"{q['side']} {q['order']} {q['b']['name']}".strip(); b = q["b"]; s = [G.sc(p)[1] for p in q["p"].exterior.coords]; m = (min(s) + max(s)) / 2
+    for r in out[n + 1:]:
+        if q["p"].intersection(r["p"]).area > .5: bad.append(f"{t}: overlaps {r['side']} {r['order']} by {q['p'].intersection(r['p']).area:.0f} m2")
+    for p, w in osm:
+        if w != b["osm_way"] and q["p"].intersection(p).area > .5: bad.append(f"{t}: overlaps OSM building {w} by {q['p'].intersection(p).area:.0f} m2")
+    for l, h, w in road:
+        d = l.distance(q["p"]) - h
+        if d < 0: (look if b["kind"] == "roof" and w["tags"]["highway"] == "service" else bad).append(f"{t}: {-d:.1f} m inside the street {w['tags'].get('name:en') or w['tags'].get('name') or w['id']}")
+    if abs(q["w"] - (b["to_m"] - b["from_m"])) > 6: look.append(f"{t}: {q['w']:.0f} m wide, the list says {b['to_m'] - b['from_m']} m")
+    if abs(m - (b["to_m"] + b["from_m"]) / 2) > 12: look.append(f"{t}: at {m:.0f} m, the list says {(b['to_m'] + b['from_m']) / 2:.0f} m. Right building?")
+def save(name, key):
+    F = [{"type": "Feature", "properties": {"name": f"{q['side'][0].upper()}{q['order']}" if key == "r" else None, "side": q["side"], "order": q["order"], "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": q["note"]}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
+    json.dump({"type": "FeatureCollection", "features": F}, open(D + name, "w"), ensure_ascii=False)
+save("outlines.geojson", "p"); save("outlines_roofs.geojson", "r")
+print(f"{len(out)} outlines drawn, {len(later)} left for the mapper")
+for h, l in (("TO DO", todo), ("LOOK ", look), ("WRONG", bad)):
+    for t in l: print(h, t)
+print("RESULT:", "not finished" if bad or todo else "the outlines are complete. Now a person compares them with the satellite picture.")
