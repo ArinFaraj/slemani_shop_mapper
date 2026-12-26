@@ -6,6 +6,8 @@ BOX = "45.3915,35.5650,45.4085,35.5720"
 req = urllib.request.Request("https://api.openstreetmap.org/api/0.6/map.json?bbox=" + BOX, headers={"User-Agent": "slemani-shop-mapper (OSM mapping, github.com/rawazrauf)"})
 with urllib.request.urlopen(req, timeout=120) as r:
     now = json.load(r)["elements"]
+lines = [e for e in now if e["type"] == "way" and not (e.get("tags") or {}).get("building")]; ln = {n for w in lines for n in w["nodes"]}   # streets, boundaries and areas, with their points: needed before a point of theirs is moved
+json.dump(lines + [e for e in now if e["type"] == "node" and e["id"] in ln], open("data/osm_lines.json", "w"), separators=(",", ":"), ensure_ascii=False)
 keep = {"building", "shop", "amenity", "office", "leisure", "healthcare", "craft", "tourism"}
 ways = [e for e in now if e["type"] == "way" and keep & set(e.get("tags", {}))]; used = {n for w in ways for n in w["nodes"]}
 now = ways + [e for e in now if e["type"] == "node" and (e["id"] in used or keep & set(e.get("tags", {})))]
