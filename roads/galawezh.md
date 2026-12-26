@@ -24,8 +24,9 @@ Gemini read all 124 cut-outs following `playbook/read-signs.md`; Claude compared
 
 ## Next
 1. **Describe the buildings** (`playbook/describe-buildings.md`), for Gemini: the photos are ready, 16 sheets in `data/s198/fronts/`. **Done 27 Dec:** Gemini's list checked against all 16 sheets and corrected, `data/s198/buildings_read.json` (marked `Claude:` in the notes). Still unsure: floors of the MADO tower, NASA, Kako, Marka and Halder; check when drawing.
-2. **Draw the buildings:** `playbook/draw-buildings.md`, for Gemini. Begun in `data/s198/outline.json`: front and back lines, and block right 5 to 12 as the example. Then Claude compares, the outlines go on the Buildings page, and the mapper checks and uploads before any shop is shown.
-   - The metres in `buildings_read.json` are right up to about 375 m on the right side except the block at 88 to 198 m (5 to 12 m too far), and up to 18 m too low after 402 m.
-   - For the mapper: OSM way 777695119 lies over two buildings (right 13 and 14); way 777694483, the carpet shop, is at 390 m but stands near 440 m.
+2. **Draw the buildings: outlines ready (27 Dec 2026)**, 37 of them, in `data/s198/outlines.geojson`. Gemini read the walls, Claude checked them on the satellite picture. **Next: the Buildings page for this section**, then the mapper checks and uploads before any shop is shown.
+   - Guesses, to look at first: walls left 6|7, right 6|7, 9|10, 11|12, 20|21, 22|23; how deep right 2 is; the canopy left 14 (the satellite picture may be older); floors of the MADO tower, NASA, Kako, Marka, Halder.
+   - The metres in `buildings_read.json` come from the signs and are up to 18 m off after 402 m on the right side. Use `outlines.geojson` for positions.
+   - For the mapper to decide: OSM way 777695119 lies over two buildings (right 13 and 14), so neither is drawn; way 777694483, the carpet shop, is at 390 m but stands near 444 m.
 3. Look up the shops listed above, and look for others without a Mapillary sign.
 4. The Shops page, where the mapper compares every name with its sign, then the upload.

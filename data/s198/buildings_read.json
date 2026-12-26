@@ -375,7 +375,7 @@
   "order": 17,
   "what": "gap",
   "from_m": 342,
-  "to_m": 355,
+  "to_m": 357,
   "name": "",
   "kind": "",
   "floors": null,
@@ -394,8 +394,8 @@
   "side": "left",
   "order": 18,
   "what": "building",
-  "from_m": 355,
-  "to_m": 385,
+  "from_m": 357,
+  "to_m": 388,
   "name": "BINAIY OIL",
   "kind": "roof",
   "floors": 1,
@@ -416,9 +416,49 @@
  {
   "side": "left",
   "order": 19,
+  "what": "gap",
+  "from_m": 388,
+  "to_m": 402,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_07"
+  ],
+  "sure": true,
+  "note": "Claude: open driveway of the fuel station"
+ },
+ {
+  "side": "left",
+  "order": 20,
   "what": "building",
-  "from_m": 385,
-  "to_m": 410,
+  "from_m": 402,
+  "to_m": 413,
+  "name": "",
+  "kind": "commercial",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#757774",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_07"
+  ],
+  "sure": true,
+  "note": "Claude: single-storey pavilion with arches, a building of its own (metres from the satellite picture)"
+ },
+ {
+  "side": "left",
+  "order": 21,
+  "what": "building",
+  "from_m": 413,
+  "to_m": 431,
   "name": "",
   "kind": "commercial",
   "floors": 2,
@@ -432,14 +472,14 @@
    "left_08"
   ],
   "sure": true,
-  "note": "Modern grey fuel-station complex building (1-storey arched pavilion on left, 2-storey section with glass turret on right)"
+  "note": "Claude: two-storey building with the round glass turret and the billboard (metres from the satellite picture)"
  },
  {
   "side": "left",
-  "order": 20,
+  "order": 22,
   "what": "building",
-  "from_m": 410,
-  "to_m": 442,
+  "from_m": 431,
+  "to_m": 456,
   "name": "",
   "kind": "retail",
   "floors": 1,
@@ -454,13 +494,13 @@
    "left_08"
   ],
   "sure": true,
-  "note": "Single-storey grey carpet showroom housing فەرش و کومباری بینایی (matches OSM way 777694483 named farsh&kumbarBinayi, mapped slightly earlier at 390-395 m in OSM)"
+  "note": "Single-storey grey carpet showroom housing فەرش و کومباری بینایی (matches OSM way 777694483 named farsh&kumbarBinayi, mapped slightly earlier at 390-395 m in OSM) | Claude: metres corrected from the satellite picture"
  },
  {
   "side": "left",
-  "order": 21,
+  "order": 23,
   "what": "gap",
-  "from_m": 442,
+  "from_m": 456,
   "to_m": 476,
   "name": "",
   "kind": "",

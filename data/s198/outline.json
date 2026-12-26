@@ -345,7 +345,30 @@
   },
   {
    "side": "left",
-   "building": 19,
+   "building": 20,
+   "points": [
+    [
+     403,
+     48
+    ],
+    [
+     412,
+     47
+    ],
+    [
+     411.3,
+     61
+    ],
+    [
+     402,
+     59.5
+    ]
+   ],
+   "note": "Pavilion, read by Claude"
+  },
+  {
+   "side": "left",
+   "building": 21,
    "points": [
     [
      420.2,
@@ -368,11 +391,11 @@
      57.8
     ]
    ],
-   "note": "Turret building roof (round dome near 422, 50) read between the driveway and left 20. Claude's check: reaches to the white roof"
+   "note": "Turret building roof (round dome near 422, 50) read between the driveway and left 22. Claude's check: reaches to the white roof"
   },
   {
    "side": "left",
-   "building": 20,
+   "building": 22,
    "points": [
     [
      434.7,
