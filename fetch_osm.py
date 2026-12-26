@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
 """Download OSM buildings and existing POIs within 80 m of Road 39 (Overpass), and everything along the road straight from OSM.
 Overpass can be hours behind, so to check an upload use data/osm_now.json, which comes from OSM's own API."""
-import json, urllib.parse, urllib.request
+import collections, json, os, re, sys, urllib.parse, urllib.request
 BOX = "45.3915,35.5650,45.4085,35.5720"
+# For a new road, first of all: everything OSM has around it (buildings, streets, walls, parks, power lines, points, relations), nothing left out.
+#   BOX="west south east north" SEQ=<road name> python3 fetch_osm.py   -> data/around_<road name>.json
+if os.environ.get("BOX", "").strip():
+    b = [float(x) for x in re.split(r"[ ,]+", os.environ["BOX"].strip())]; name = re.sub(r"[^a-z0-9_]", "", os.environ.get("SEQ", "").lower()) or "road"
+    if len(b) != 4 or not (b[0] < b[2] and b[1] < b[3]): sys.exit("The box must be: west south east north")
+    r = urllib.request.Request("https://api.openstreetmap.org/api/0.6/map.json?bbox=" + ",".join(map(str, b)), headers={"User-Agent": "slemani-shop-mapper (OSM mapping, github.com/rawazrauf)"})
+    E = json.load(urllib.request.urlopen(r, timeout=120))["elements"]; json.dump(E, open(f"data/around_{name}.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    c = collections.Counter(f"{e['type']} {k}" for e in E for k in (e.get("tags") or {}) if k in ("building", "highway", "shop", "amenity", "office", "barrier", "power", "leisure", "landuse", "natural", "man_made", "boundary", "waterway", "healthcare", "tourism"))
+    print(f"data/around_{name}.json:", len(E), "things in OSM;", dict(c.most_common())); sys.exit()
 req = urllib.request.Request("https://api.openstreetmap.org/api/0.6/map.json?bbox=" + BOX, headers={"User-Agent": "slemani-shop-mapper (OSM mapping, github.com/rawazrauf)"})
 with urllib.request.urlopen(req, timeout=120) as r:
     now = json.load(r)["elements"]
