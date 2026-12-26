@@ -10,21 +10,33 @@ You prepare one commercial street of Slemani with your own Claude account. Then 
 | **Names:** is each shop's name, type and floor what the sign and photo show? | reading Kurdish and Arabic, knowing the city | OpenStreetMap experience |
 | **Buildings and upload:** do the outlines, streets and tags fit, and is nothing in OpenStreetMap twice? | experience as an OpenStreetMap mapper | reading Kurdish |
 
-**You don't have to upload.** If you're new to OpenStreetMap, choose "Prepare only" in the claim form: do steps 1 to 5, check the names, and an experienced mapper checks the buildings and uploads. The mapper who uploads is responsible for the edit, so they may change or leave out anything, and they name you in the changeset comment if you want that.
+**You don't have to upload.** If you're new to OpenStreetMap, choose "Prepare only" in the claim form: do steps 1 to 6, and an experienced mapper checks the buildings and uploads. The mapper who uploads is responsible for the edit, so they may change or leave out anything, and they name you in the changeset comment if you want that.
 
-## What you need
-- For the names: you read Kurdish and Arabic. Every shop name has to be compared with its sign by a person.
-- Only if you upload yourself: an OpenStreetMap account, and some experience with drawing buildings. This is the part Claude is weakest at.
-- A Claude plan that can run code and work with your GitHub account.
-- A free Mapillary developer token of your own.
+## Before you claim
+**The section** is one stretch of a commercial street, from one side street to another:
+- 500 m or less, and always both sides of the road.
+- Blue on the [map](docs/eligibility-map.png). Amber is possible, but ask first. Red has to be filmed before anyone can start.
+- Not claimed by someone else, not mapped already, and no roadworks or demolition there now.
+
+**You:**
+
+| | Prepare only | Prepare and upload | Validate only |
+|---|---|---|---|
+| Read Kurdish and Arabic | yes | yes | no |
+| GitHub account | yes | yes | yes |
+| Claude plan that can run code and work with GitHub | yes | yes | no |
+| Your own free Mapillary developer token | yes | yes | no |
+| OpenStreetMap account, and buildings drawn before | no | yes | yes |
+
+**Then** fill in the form [Claim a road](https://github.com/rawazrauf/slemani_shop_mapper/issues/new?template=claim-a-road.yml). Start only after you get a yes. One section per person at a time. If nothing has happened for two weeks, the section is free again.
 
 ## Steps
-1. **Choose a street.** Take a blue one from the [map](docs/eligibility-map.png), 500 m or less, and claim it with the issue form "Claim a road". Wait for a yes, so nobody does it twice.
+1. **Claim your section** and wait for the yes.
 2. **Copy the repo.** Press Fork and **untick "Copy the main branch only"**, because the tools are on the `tools` branch. Open the Actions tab of your copy and allow workflows.
 3. **Add your Mapillary token** to your copy: Settings, Secrets and variables, Actions, New repository secret, name `MLY_TOKEN`. Never put it in a file, an issue or a chat.
 4. **Give it to your Claude:** "In my copy of slemani_shop_mapper, read `.claude/skills/map-a-road/SKILL.md` on the `tools` branch and prepare *(your street)*."
-5. **Send two pull requests,** one to `main` (the road's pages) and one to `tools` (its data and lists). For `main`, change only `roads.js`, your folder `roads/<id>/` and new files in `photos/`. A check runs by itself.
-6. **Check the names.** Compare each one with its photo and tell your Claude what's wrong, so the corrections are in your pull request.
+5. **Check the names.** Compare each one with its photo and tell your Claude what's wrong.
+6. **Send two pull requests,** one to `main` (the road's pages) and one to `tools` (its data and lists). For `main`, change only `roads.js`, your folder `roads/<id>/` and new files in `photos/`. A check runs by itself.
 7. **Upload, or hand over.** Once your street is on the [site](https://rawazrauf.github.io/slemani_shop_mapper/), log in with your own OSM account. Buildings first, then shops, in small uploads. Compare each name with the sign before you tick it.
 
 Logging in to OSM works only on that site, not on your copy.
