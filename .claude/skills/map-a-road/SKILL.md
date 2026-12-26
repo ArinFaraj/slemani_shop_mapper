@@ -8,9 +8,9 @@ Repo `rawazrauf/slemani_shop_mapper`: `main` is the live site, `tools` is everyt
 
 | Step | Page | Who |
 |---|---|---|
-| 1 Choose the road, fetch photos and signs | `playbook/1-prepare.md` | GitHub jobs, then Claude |
+| 1 Choose the road, fetch photos and Mapillary's shop signs | `playbook/1-prepare.md` | GitHub jobs, then Claude |
 | 2 Buildings | `playbook/2-buildings.md` | Claude drafts, Rawaz checks and uploads |
-| 3 Read the signs | `playbook/3-signs.md` | sign reader, Claude checks |
+| 3 Shops: cut the signs out of Mapillary first, read them, only then look for gaps | `playbook/3-signs.md` | sign reader, Claude checks |
 | 4 Page, tests, publish | `playbook/4-pages.md` | Claude |
 | 5 After an upload | `playbook/5-after-upload.md` | one command |
 
