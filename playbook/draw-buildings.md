@@ -31,7 +31,8 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 2. A shared wall shows as a straight line from front to back: a parapet, a dark gap, a change of roof colour or height. A tall building throws a long shadow over the road, a low one hardly any; that tells them apart.
 3. At a wall between a tall and a low building, read the edge of the **tall** roof. If you can see a strip of its side wall, that strip isn't roof.
 4. Can't see a wall? Compare the widths in the photos, divide the space, and say in `note` which walls are guesses. Don't make up certainty.
-5. A satellite picture can be older than the photos. If something has been built or pulled down since, the photos win; say so in `note`.
+5. **Test every wall by asking what it cuts through.** A wall never runs through a white roof, a water tank or a row of solar panels. In the first trial (27 Dec 2026) four walls were the list's metres instead of readings, and one of them ran through the middle of a white roof.
+6. A satellite picture can be older than the photos. If something has been built or pulled down since, the photos win; say so in `note`.
 
 ## Check
 `python3 draw_outlines.py s198`

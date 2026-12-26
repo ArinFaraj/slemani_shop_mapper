@@ -33,6 +33,8 @@ for B in O["blocks"]:
     if len(walls) != len(ids) + 1: bad.append(f"{name}: {len(ids)} buildings need {len(ids) + 1} walls, there are {len(walls)}"); continue
     if any(w is None for w in walls): todo.append(f"{name}: {sum(w is None for w in walls)} walls not read yet"); continue
     walls = [w if isinstance(w, list) else [w, w] for w in walls]
+    inner = [abs(w[0] - L[side, i]["from_m"]) for w, i in zip(walls[1:-1], ids[1:])]
+    if len(inner) > 2 and max(inner) <= 1: look.append(f"{name}: every wall is where the list has it, within 1 m. Read off the roofs, or taken from the list?")
     if any(b[0] - a[0] < 2 or b[1] - a[1] < 1 for a, b in zip(walls, walls[1:])): bad.append(f"{name}: walls have to go up, from low metres to high"); continue
     fl = [L[side, i]["floors"] for i in ids]; mid = statistics.median(fl); cut = {}
     for k, w in enumerate(walls):                          # a shared wall is read on the roof of the taller neighbour, so it leans with that one
