@@ -28,3 +28,10 @@ One long street picture per side of a road, made from a side-facing drive and pi
 - `data.json` and `strip/`: the north side (shops, blocks, side streets, shop types, street picture). `south/`: the same for the south side. `photos/`: single photos from several drives, shared by both sides. The pictures are made from Mapillary photos by rawaz85, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the single photos named by Mapillary ID.
 
 Before uploading, the page reads OSM again. A shop that already seems to be mapped is held back. Updating an existing point keeps its other tags, its Kurdish name and its type. Work in progress is kept in the browser on the device you use. The page has its own OSM app (OAuth 2 with PKCE, only the "modify the map" permission) and its own login; nothing is shared with other projects.
+
+## Which streets can be mapped next
+
+![Map of Slemani with its streets coloured by how well they are filmed on Mapillary: ready, usable or not enough.](docs/eligibility-map.png)
+
+A street is ready when Mapillary has daylight photos of both sides and of the view ahead from at least two different days, and is still being filmed. Usable means at least one day. The map only counts photos: it can't see roadworks, glare or a parked bus.
+
