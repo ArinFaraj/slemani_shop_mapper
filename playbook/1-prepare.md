@@ -9,6 +9,12 @@
 | USABLE | at least one day for 95% of each | go, but show the mapper the thin spots first; they decide whether to film them |
 | NOT ENOUGH | anything less | stop, and say which stretches and which side to film |
 
+**Numbered sections and claims:** `claim.html` on `main` shows `sections.json` (794 sections on 26 Dec 2026: 28 ready, 59 usable, 707 to film). `python3 sections.py <city_images.json>` counts their coverage again and keeps the numbers; never delete `sections.json` once somebody has claimed. Claims are GitHub issues called "Section 123: ...", with the label `claim`:
+- open: asked for. Rawaz says yes by adding `approved`.
+- `prepared`: the pull request is in, waiting for a validator.
+- closed as completed: done. Closed as not planned: free again.
+People can claim only when `OPEN` in `claim.html` is true; `?preview=1` shows the buttons before that.
+
 **The whole city on one map:** `docs/eligibility-map.png` on `main`. To refresh it after new drives: the photo list from `city_scan.py`, then `python3 eligibility_map.py <city_images.json>` (15 seconds) and `python3 eligibility_draw.py`. It works in sections of up to 500 m.
 
 26 Dec 2026: options 1 and 2 (Galawezh) READY. Option 5 USABLE (one side has a thin 80 m). Road 39 itself only USABLE (north side 91% on two days), and it was mapped well, so thin spots alone shouldn't block a road.

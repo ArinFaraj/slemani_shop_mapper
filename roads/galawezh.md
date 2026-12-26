@@ -3,6 +3,7 @@
 The trial for "someone else's Claude does a road": use only this repo, write down whatever was missing, and note at the end what share of the weekly Claude limit it took.
 
 - **Go:** waits for Rawaz.
+- **Section 198** on the claim map (477 m, which includes the 407 m below), reserved for Rawaz.
 - **Line:** `next_road/options.json`, the entry with `"len": 407`. Box with 150 m around it: `45.3939 35.5761 45.4006 35.5813`.
 - **Coverage (26 Dec 2026): READY.** Both sides typically 5 days, front 24 days. Best drives: 28 Jul, 15 Oct and 31 Oct 2026.
 - **Signs:** 396 Mapillary store-sign points within 45 m, for an estimated 50 shops.
