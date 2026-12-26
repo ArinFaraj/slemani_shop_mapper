@@ -1,0 +1,27 @@
+# Read the signs of a section (for Gemini or another AI)
+
+Replace `198` with the number of your section everywhere.
+**In:** `data/s198/signs/sheet_01.jpg` to `sheet_11.jpg`: 124 numbered cut-outs. In each, the sign is close up on top and the front around it is below. The green line gives the number, the side of the road, the metres along it and the day of the photo. `data/s198/signs.json` has the same list with positions.
+**Out:** `data/s198/read.json`, a list with one entry for every number, and nothing else changed:
+
+```json
+[{"no": 0, "shop": true, "name": "", "ku": "", "ar": "", "en": "", "tag": "", "floor": "0", "phone": "", "sure": false, "same_as": null, "note": ""}]
+```
+
+- `name`: the main name as on the sign, in its own script, and the same text again in `ku` (Kurdish), `ar` (Arabic) or `en` (Latin letters). Fill the others only if the sign shows the name in that script too.
+- `shop`: false for advertising, brand logos (Mobil 1, Pepsi), traffic signs, delivery bags and building decoration. Then leave the texts empty and say what it is in `note`.
+- `tag`: the OpenStreetMap type, such as `shop=car_repair`, `amenity=cafe`, `tourism=hotel`. Empty if neither the sign nor the window tells you. کوتاڵ is a fabric shop, `shop=fabric`.
+- `floor`: street level is `"0"`, the floor above it `"1"`. Empty if you can't tell.
+- `phone`: as on the sign, in the form `0770 123 4567`; several with `; ` between them. Every digit has to be readable, or leave it out.
+- `sure`: true only if you can read every letter of the name. Otherwise write what you can read, use false, and say in `note` what is unclear.
+- `same_as`: the same shop often shows in several cut-outs, sometimes from across the road. Fill in the clearest one and give its number here in the others.
+- Take one sheet at a time, zoom in on each cut-out, and save after every sheet.
+
+**Check:** `python3 check_reading.py s198` has to end with "the file is complete".
+**Hand in:** a branch `s198-signs` and a pull request into `tools`. If you can't push, give the file to the person you work for.
+
+**Learned from the first section (Gemini, 26 Dec 2026):**
+- Also look at the picture around the sign. Neighbouring shops without a cut-out of their own were missed. List them at the end of your answer with the number of the picture.
+- ر and ڕ are easy to mix up: look for the small mark under the letter.
+- A line that only says what the shop does ("car rental") is not a name.
+- One name can run across an emblem in the middle of the board. Read the whole board before you cut it in two.

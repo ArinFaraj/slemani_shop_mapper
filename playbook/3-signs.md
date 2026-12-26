@@ -23,7 +23,7 @@ API: `https://graph.mapillary.com`, with `MLY_TOKEN`, so it runs as a GitHub job
 **The job:** `bash fetch.sh "shop signs" "" "198"`, with the section number from the claim map, does 1 to 5 in about 3 minutes. It writes `data/s198/signs.json` and sheets of 12 cut-outs in `data/s198/signs/`. First run, 26 Dec 2026, section 198: 562 signs, 124 cut-outs, most of them easy to read. One shop can still show up in several cut-outs, also from across the road. Without computer: GitHub, Actions, "Fetch data", Run workflow, task "shop signs", the number in the last box.
 
 ## B. Read them
-1. Read the sheets into `data/s<number>/read.json` (the format and rules are in `roads/galawezh.md`, task 1; any AI can do it, see `AGENTS.md`) and run `python3 check_reading.py s<number>`. Then fill `walk/<road>_<side>.py`. Mapillary gives no text, no shop type and no floor.
+1. Read the sheets into `data/s<number>/read.json` (format and rules: `playbook/read-signs.md`; any AI can do it, see `AGENTS.md`) and run `python3 check_reading.py s<number>`. Then fill `walk/<road>_<side>.py`. Mapillary gives no text, no shop type and no floor.
 2. Check each name against the sign again, letter by letter.
 3. Look for an old OSM point under another spelling within 25 m and reuse it. Two real shops with nearly the same name: option `two=1`.
 4. کوتاڵ is a fabric shop (`shop=fabric`), even with dresses in the window. A delivery bag, bank logo or billboard isn't a shop. A sign on the roof can be the building's name.
