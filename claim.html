@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slemani Shop Mapper: claim a section</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:#14161b;color:#eceff3;font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}h1{font-size:18px;margin:0;flex:1 1 auto}
+.b,button{font:inherit;color:inherit;background:#1f232b;border:1px solid #363c48;border-radius:10px;padding:8px 12px;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+#no{width:104px;font:inherit;color:inherit;background:#1f232b;border:1px solid #363c48;border-radius:10px;padding:8px 10px;min-height:42px}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 8px}#chips button{white-space:nowrap;padding:6px 10px;min-height:38px;font-size:15px;opacity:.45}#chips button[aria-pressed=true]{opacity:1}#chips i{width:18px;height:6px;border-radius:3px;display:block}
+#map{flex:1 1 auto;min-height:220px;background:#dfe3e8}.leaflet-tile-pane{filter:grayscale(.75) brightness(1.04)}
+#card{padding:12px 16px calc(14px + env(safe-area-inset-bottom));max-height:52vh;overflow:auto;border-top:1px solid #2a2f39}#card h2{font-size:19px;margin:0 0 2px}#card p{margin:4px 0;color:#b9c0cb}#card p b{color:#eceff3}
+.st{display:inline-flex;align-items:center;gap:8px;font-weight:600}.st i{width:12px;height:12px;border-radius:50%}
+.go{display:grid;gap:8px;margin-top:10px}.go a,.go button{display:block;text-align:left;padding:10px 14px}.go b{display:block}.go small{color:#c9d3e4;font-size:14px}.go .main{background:#1f5fc0;border-color:#1f5fc0}.go .main small{color:#e6eefc}.go [disabled]{opacity:.55;cursor:default}
+.note{background:#2a2415;border:1px solid #5d4a14;border-radius:10px;padding:8px 12px;color:#f1dfae!important}a{color:#8db8ff}.go a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #8db8ff;outline-offset:2px}
+@media(min-width:900px){body{display:grid;grid-template:auto auto 1fr/1fr 400px}header,#chips{grid-column:1/3}#card{max-height:none;border-top:0;border-left:1px solid #2a2f39}}
+</style>
+</head>
+<body>
+<header><h1>Claim a section</h1><input id="no" inputmode="numeric" maxlength="3" placeholder="Number" aria-label="Section number"><a class="b" href="./">Shops</a></header>
+<div id="chips" role="group" aria-label="Which sections to show"></div>
+<div id="map"></div>
+<div id="card" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// People can claim only when this is true. Until then the buttons work with ?preview=1 only, so that Rawaz can try them.
+const OPEN = false;
+const REPO = "rawazrauf/slemani_shop_mapper", SITE = "https://rawazrauf.github.io/slemani_shop_mapper/claim.html", GUIDE = `https://github.com/${REPO}/blob/main/CONTRIBUTING.md`;
+const Q = new URLSearchParams(location.search), $ = (i) => document.getElementById(i), can = OPEN || Q.has("preview"), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const K = { ready: ["Ready", "#1f6fd6", 6], usable: ["Usable", "#d99200", 6], taken: ["Claimed", "#7a3fc2", 7], check: ["To validate", "#0b8a8a", 7], done: ["Done", "#3f4753", 5], film: ["Film first", "#d03b3b", 3] };
+let S = [], by = new Map(), lines = new Map(), sel = null, on = new Set(Object.keys(K)), live = "";
+const map = L.map("map", { preferCanvas: true, renderer: L.canvas({ tolerance: 12, padding: .3 }), zoomControl: false }).setView([35.566, 45.415], 13); L.control.zoom({ position: "topright" }).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+const name = (s) => s.en || s.n || "Street without a name", bdi = (t) => `<bdi>${esc(t)}</bdi>`, ends = (s) => (s.a && s.z ? `from ${bdi(s.a)} to ${bdi(s.z)}` : s.a || s.z ? `at ${bdi(s.a || s.z)}` : ""), kind = (s) => s.now || s.state || s.e;
+const iso = (t) => t && `\u2068${t}\u2069`, plain = (s) => [`Section ${s.id}`, `${s.m} m`, `${s.signs} shop signs`, iso(name(s)), s.a && s.z ? `from ${iso(s.a)} to ${iso(s.z)}` : s.a || s.z ? `at ${iso(s.a || s.z)}` : ""].filter(Boolean).join(", ");   // the marks keep Kurdish names from mixing up the order
+function style(s) { const k = K[kind(s)], a = s === sel; return { color: a ? "#0b0d11" : k[1], weight: a ? k[2] + 5 : k[2], opacity: on.has(kind(s)) || a ? (kind(s) === "film" && !a ? .6 : .95) : 0, interactive: true, lineCap: "round" }; }
+function draw() { for (const s of S) lines.get(s.id).setStyle(style(s)); if (sel) { lines.get(sel.id).bringToFront(); if (halo) halo.setLatLngs(sel.g).setStyle({ color: K[kind(sel)][1], opacity: 1 }).bringToFront(); }
+  const n = {}; for (const s of S) n[kind(s)] = (n[kind(s)] || 0) + 1; $("chips").innerHTML = Object.entries(K).filter(([k]) => n[k]).map(([k, v]) => `<button data-k="${k}" aria-pressed="${on.has(k)}"><i style="background:${v[1]}"></i>${v[0]} ${n[k]}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach((b) => b.onclick = () => { on.has(b.dataset.k) ? on.delete(b.dataset.k) : on.add(b.dataset.k); draw(); }); }
+let halo = null;
+function form(s, t, what) { const p = new URLSearchParams({ template: t, title: `Section ${s.id}: ${name(s)} (${what})`, section: `${plain(s)}, ${SITE}?s=${s.id}` }); return `https://github.com/${REPO}/issues/new?${p}`; }
+function pick(s, fly) { sel = s; if (!halo) halo = L.polyline(s.g, { weight: 6, interactive: false }).addTo(map); draw(); card(); $("no").value = s.id; if (fly) map.fitBounds(L.latLngBounds(s.g).pad(1.2), { maxZoom: 17 }); try { history.replaceState(null, "", `?${Q.has("preview") ? "preview=1&" : ""}s=${s.id}`); } catch (e) {} }
+function card() {
+  const c = $("card"), shut = can ? "" : `<p class="note">Not open yet. The first trial street has to be finished before others can start.</p>`;
+  if (!sel) { c.innerHTML = `<h2>Tap a street</h2><p>Each line is one section: both sides of the street, up to 500 m. <b>Blue</b> and <b>amber</b> ones are free to take. Red ones have to be filmed first.</p>${shut}<p><a href="${GUIDE}">What you need and how it works</a></p>${live ? `<p>${esc(live)}</p>` : ""}`; return; }
+  const s = sel, k = kind(s), who = s.who ? `<a href="${esc(s.url)}">@${esc(s.who)}</a>` : esc(s.by || ""); let h = `<h2>Section ${s.id}: ${bdi(name(s))}</h2>${s.en && s.n && s.en !== s.n ? `<p dir="auto" lang="ckb">${esc(s.n)}</p>` : ""}<p class="st"><i style="background:${K[k][1]}"></i>${K[k][0]}</p><p>${[ends(s), `${s.m} m`, `${s.signs} shop signs on Mapillary`].filter(Boolean).join(" · ")}</p>`;
+  if (k === "ready" || k === "usable") { if (k === "usable") h += `<p>Filmed on one day in places, so a few signs may be hidden.</p>`;
+    const go = (t, w, cls, b, d) => can ? `<a class="b ${cls}" target="_blank" rel="noopener" href="${esc(form(s, t, w))}"><b>${b}</b><small>${d}</small></a>` : `<button class="${cls}" disabled><b>${b}</b><small>${d}</small></button>`;
+    h += shut + `<div class="go">${go("prepare.yml", "prepare", "main", "Prepare it", "Your Claude prepares it and you check the names. Someone else validates and uploads. Asks for GitHub and Mapillary.")}${go("prepare-and-validate.yml", "prepare and validate", "", "Prepare and validate it", "You also check the buildings and upload to OpenStreetMap. Asks for GitHub, Mapillary and OpenStreetMap.")}</div>`; }
+  else if (k === "film") h += `<p>${s.cov.filter((q) => q[1] < 95).map((q) => `<b>${q[0] === "front" ? "View ahead" : q[0][0].toUpperCase() + q[0].slice(1) + " side"}:</b> ${q[1]}% filmed`).join("<br>") || "Not filmed in the last six months."}</p><p><a href="${GUIDE}#how-to-film-a-street">How to film a street</a></p>`;
+  else if (k === "taken") h += `<p>${s.ok === false ? "Asked for by" : s.who ? "Being prepared by" : "Reserved for"} ${who}.</p>`;
+  else if (k === "check") h += `<p>Prepared by ${who}. An experienced OpenStreetMap mapper can validate and upload it now.</p><div class="go">${can ? `<a class="b main" target="_blank" rel="noopener" href="${esc(s.url)}"><b>Validate it</b><small>Say so in the comments of this claim.</small></a>` : ""}</div>${shut}`;
+  else h += `<p>Mapped by ${who}.</p>`;
+  c.innerHTML = h; c.scrollTop = 0;
+}
+async function claims() {   // GitHub issues called "Section 123: ...". Open: asked for, or being prepared once it has the label "approved"; "prepared": waiting for a validator. Closed as completed: done. Closed as not planned: free again.
+  try { const A = []; for (let p = 1; p < 6; p++) { const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&labels=claim&sort=created&direction=desc&per_page=100&page=${p}`); if (!r.ok) throw 0; const j = await r.json(); A.push(...j); if (j.length < 100) break; }
+    const seen = new Set(); for (const i of A) { const m = /^Section (\d{3})\b/.exec(i.title || ""), s = m && by.get(m[1]); if (!s || i.pull_request || seen.has(s.id)) continue; if (i.state === "closed" && i.state_reason !== "completed") continue; seen.add(s.id);
+      const lb = (i.labels || []).map((l) => l.name || l); s.now = i.state === "closed" ? "done" : lb.includes("prepared") ? "check" : "taken"; s.ok = lb.includes("approved"); s.who = i.user && i.user.login; s.url = String(i.html_url).startsWith("https://github.com/") ? i.html_url : "#"; }
+  } catch (e) { live = "Couldn't check the newest claims on GitHub just now. Reload the page before you claim."; }
+}
+(async () => {
+  try { S = (await (await fetch("sections.json", { cache: "no-cache" })).json()).sections; } catch (e) { $("card").textContent = "Couldn't load the sections. Reload the page."; return; }
+  for (const s of S) { by.set(s.id, s); lines.set(s.id, L.polyline(s.g, style(s)).addTo(map).on("click", (e) => { L.DomEvent.stop(e); if (on.has(kind(s))) pick(s); })); }
+  for (const k of ["film", "done", "usable", "ready"]) for (const s of S) if (kind(s) === k) lines.get(s.id).bringToFront();
+  $("no").onchange = () => { const s = by.get($("no").value.trim().padStart(3, "0")); if (s) pick(s, true); };
+  draw(); card(); await claims(); draw(); const s = by.get(Q.get("s")); if (s) pick(s, true); else card();
+})();
+</script>
+</body>
+</html>

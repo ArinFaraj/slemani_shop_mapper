@@ -37,7 +37,7 @@ A street is ready when Mapillary has daylight photos of both sides and of the vi
 
 ## Help map a street
 
-Anyone who maps in OpenStreetMap and reads Kurdish and Arabic can soon take a street of their own, with their own Claude account: see [Help map a street](CONTRIBUTING.md). The second road, Galawezh, is the trial.
+Anyone who maps in OpenStreetMap and reads Kurdish and Arabic can soon take a street of their own, with their own Claude account: see [Help map a street](CONTRIBUTING.md) and the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html). The second road, Galawezh, is the trial.
 
 ## Licence
 

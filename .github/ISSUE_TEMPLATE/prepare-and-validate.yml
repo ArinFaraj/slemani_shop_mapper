@@ -1,0 +1,31 @@
+name: "Prepare and validate a section"
+description: "You also check the buildings and upload to OpenStreetMap yourself."
+title: "Section "
+labels: ["claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **What you will do:** prepare this section with your own Claude account, compare every shop name with its sign, send the result as a pull request, then check the buildings and upload everything to OpenStreetMap under your own name.
+
+        Your GitHub account is known already. Please wait for a yes here before you start. [How it works](https://github.com/rawazrauf/slemani_shop_mapper/blob/main/CONTRIBUTING.md)
+  - type: input
+    id: section
+    attributes: {label: Section, description: "Filled in by the claim map. Please don't change it.", placeholder: "Choose a section on the claim map first"}
+    validations: {required: true}
+  - type: input
+    id: mapillary
+    attributes: {label: Mapillary user name, description: "You need a free account for your own access token. Only the name here, never the token."}
+    validations: {required: true}
+  - type: input
+    id: osm
+    attributes: {label: OpenStreetMap user name, description: "The account you will upload with"}
+    validations: {required: true}
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Please confirm
+      options:
+        - {label: "I read Kurdish and Arabic, and will compare every shop name with its sign", required: true}
+        - {label: "I won't copy anything from Google Maps or another map, and my work may go into OpenStreetMap", required: true}
+        - {label: "I have drawn buildings in OpenStreetMap before", required: true}
