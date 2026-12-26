@@ -1,0 +1,44 @@
+# Handover, 27 December 2026
+
+For the next person or AI working on the tools. The method is in `.claude/skills/map-a-road/SKILL.md` and `playbook/`; the state of each road is in `roads/`. This page holds what isn't written there.
+
+## Set up (Claude on claude.ai)
+Attach the repo with push access, then clone both branches to exactly these folders, because the tests expect them:
+
+```
+/home/claude/slemani_shop_mapper    branch main, the live site
+/home/claude/slemani_shop_tools     branch tools, with:  ln -s ../slemani_shop_mapper shop_mapper
+```
+`bash setup.sh` installs the Python packages. Check: `python3 road.py` prints road39, `python3 check_reading.py s198` ends with "the file is complete".
+
+- The shell reaches GitHub but not Mapillary, OpenStreetMap or github.io. Those go through GitHub jobs (`fetch.sh`) or, for the live site, the cloud browser.
+- After a push to `main` the site needs about 75 s. Every job commits to `tools`, so `git pull --rebase` before you commit.
+- A new cloud browser has no Mapbox token. Rawaz enters it himself on `mapbox.html`; it never goes into a chat or the repo. Without it the pages show Bing.
+
+## Works, used for real
+Jobs "osm shops and streets", "shop signs", "front photos", "sign crops". `after_upload.sh`. Both pages for Road 39. `sections.py` and the claim map.
+
+## Written, but never used on a real case
+- **The scripts on a second road.** `ROAD=<id>` works in `road.py`, `build_strip.py`, `buildings.py`, `settle.py`, `check_upload.py`, `osm_notes.py`, `address39.py`, `drafts_geojson.py`. Road 39 builds to the same files as before; a real second road hasn't been tried. Expect small repairs, and make them in the scripts.
+- **The check for pull requests** (`.github/check_road.py` on `main`): tried on examples only.
+- **The claim forms:** nobody has confirmed yet that they open filled in on GitHub.
+- `check_buildings.py`: tried on made-up lists only.
+
+## Next piece of work: the buildings of section 198
+1. Put `buildings_read.json` in `data/s198/`, run `python3 check_buildings.py s198`, then compare it with `data/s198/fronts/` building by building. Floors are the likeliest mistakes. Correct the file.
+2. Add the road to `roads.js` on `main` with the id `s198`, so that it matches `data/s198/`. Its line is section 198 in `sections.json`; write it to `data/s198/road.geojson`.
+3. `bash fetch.sh "osm shops and streets" "45.3939 35.5761 45.4006 35.5813" "s198"` for everything OpenStreetMap has around it.
+4. Street picture for each side (`playbook/1-prepare.md`). The pages need it, and the widths come from it. Best drives: 15 Oct 2026 (both sides, wide), 28 Jul and 31 Oct (nearer).
+5. Draft the outlines (`playbook/2-buildings.md`), check them on Mapbox and against the side streets, publish both sides, and only then ask the mapper to look.
+
+## Traps we fell into
+- Mapillary gives two camera directions. `compass_angle` is the car's and wrong for side windows; use `computed_compass_angle`.
+- Signs within 6 m share one cut-out number, but only the largest was read. The others are the thin white boxes in the front photos, and some of them are shops of their own.
+- Corner buildings slid into side streets on Road 39, because roofs of shop buildings lean more than expected.
+- A removal list made from data a few minutes old deleted a shop. Fetch OSM again right before.
+- `tests/t60`, `t240`, `t270`, `t290` stop on the finished Road 39; `t300`, `t291`, `t250`, `two_roads`, `claim` run. `two_roads.py` needs its pretend site in `/tmp/site`, which has to be made again.
+
+## To do, not urgent
+- `sections.py` and `eligibility_map.py` need the list of all photos in the city. The job "whole city" makes it but throws it away, so the claim map can't be refreshed yet: run both scripts inside that job.
+- "Send for review" (`playbook/4-pages.md`), a Kurdish version of the pages, a smaller upload limit for beginners.
+- When section 198 is done: set `OPEN = true` in `claim.html`, remove "Not open yet" from `CONTRIBUTING.md`, and write there how much of a Claude plan a section takes.

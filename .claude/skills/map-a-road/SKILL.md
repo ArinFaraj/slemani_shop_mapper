@@ -6,15 +6,15 @@ description: Map the shops of a street in Slemani into OpenStreetMap from Mapill
 
 **The mapper** is the person you work for: Rawaz, or whoever claimed the road (`CONTRIBUTING.md` on `main`). Work in their copy of the repo.
 
-Repo `rawazrauf/slemani_shop_mapper`: `main` is the live site, `tools` is everything that builds it. Clone both, then in the tools copy: `ln -s ../slemani_shop_mapper shop_mapper`. Read this page and only the playbook page for the step you are on. Then read the road's own page, `roads/<id>.md`: it says what is done and what is next.
+Repo `rawazrauf/slemani_shop_mapper`: `main` is the live site, `tools` is everything that builds it. Clone both, then in the tools copy: `ln -s ../slemani_shop_mapper shop_mapper`. Read this page and only the playbook page for the step you are on. Then read the road's own page, `roads/<id>.md`: it says what is done and what is next. Working on the scripts themselves? `HANDOVER.md` too.
 
-Every road has an entry in `roads.js` on `main`. Run the tools with `ROAD=<id>` in front (`ROAD=galawezh python3 build_strip.py galawezh_north <strip>`); without it they work on Road 39.
+Every road has an entry in `roads.js` on `main`. Run the tools with `ROAD=<id>` in front (`ROAD=s198 python3 build_strip.py s198_north <strip>`); without it they work on Road 39.
 
 | Step | Page | Who |
 |---|---|---|
 | 1 Choose the road, fetch photos and Mapillary's shop signs | `playbook/1-prepare.md` | GitHub jobs, then Claude |
-| 2 Buildings | `playbook/2-buildings.md` | Claude drafts, the mapper checks and uploads |
-| 3 Shops: cut the signs out of Mapillary first, read them, only then look for gaps | `playbook/3-signs.md` | sign reader, Claude checks |
+| 2 Buildings: described from photos first, then drawn | `playbook/describe-buildings.md`, `playbook/2-buildings.md` | Gemini or another AI describes, Claude checks and drafts, the mapper checks and uploads |
+| 3 Shops: cut the signs out of Mapillary first, read them, only then look for gaps | `playbook/3-signs.md`, `playbook/read-signs.md` | Gemini or another AI reads, Claude checks |
 | 4 Page, tests, publish | `playbook/4-pages.md` | Claude |
 | 5 After an upload | `playbook/5-after-upload.md` | one command |
 
