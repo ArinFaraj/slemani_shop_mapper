@@ -1,10 +1,11 @@
 """The building drafts as map layers for iD (gpx=... in the address), for looking only. python3 drafts_geojson.py
 drafts/road39_roofs_mapbox.geojson: where each roof shows in the Mapbox picture. drafts/road39_buildings.geojson: the ground outlines, as the page uploads them."""
+import road
 import json, math, os, importlib
-B = importlib.import_module("walk.road39_buildings"); MLAT, mlon = 110950, 111320 * math.cos(math.radians(35.56)); os.makedirs("shop_mapper/drafts", exist_ok=True)
-for out, lean in (("road39_buildings", (0, 0)), ("road39_roofs_mapbox", B.MAPBOX)):
+B = importlib.import_module(f"walk.{road.ID}_buildings"); MLAT, mlon = 110950, 111320 * math.cos(math.radians(35.56)); os.makedirs("shop_mapper/drafts", exist_ok=True)
+for out, lean in ((f"{road.ID}_buildings", (0, 0)), (f"{road.ID}_roofs_mapbox", B.MAPBOX)):
     F = []
-    for side, f in (("north", "shop_mapper/buildings.json"), ("south", "shop_mapper/south/buildings.json")):
+    for side, f in (("north", road.SITE + "buildings.json"), ("south", road.SITE + "south/buildings.json")):
         D = json.load(open(f)); s = 1 if side == "north" else -1; no = {}
         G = json.load(open(f.replace("buildings.json", "data.json")))["blocks"]
         for i, g in enumerate(G):                          # the page's numbers: buildings of a block in the order of the street picture

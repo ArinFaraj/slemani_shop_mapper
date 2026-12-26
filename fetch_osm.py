@@ -10,6 +10,12 @@ if os.environ.get("BOX", "").strip():
     if len(b) != 4 or not (b[0] < b[2] and b[1] < b[3]): sys.exit("The box must be: west south east north")
     r = urllib.request.Request("https://api.openstreetmap.org/api/0.6/map.json?bbox=" + ",".join(map(str, b)), headers={"User-Agent": "slemani-shop-mapper (OSM mapping, github.com/rawazrauf)"})
     E = json.load(urllib.request.urlopen(r, timeout=120))["elements"]; json.dump(E, open(f"data/around_{name}.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    os.makedirs(f"data/{name}", exist_ok=True); P = {e["id"]: e for e in E if e["type"] == "node"}; W = [e for e in E if e["type"] == "way"]; t = lambda e: e.get("tags") or {}
+    keep = {"building", "shop", "amenity", "office", "leisure", "healthcare", "craft", "tourism"}; put = lambda n, x: json.dump(x, open(f"data/{name}/{n}", "w"), separators=(",", ":"), ensure_ascii=False)
+    pts = lambda L: {n for w in L for n in w["nodes"]}; geo = lambda w: dict(w, geometry=[{"lat": P[n]["lat"], "lon": P[n]["lon"]} for n in w["nodes"] if n in P])
+    L = [w for w in W if not t(w).get("building")]; u = pts(L); put("osm_lines.json", L + [e for i, e in P.items() if i in u])                   # the same files as Road 39 has, for road.py
+    F = [w for w in W if keep & set(t(w))]; u = pts(F); put("osm_now.json", F + [e for i, e in P.items() if i in u or keep & set(t(e))])
+    put("osm_streets.json", {"elements": [geo(w) for w in W if "highway" in t(w)]}); put("osm_area.json", {"elements": [geo(w) for w in F] + [e for e in P.values() if keep & set(t(e))]})
     c = collections.Counter(f"{e['type']} {k}" for e in E for k in (e.get("tags") or {}) if k in ("building", "highway", "shop", "amenity", "office", "barrier", "power", "leisure", "landuse", "natural", "man_made", "boundary", "waterway", "healthcare", "tourism"))
     print(f"data/around_{name}.json:", len(E), "things in OSM;", dict(c.most_common())); sys.exit()
 req = urllib.request.Request("https://api.openstreetmap.org/api/0.6/map.json?bbox=" + BOX, headers={"User-Agent": "slemani-shop-mapper (OSM mapping, github.com/rawazrauf)"})

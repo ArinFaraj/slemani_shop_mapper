@@ -1,11 +1,11 @@
 # 2. Buildings
 
-**Finish this step in OSM before showing Rawaz any shops.** He found it much faster this way (26 Dec 2026). On the south side of Road 39 he uploaded 123 shops within an hour of his last building changeset. On the north side shops came first, and points and outlines had to be corrected against each other afterwards.
+**Finish this step in OSM before showing the mapper any shops.** Rawaz found it much faster this way (26 Dec 2026). On the south side of Road 39 he uploaded 123 shops within an hour of his last building changeset. On the north side shops came first, and points and outlines had to be corrected against each other afterwards.
 - The order for him: check all buildings, both sides; upload; `check_upload.py` clean; then the shops page.
 - Meanwhile, cut out and read the signs (page 3, parts A and B), so the shops are ready when the buildings are done.
 - Place each shop inside its uploaded building, with a floor that building really has, before he opens the page.
 
-0. Plan with `data/around_<road name>.json` open: which buildings are mapped already, where each side street really runs and how wide it is, and which walls, mosques, schools, parks, parking areas, power lines and points a new outline would touch. List every clash. If something mapped looks wrong, show Rawaz a picture and let him decide; don't squeeze the building around it silently.
+0. Plan with `data/around_<road name>.json` open: which buildings are mapped already, where each side street really runs and how wide it is, and which walls, mosques, schools, parks, parking areas, power lines and points a new outline would touch. List every clash. If something mapped looks wrong, show the mapper a picture and let them decide; don't squeeze the building around it silently.
 1. Widths come from the street picture (70 px per metre), one back line per block from Mapbox. Neighbours touch and share their corner points. Upper floors may stick out over the pavement; that isn't the wall.
 2. Count floors on windscreen photos 25 to 35 m before the building, ground floor included.
 3. Roofs lean in the satellite picture. Never trace a roof. On Road 39 with Mapbox: about 1.8 m west and 0.5 m north per floor, and more for shop buildings with a tall ground floor (about 0.53 m per metre of height). Measure again on a new road.

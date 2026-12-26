@@ -1,11 +1,12 @@
 """Compare what is in OSM now (data/osm_now.json) with the building drafts. python3 check_upload.py [changeset]"""
+import road
 import json, math, sys
 import osm_notes as O
 MLAT, mlon = 110950, 111320 * math.cos(math.radians(35.56)); cs = int(sys.argv[1]) if len(sys.argv) > 1 else None
-E = json.load(open("data/osm_now.json")); N = {e["id"]: e for e in E if e["type"] == "node"}; W = [e for e in E if e["type"] == "way" and "building" in e.get("tags", {})]
+E = json.load(open(road.data("osm_now.json"))); N = {e["id"]: e for e in E if e["type"] == "node"}; W = [e for e in E if e["type"] == "way" and "building" in e.get("tags", {})]
 area = lambda p: abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))) / 2
 def draft():
-    for side, f in (("north", "shop_mapper/"), ("south", "shop_mapper/south/")):
+    for side, f in (("north", road.SITE), ("south", road.SITE + "south/")):
         D = json.load(open(f + "buildings.json")); G = json.load(open(f + "data.json"))["blocks"]; s = 1 if side == "north" else -1; m = lambda b: sum(D["runs"][b["k"]]["x"][i] for i in b["w"]) / 2
         for i, g in enumerate(G):
             for n, b in enumerate(sorted((b for b in D["b"] if g["a"] <= m(b) < g["b"]), key=m), 1):
@@ -14,7 +15,7 @@ def draft():
                 yield side, i + 1, n, b, P
 xy = lambda w: [(N[n]["lon"] * mlon, N[n]["lat"] * MLAT) for n in w["nodes"][:-1]]
 if __name__ == "__main__":
-    U = [w for w in W if w["changeset"] == cs] if cs else W; by = {w["tags"].get("note"): w for w in U if O.ours(w["tags"].get("note"))}; REC = O.known(); at = {w["id"]: w for w in U}; n_new = 0; BL = {s: json.load(open(f + "data.json"))["blocks"] for s, f in (("north", "shop_mapper/"), ("south", "shop_mapper/south/"))}; tags = {}; bad = []; n_ok = 0; missing = []; rest = []
+    U = [w for w in W if w["changeset"] == cs] if cs else W; by = {w["tags"].get("note"): w for w in U if O.ours(w["tags"].get("note"))}; REC = O.known(); at = {w["id"]: w for w in U}; n_new = 0; BL = {s: json.load(open(f + "data.json"))["blocks"] for s, f in (("north", road.SITE), ("south", road.SITE + "south/"))}; tags = {}; bad = []; n_ok = 0; missing = []; rest = []
     print(len(W), "buildings along the road,", len(U), "from this upload;", len(by), "carry one of our notes")
     for w in U:
         for k, v in w["tags"].items(): tags.setdefault(k, {}).setdefault("…" if k == "note" else v, []).append(w["id"])

@@ -1,9 +1,10 @@
 """Draft building outlines for Road 39 -> shop_mapper/buildings.json and shop_mapper/south/buildings.json.
 Each block gets one straight axis (u along the road, v away from it), so neighbours share walls and every corner is square. Widths: street picture. Depths: roofs in Bing. Ground position: roof moved back by its lean."""
+import road
 import json, math, importlib, sys, numpy as np
-B = importlib.import_module("walk.road39_buildings"); F = importlib.import_module("walk.road39_fronts")
+B = importlib.import_module(f"walk.{road.ID}_buildings"); F = importlib.import_module(f"walk.{road.ID}_fronts")
 KX, KY = 111320 * math.cos(math.radians(35.56)), 110950
-for f in json.load(open("data/pilot_road_39.geojson"))["features"]:
+for f in json.load(open(road.data("road.geojson")))["features"]:
     if f["properties"]["direction"] == "eastbound": P = [(x * KX, y * KY) for x, y in f["geometry"]["coordinates"]]
 P = P + [(x * KX, y * KY) for x, y in ([45.4075072, 35.566777], [45.4076056, 35.5666978], [45.4077688, 35.5665643])]
 def at(s, c):                                              # metres along and across the eastbound line -> metres east, north
@@ -16,11 +17,11 @@ def along(mod, fl):                                        # strip x -> s, pinne
     ST = sorted((x, a) for a, x, _ in importlib.import_module("walk." + mod).STREETS); K = np.median([a - fl * x / 70 for x, a in ST]); r = [a - (fl * x / 70 + K) for x, a in ST]
     return lambda x: float(fl * x / 70 + K + np.interp(x, [q[0] for q in ST], r))
 def roof_s(sd, fl):                                        # strip x -> s of the roof edge in Bing
-    fit = json.load(open("data/road39_roof_fit.json")); A = along("road39_north" if fl > 0 else "road39_south", fl); ks = sorted((int(k[1:]), [v[0], 1.0, B.T_FIX[k]] if k in B.T_FIX else v) for k, v in fit.items() if k[0] == sd)
+    fit = json.load(open(road.data("roof_fit.json"))); A = along(f"{road.ID}_north" if fl > 0 else f"{road.ID}_south", fl); ks = sorted((int(k[1:]), [v[0], 1.0, B.T_FIX[k]] if k in B.T_FIX else v) for k, v in fit.items() if k[0] == sd)
     def f(x): a = A(x); r = [v for k, v in ks if k <= a + 2]; m, k, t = r[-1] if r else (0, 1, -1.6); return (a - m) * k + m + t
     return f
 def side(sd):
-    G = json.load(open("shop_mapper/data.json" if sd == "N" else "shop_mapper/south/data.json"))["blocks"]; blk = lambda x: next(i + 1 for i, q in enumerate(G) if q["a"] <= x < q["b"])
+    G = json.load(open(road.SITE + "data.json" if sd == "N" else road.SITE + "south/data.json"))["blocks"]; blk = lambda x: next(i + 1 for i, q in enumerate(G) if q["a"] <= x < q["b"])
     fl = 1 if sd == "N" else -1; T = roof_s(sd, fl); tab = B.NORTH if fl > 0 else B.SOUTH; rows = []; fr = list(F.NORTH if fl > 0 else F.SOUTH)
     if fl < 0: b, s = [next(q for q in fr if q[0] == n) for n in ("beige", "Sam")]; fr[fr.index(b)] = ("beige + Sam", b[1], s[2], 1); fr.remove(s)
     else: i = next(i for i, q in enumerate(fr) if q[0] == "Kebab"); fr.insert(i, ("Villa", fr[i - 1][2], fr[i][1], 0))   # the house between two shops, seen only over its wall
@@ -57,7 +58,7 @@ def side(sd):
             if i is None: i = len(R["w"]); R["w"].append(u); R["x"].append(x)
             wi.append(i)
         bl.append(dict(id=("B" if fl > 0 else "C") + str(min(x0, x1)), n=n, k=k, w=wi, v=v0, d=round((v1 or R["bk"]) - v0, 1), r=B.FLOOR_LEAN * lv, o=0, own=int(v1 is not None), t=kind, lv=lv, note=note, sure=0, x=sorted([x0, x1]), q=q, lo="", way=0, osm=0, av=1))
-    A = along("road39_north" if fl > 0 else "road39_south", fl); W_ = json.load(open("shop_mapper/data.json" if sd == "N" else "shop_mapper/south/data.json"))["w"]
+    A = along(f"{road.ID}_north" if fl > 0 else f"{road.ID}_south", fl); W_ = json.load(open(road.SITE + "data.json" if sd == "N" else road.SITE + "south/data.json"))["w"]
     rd = [[x, round(A(x) - (1.5 if fl > 0 else -1.5), 1)] for x in range(0, W_ + 700, 700)]                       # street picture -> metres along the road
     return dict(v=3, av=1, fv=2, rd=rd, side=fl, lean=round(B.LEAN[0] / -B.LEAN[1], 3), runs=out, b=bl)
 def corners(D, b, roof=False):                             # outline in metres east, north
@@ -65,7 +66,7 @@ def corners(D, b, roof=False):                             # outline in metres e
     if roof: u0 += D["lean"] * R["r"]; u1 += D["lean"] * R["r"]; v0 -= D["side"] * b["r"] + b["o"]; v1 -= D["side"] * b["r"]
     return [o + e * u + nv * v for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
 if __name__ == "__main__":
-    for sd, p in (("N", "shop_mapper/buildings.json"), ("S", "shop_mapper/south/buildings.json")):
+    for sd, p in (("N", road.SITE + "buildings.json"), ("S", road.SITE + "south/buildings.json")):
         D = side(sd); D["old"] = {}; nm = "north" if sd == "N" else "south"           # the earlier drafts, so the page can tell what he changed by hand before this version
         for v, f in (("1", ""), ("2", "_v2")): O = json.load(open(f"data/v1/buildings_{nm}{f}.json")); D["old"][v] = dict(runs=[dict(id=q["id"], o=q["o"], e=q["e"], w=q["w"]) for q in O["runs"]], b=[{c: q[c] for c in ("id", "k", "w", "v", "d", "t", "lv", "lo") if c in q} for q in O["b"]])
         if sd == "N": D["line"] = [[s, *(round(float(q), 7) for q in (at(s, 0)[1] / KY, at(s, 0)[0] / KX))] for s in range(0, 1651, 10)]   # the eastbound line, metres along the road -> lat, lon

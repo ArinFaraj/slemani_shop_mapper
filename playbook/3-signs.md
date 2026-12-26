@@ -2,7 +2,7 @@
 
 Mapillary has already found the shop signs. Start the shop list from its signs, not from our own street picture (Rawaz, 26 Dec 2026). On Road 39 it was done the other way round, and signs were cut out by hand.
 
-This can run while Rawaz checks the buildings. He sees the shops only when the buildings are in OSM.
+This can run while the mapper checks the buildings. They see the shops only when the buildings are in OSM.
 
 ## A. Take the signs out of Mapillary
 API: `https://graph.mapillary.com`, with `MLY_TOKEN`, so it runs as a GitHub job.

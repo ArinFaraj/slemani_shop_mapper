@@ -1,2 +1,2 @@
-R=repos/rawazrauf/slemani_shop_mapper
+R=repos/$(git -C "$(dirname "$0")" remote get-url origin | sed -E 's#\.git$##; s#.*[/:]([^/]+/[^/]+)$#\1#')   # your own copy, if you work in one
 gh api -X POST $R/actions/workflows/fetch_data.yml/dispatches -f ref=main -f "inputs[task]=$1" -f "inputs[box]=$2" -f "inputs[sequences]=$3"; sleep 10; ID=$(gh api "$R/actions/runs?event=workflow_dispatch&per_page=1" --jq '.workflow_runs[0].id'); for i in $(seq 1 60); do S=$(gh api $R/actions/runs/$ID --jq '[.status,.conclusion]|@tsv'); case "$S" in completed*) break;; esac; sleep 6; done; echo "$1: $S"

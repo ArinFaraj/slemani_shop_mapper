@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """Build the Shop Mapper data from a labelled street strip: python3 build_strip.py road39_north west3d"""
+import road
 import datetime as dt, importlib, json, math, os, shutil, sys
 import cv2, numpy as np, pickle
 from geo import xy, lonlat
 from mly_inventory import load_lines
 W = importlib.import_module("walk." + sys.argv[1]); NAME = sys.argv[2]
 SIDE = {"title": "Road 39, north side", "dir": "", "off": 18.5, "flip": False, "batch": "batch/north.json", "walk1": "walk/walk1.json", "frames": "walk/north_2026_frames.json", **getattr(W, "SIDE", {})}
+SIDE["dir"] = road.C["dir"] + SIDE["dir"]   # the walk file says "" or "south/"
 OFF = SIDE["off"]; SG = 1 if OFF > 0 else -1   # shopfront line, metres from the eastbound carriageway, north positive (from Rawaz's own points)
 FL = -1 if SIDE["flip"] else 1             # the south side is seen facing south, so the street picture runs from east to west
-axis = [xy(*p) for p in dict(load_lines("data/pilot_road_39.geojson"))["eastbound"]]
+axis = [xy(*p) for p in dict(load_lines(road.data("road.geojson")))["eastbound"]]
 axis += [xy(*p) for p in SIDE.get("ext", [])]
 TILE = 2000; OUTD = "shop_mapper"; SD = f"{OUTD}/{SIDE['dir']}"          # the live site's folder
 m = json.load(open(f"strip/{NAME}.json")); H, TW = m["h"], m["w"]; strip = cv2.imread(f"strip/{NAME}.png")   # not there: the picture on the site stays as it is
 K = float(np.median([s[0] - FL * s[1] / m["px"] for s in W.STREETS])); raw = lambda x: FL * x / m["px"] + K          # the strip is to scale: metres along the road
 SX = [s[1] for s in W.STREETS]; RES = [s[0] - raw(s[1]) for s in W.STREETS]
 along = lambda x: raw(x) + float(np.interp(x, SX, RES))      # pinned to the side streets
-page = (lambda a: 1640 - a) if SIDE["flip"] else (lambda a: a)   # the page counts metres from left to right on the picture
+page = (lambda a: road.C["length"] - a) if SIDE["flip"] else (lambda a: a)   # the page counts metres from left to right on the picture
 
 
 def at(a, c):
@@ -33,9 +35,9 @@ def push(ll, m_in):                                        # move a point away f
     L = math.hypot(*d); lo, la = lonlat(x - d[1] / L * m_in, y + d[0] / L * m_in); return [round(la, 7), round(lo, 7)]
 
 
-inv = {str(f["properties"]["id"]): dict(f["properties"], c=f["geometry"]["coordinates"]) for fn in ("data/pilot_images.geojson", "data/pilot_images_iphone.geojson") for f in json.load(open(fn))["features"]}
+inv = {str(f["properties"]["id"]): dict(f["properties"], c=f["geometry"]["coordinates"]) for fn in (road.data("images.geojson"), road.data("images_iphone.geojson")) for f in json.load(open(fn))["features"]}
 rd_ = lambda f: json.load(open(f)) if f and os.path.exists(f) else {"shops": []}
-inv.update({v["id"]: v for v in (json.load(open("data/extra_views.json")) if FL < 0 else [])})   # photos from outside the corridor inventory
+inv.update({v["id"]: v for v in (json.load(open(road.data("extra_views.json"))) if FL < 0 else [])})   # photos from outside the corridor inventory
 batch = {s["id"]: s for s in rd_(SIDE["batch"])["shops"]}
 walk = rd_(SIDE["walk1"])
 w1 = {s["id"]: s for s in walk["shops"]}
@@ -100,7 +102,7 @@ for name, seqs, off in DRIVES:
         else: hosted[i] = cv2.imread(f).shape[1::-1]
         out.append([i, round(page(a), 1), *hosted[i]])
     if out: drives.append({"n": name, "off": FL * off, "p": out[::FL]})
-used = set(hosted) | {q[0] for f in ("data.json", "south/data.json") if f != SIDE["dir"] + "data.json" and os.path.exists(f"{OUTD}/{f}") for d in json.load(open(f"{OUTD}/{f}"))["drives"] for q in d["p"]}   # both sides share the photos folder
+used = set(hosted) | {q[0] for f in [r["dir"] + q for r in road.ROADS for q in ("data.json", "south/data.json")] if f != SIDE["dir"] + "data.json" and os.path.exists(f"{OUTD}/{f}") for d in json.load(open(f"{OUTD}/{f}"))["drives"] for q in d["p"]}   # both sides share the photos folder
 for f in os.listdir(f"{OUTD}/photos"):
     if f[:-5] not in used or not f.endswith(".webp"): os.remove(f"{OUTD}/photos/{f}")
 
@@ -150,8 +152,8 @@ extra = [("Services & offices", "Engineering consultants", {"office": "engineer"
          ("Beauty & health", "Herbal medicine", {"shop": "herbalist"}), ("Beauty & health", "Nurse (injections, dressings)", {"healthcare": "nurse"}), ("Food & drink", "Falafel restaurant", {"amenity": "restaurant", "cuisine": "falafel"}), ("Food & drink", "Delicatessen (pickles, olives)", {"shop": "deli"}), ("Home & building", "Sofa workshop / upholsterer", {"craft": "upholsterer"})]
 have = {json.dumps(t["t"], sort_keys=True) for t in types}; types += [{"g": g, "l": l, "t": t} for g, l, t in extra if json.dumps(t, sort_keys=True) not in have]
 miss = {json.dumps(s["tags"], sort_keys=True) for s in shops if s["tags"]} - {json.dumps(t["t"], sort_keys=True) for t in types}
-ways = [{"n": e["tags"].get("name:en") or e["tags"].get("name", ""), "p": [[round(g["lat"], 6), round(g["lon"], 6)] for g in e["geometry"]]} for e in json.load(open("data/osm_streets.json"))["elements"]]
-_o = json.load(open("data/osm_area.json")); _o = {e["id"]: e for e in (_o.get("elements", _o) if isinstance(_o, dict) else _o)}
+ways = [{"n": e["tags"].get("name:en") or e["tags"].get("name", ""), "p": [[round(g["lat"], 6), round(g["lon"], 6)] for g in e["geometry"]]} for e in json.load(open(road.data("osm_streets.json")))["elements"]]
+_o = json.load(open(road.data("osm_area.json"))); _o = {e["id"]: e for e in (_o.get("elements", _o) if isinstance(_o, dict) else _o)}
 for s in shops:                                            # a shop that already has an OSM point keeps that point's place, unless it is clearly wrong (8 m or more)
     e = _o.get(int(s["node"])) if s["node"] and not s["done"] else None
     if e and "lat" in e and math.dist(xy(e["lon"], e["lat"]), xy(s["ll"][1], s["ll"][0])) < 8: s["ll"] = [e["lat"], e["lon"]]
@@ -161,7 +163,7 @@ for f in getattr(W, "FIXES", []):   # address39.fixes(side) makes the address co
     f = dict(f)
     if "near" in f: f["ll"] = push(f.pop("near"), f.pop("shift"))
     fixes.append(f)
-json.dump({"key": sys.argv[1], "fixes": fixes, "in": [round(b - a, 9) for a, b in zip(at(700, OFF), push(at(700, OFF), SG))], "title": SIDE["title"], "dir": SIDE["dir"], "h": H, "w": TW, "tile": TILE, "v": SIDE.get("v", 2), "gaps": m["gaps"], "drives": drives, "k": round(1640 - K if SIDE["flip"] else K, 3), "px": m["px"], "geo": [at(along(x), OFF) for x in range(0, TW + 100, 100)], "blocks": blocks, "shops": shops, "types": types, "ways": ways, "out": W.OUT, "closed": getattr(W, "CLOSED", []), "addr": address39.ADDR if sys.argv[1].startswith("road39") else {}}, open(f"{SD}data.json", "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"key": sys.argv[1], "fixes": fixes, "in": [round(b - a, 9) for a, b in zip(at(700, OFF), push(at(700, OFF), SG))], "title": SIDE["title"], "dir": SIDE["dir"], "h": H, "w": TW, "tile": TILE, "v": SIDE.get("v", 2), "gaps": m["gaps"], "drives": drives, "k": round(road.C["length"] - K if SIDE["flip"] else K, 3), "px": m["px"], "geo": [at(along(x), OFF) for x in range(0, TW + 100, 100)], "blocks": blocks, "shops": shops, "types": types, "ways": ways, "out": W.OUT, "closed": getattr(W, "CLOSED", []), "addr": address39.ADDR if sys.argv[1].startswith("road39") else {}}, open(f"{SD}data.json", "w"), ensure_ascii=False, separators=(",", ":"))
 sz = lambda d: sum(os.path.getsize(f"{d}/{f}") for f in os.listdir(d)) / 1e6
 rd = [s for s in shops if not s["done"]]
 print(len(rd), "shops to map;", sum(not s["ck"] for s in rd), "ready,", sum(bool(s["ck"]) for s in rd), "need a look;", len(blocks), "blocks;", len(hosted), f"photos {sz(OUTD + '/photos'):.1f} MB; strip {sz(SD + 'strip'):.1f} MB")

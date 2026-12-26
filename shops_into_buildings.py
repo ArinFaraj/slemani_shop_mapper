@@ -1,7 +1,8 @@
 """Move the shops still waiting for upload just inside the building they belong to (2 m behind its front). Run after build_strip.py and buildings.py."""
+import road
 import json, os, buildings as B
-SH = json.load(open("data/road_shift.json")) if os.path.exists("data/road_shift.json") else {}   # buildings that a waiting correction moves along the road (fix_roads.py): their shops go where they are inside before and after it
-for p, q in (("shop_mapper/buildings.json", "shop_mapper/data.json"), ("shop_mapper/south/buildings.json", "shop_mapper/south/data.json")):
+SH = json.load(open(road.data("road_shift.json"))) if os.path.exists(road.data("road_shift.json")) else {}   # buildings that a waiting correction moves along the road (fix_roads.py): their shops go where they are inside before and after it
+for p, q in ((road.SITE + "buildings.json", road.SITE + "data.json"), (road.SITE + "south/buildings.json", road.SITE + "south/data.json")):
     D = json.load(open(p)); G = json.load(open(q)); n = 0; put = {}
     for s in sorted(G["shops"], key=lambda s: float(s.get("level") or 0)):
         if s.get("done"): continue

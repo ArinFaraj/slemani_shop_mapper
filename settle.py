@@ -1,6 +1,7 @@
 """Road 39 after the first upload (25 Dec 2026). Buildings are in OSM now, so don't run buildings.py for this road again: it would move walls they share.
 This takes the drafts as uploaded (data/v3), marks what OSM has (data/osm_now.json, from the job "osm shops and streets"), and applies what the Mapbox
 picture settled. python3 settle.py, then shops_into_buildings.py and drafts_geojson.py"""
+import road
 import osm_notes as O
 import json
 EDGE = "One side edge was hidden in the photos, so check the width."
@@ -33,9 +34,9 @@ COL = {n: c for c, l in COLOUR.items() for n in l.split(",")}
 RECOLOUR = {"Amsho": "white", "Migros": "white", "B&B glass": "brown", "Him": "black", "Zand": "grey", "Moda Mall": "brown"}   # in OSM with a colour of mine that the photos don't bear out: what it has now
 if __name__ == "__main__":
     names = set()
-    W = O.outlines(json.load(open("data/osm_now.json"))); ways = {e["tags"]["note"]: i for i, e in W.items() if O.ours(e["tags"].get("note"))}; REC = O.known(); taken = set()
-    for side, f in (("north", "shop_mapper/"), ("south", "shop_mapper/south/")):
-        D = json.load(open(f"data/v3/buildings_{side}.json")); G = json.load(open(f + "data.json"))["blocks"]; was = {}; m = lambda b: sum(D["runs"][b["k"]]["x"][i] for i in b["w"]) / 2
+    W = O.outlines(json.load(open(road.data("osm_now.json")))); ways = {e["tags"]["note"]: i for i, e in W.items() if O.ours(e["tags"].get("note"))}; REC = O.known(); taken = set()
+    for side, f in (("north", road.SITE), ("south", road.SITE + "south/")):
+        D = json.load(open(road.data(f"v3/buildings_{side}.json"))); G = json.load(open(f + "data.json"))["blocks"]; was = {}; m = lambda b: sum(D["runs"][b["k"]]["x"][i] for i in b["w"]) / 2
         no = {b["id"]: (i + 1, n) for i, g in enumerate(G) for n, b in enumerate(sorted((b for b in D["b"] if g["a"] <= m(b) < g["b"]), key=m), 1)}
         for b in D["b"]:
             names.add(b["n"]); b["c"] = COL.get(b["n"], "");
@@ -54,8 +55,8 @@ if __name__ == "__main__":
             if json.dumps([b, [R["w"][i] for i in b["w"]]]) != before: was[b["id"]] = old
         D["was"] = was; D["near"] = O.near(side, G); D["sv"] = 1
         if side == "south":   # second look, 25 Dec 2026 in the evening: what the first settled drafts were, so the page can update a saved copy that Rawaz hasn't touched
-            S1 = json.load(open("data/v3/south_sv1.json")); now = lambda b: {"v": b["v"], "d": b["d"], "lv": b["lv"], "w": [D["runs"][b["k"]]["w"][i] for i in b["w"]], "q": b["q"], "note": b["note"]}
-            D["sv"] = 3; S2 = json.load(open("data/v3/south_sv2.json"))   # third look, 26 Dec
+            S1 = json.load(open(road.data("v3/south_sv1.json"))); now = lambda b: {"v": b["v"], "d": b["d"], "lv": b["lv"], "w": [D["runs"][b["k"]]["w"][i] for i in b["w"]], "q": b["q"], "note": b["note"]}
+            D["sv"] = 3; S2 = json.load(open(road.data("v3/south_sv2.json")))   # third look, 26 Dec
             for k, S in (("was1", S1), ("was2", S2)): D[k] = {b["id"]: {j: S[b["id"]][j] for j in ("v", "d", "lv", "w")} for b in D["b"] if b["id"] in S and not b.get("up") and now(b) != S[b["id"]]}
         none = [b["n"] for b in D["b"] if not b["c"]]; print("no colour:", none); json.dump(D, open(f + "buildings.json", "w"), separators=(",", ":"), ensure_ascii=False)
         L = [b for b in D["b"] if not b.get("up") and not b["osm"]]; Y = [b for b in L if b["note"] or b["q"]]; print(side, "in OSM", sum(1 for b in D["b"] if b.get("up")), "| blue", len(L) - len(Y), "| yellow", len(Y), [b["n"] + ("" if b["note"] else " (floors)") for b in Y])

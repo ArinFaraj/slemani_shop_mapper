@@ -6,7 +6,7 @@
 | Result | When | Then |
 |---|---|---|
 | READY | both sides and the front view on two or more days for 95% of the road, and 95% seen in the last 6 months | go |
-| USABLE | at least one day for 95% of each | go, but show Rawaz the thin spots first; he decides whether to film them |
+| USABLE | at least one day for 95% of each | go, but show the mapper the thin spots first; they decide whether to film them |
 | NOT ENOUGH | anything less | stop, and say which stretches and which side to film |
 
 **The whole city on one map:** `docs/eligibility-map.png` on `main`. To refresh it after new drives: the photo list from `city_scan.py`, then `python3 eligibility_map.py <city_images.json>` (15 seconds) and `python3 eligibility_draw.py`. It works in sections of up to 500 m.
@@ -29,7 +29,7 @@ The count can't see a camera that slipped, glare, banners, roadworks or a bus in
 
 - Section of 500 m or less, between side streets, both sides filmed in 2026. Look at the newest windscreen photos for roadworks before ranking.
 - Next, on Rawaz's go: Ring Road option 2 (Galawezh, 407 m, about 50 shops), then 5, then 1. Numbers: `next_road/options.json` and the project's `next-road-options` document.
-- **Before drafting anything, get all of OSM around the road** (Rawaz, 26 Dec 2026): `bash fetch.sh "osm shops and streets" "<west south east north>" "<road name>"`, with 150 m to spare on each side. It saves `data/around_<road name>.json` with every building, street, wall, park, power line, point and relation, straight from OSM. On Road 39 only buildings and shops were kept at first, so corner buildings ended up in side streets and one block ran into the outline of the Bakhtyari Mosque.
+- **Before drafting anything, get all of OSM around the road** (Rawaz, 26 Dec 2026): `bash fetch.sh "osm shops and streets" "<west south east north>" "<id>"`, with 150 m to spare on each side. It saves `data/around_<road name>.json` with every building, street, wall, park, power line, point and relation, straight from OSM. On Road 39 only buildings and shops were kept at first, so corner buildings ended up in side streets and one block ran into the outline of the Bakhtyari Mosque.
 - Jobs: `bash fetch.sh "<task>" "<box: west south east north>" "<ids>"`, then `git pull`. Tasks: store signs, dashcam photos list, iphone photos list, osm shops and streets, building footprints, end of a drive, look up photos, photos, sign crops, street signs, playback photos.
 - **Shop signs come out of Mapillary's API first** (page 3, part A), before any street picture. Galawezh already has 396 store-sign points within 45 m of the road (`data/city_store_signs.json`), for an estimated 50 shops.
 - Pick the newest side-facing drive of each side, not the sharpest one. A drive on the far carriageway shows upper floors better.
@@ -38,5 +38,9 @@ The count can't see a camera that slipped, glare, banners, roadworks or a bus in
 - Autumn 2025 photos: some fronts are hidden by election banners. Use 2026 photos there.
 - **At the start, list the older OSM points on the road without `check_date`,** so the clean-up goes out together with the shops.
 
-## Still tied to Road 39 (first job for the second road)
-Make the road a setting in `buildings.py`, `drafts_geojson.py`, `address39.py`, `shop_views.py` and `mly_signs.py`, and give the site a road menu: today it knows only `data.json` (north) and `south/data.json` (south).
+## Start a road
+1. Add it to `roads.js` on `main`: id, name, folder `roads/<id>/`, the two sides and their words, its address tags, its box, its length. The road menu shows by itself.
+2. Its files: data in `data/<id>/` (`road.geojson`, `images.geojson`, and what the fetch below writes), lists in `walk/<id>_north.py` and `<id>_south.py` ("south" is just the name of the second side), pages in `roads/<id>/`.
+3. Write `roads/<id>.md` on `tools`: what is done, what is next, what was decided.
+
+Tried so far: Road 39 still builds to exactly the same files, and the site works with a pretend second road (`tests/two_roads.py`). **No real second road has gone through yet,** so expect small repairs in `build_strip.py`, `buildings.py` and `settle.py`, and put them in the scripts, not in a chat. `mly_signs.py` still knows only Road 39 and is replaced by the job "shop signs" (page 3).
