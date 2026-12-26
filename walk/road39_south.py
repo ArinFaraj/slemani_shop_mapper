@@ -209,8 +209,8 @@ READ = {
  "SK29": ("د. تروسکە فەرەیدون مجید", dict(ck=0, two=1, ph=ph("773 153 6363"), n="Dentist, in the middle of the long grey sign over the pharmacy.")), "SK30": ("د. تێشوو فەرەیدون مجید", dict(ck=0, ph=ph("773 153 6363"), n="Dentist, on the left of the long grey sign over the pharmacy. Check the spelling.")),
  "S97": ("", dict(ck=0, tags=DO | {"healthcare:speciality": "dermatology"}, n="Skin clinic of د. گوڵاڵە قادر کۆکۆیی, says the sign.")), "S100": ("", dict(n="Its sign was still up on 15 October 2026.")), "S101": ("", dict(lv="0")),
 }
-GONE = ["S99", "SK03", "S37", "S49", "S67", "S84", "SK23"]   # MAAD Center is in OSM on its building; SK03 is Bake for me's own board; the rest show no name
-OUT += ["MAAD Center (in OSM already, on its building)", "Red kiosk, no sign (between Harem and Road 37)", "Blue logo of a woman's head next to Suli Outdoor, no name", "Travel agency left of موڵکی سلێمانی, no name seen", "Beauty posters above Organic Juices, no name", "Office with drawings of buildings, left of Ngin Boutique, no name readable"]
+GONE = ["S99", "SK03", "S37", "S49", "S67", "S84", "SK23", "S101"]   # MAAD Center is in OSM on its building; SK03 is Bake for me's own board; the rest show no name
+OUT += ["Sizzle Burger, a temporary kiosk (Rawaz, 26 Dec 2026)", "MAAD Center (in OSM already, on its building)", "Red kiosk, no sign (between Harem and Road 37)", "Blue logo of a woman's head next to Suli Outdoor, no name", "Travel agency left of موڵکی سلێمانی, no name seen", "Beauty posters above Organic Juices, no name", "Office with drawings of buildings, left of Ngin Boutique, no name readable"]
 CLOSED = []   # the street picture here is from August and October 2026, and every shop in it was still there on 15 October
 def _pic(q):   # "@i9k1425": that drive's photo nearest to that place along the road; "@8Au": the photo of its building
     import json
