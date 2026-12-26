@@ -25,6 +25,7 @@ Gemini read all 124 cut-outs following `playbook/read-signs.md`; Claude compared
 - at the very end, about 460 to 477 m, in 119, 123 and 124: LILAND HOTEL, مۆتێل ئیلیا, فەرشی ئارتین, AGT. They may belong to the next section.
 
 ## Next
-1. **Buildings** (`playbook/2-buildings.md`): 8 of roughly 22 front buildings are in OSM. Checked and uploaded by the mapper before any shop is shown.
-2. Look up the shops listed above, and look for others without a Mapillary sign.
-3. The Shops page, where the mapper compares every name with its sign, then the upload.
+1. **Describe the buildings** (`playbook/describe-buildings.md`), for Gemini: the photos are ready, 16 sheets in `data/s198/fronts/`. Result: `data/s198/buildings_read.json`.
+2. **Draw the buildings** from that list (`playbook/2-buildings.md`): only 7 along the section are in OSM. Checked and uploaded by the mapper before any shop is shown.
+3. Look up the shops listed above, and look for others without a Mapillary sign.
+4. The Shops page, where the mapper compares every name with its sign, then the upload.
