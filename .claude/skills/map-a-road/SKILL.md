@@ -15,7 +15,7 @@ Repo `rawazrauf/slemani_shop_mapper`: `main` is the live site, `tools` is everyt
 | 5 After an upload | `playbook/5-after-upload.md` | one command |
 
 ## Spend little (the reason this page exists)
-Every step makes Claude read the whole chat again. On Road 39 that re-reading was about 70% of the usage: roughly 520,000 tokens for each of 93 steps. So:
+Every step makes Claude read the whole chat again. In the last stretch of Road 39 (26 Dec 2026) that re-reading was about 70% of the usage: roughly 520,000 tokens for each of 93 steps. So:
 1. One chat per road, and a new chat for each step of a long road. End a step by writing what the next chat needs into the project's status document.
 2. Default to Sonnet at medium effort. Use Opus only for a new kind of problem, or when Sonnet has failed at the same thing twice.
 3. Do several things in one command. Print at most about 40 lines. Never print a whole data file.

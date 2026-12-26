@@ -5,7 +5,7 @@
 3. Read them in sheets: `python3 crop_sheet.py out.jpg a.jpg b.jpg ...` (16 per picture). Fill `walk/<road>_<side>.py`.
 4. Check each name against the sign again, letter by letter, then against the newest drive (gone, new, moved next door).
 5. Look for an old OSM point under another spelling within 25 m and reuse it. Two real shops with nearly the same name: option `two=1`.
-6. Words seen here: کوتاڵ fabric (`shop=fabric`), نوسینگەی خانووبەرە estate agent, نۆرینگە clinic. A delivery bag, bank logo or billboard isn't a shop. A sign on the roof can be the building's name.
+6. Words to know: کوتاڵ is a fabric shop (`shop=fabric`), even with dresses in the window. A delivery bag, bank logo or billboard isn't a shop. A sign on the roof can be the building's name.
 
 ## Planned: a sign reader outside the chat (not built yet)
 A GitHub job sends each sign crop to a vision model through a paid API (Gemini, key as the GitHub secret `GEMINI_KEY`, never the free tier) and saves name, language, type, phone and "can't read" to a file. Claude then only looks at the doubtful ones.
