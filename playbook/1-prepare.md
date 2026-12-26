@@ -9,6 +9,8 @@
 | USABLE | at least one day for 95% of each | go, but show Rawaz the thin spots first; he decides whether to film them |
 | NOT ENOUGH | anything less | stop, and say which stretches and which side to film |
 
+**The whole city on one map:** `docs/eligibility-map.png` on `main`. To refresh it after new drives: the photo list from `city_scan.py`, then `python3 eligibility_map.py <city_images.json>` (15 seconds) and `python3 eligibility_draw.py`. It works in sections of up to 500 m.
+
 26 Dec 2026: options 1 and 2 (Galawezh) READY. Option 5 USABLE (one side has a thin 80 m). Road 39 itself only USABLE (north side 91% on two days), and it was mapped well, so thin spots alone shouldn't block a road.
 The count can't see a camera that slipped, glare, banners, roadworks or a bus in front of a shop. Look at one photo every 50 m of the best drive on each side before saying yes.
 
