@@ -66,9 +66,12 @@ for n, q in enumerate(out):
     if abs(q["w"] - (b["to_m"] - b["from_m"])) > 6: look.append(f"{t}: {q['w']:.0f} m wide, the list says {b['to_m'] - b['from_m']} m")
     if abs(m - (b["to_m"] + b["from_m"]) / 2) > 12: look.append(f"{t}: at {m:.0f} m, the list says {(b['to_m'] + b['from_m']) / 2:.0f} m. Right building?")
 def save(name, key):
-    F = [{"type": "Feature", "properties": {"name": f"{q['side'][0].upper()}{q['order']}" if key == "r" else None, "side": q["side"], "order": q["order"], "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": q["note"]}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
+    F = [{"type": "Feature", "properties": {"side": q["side"], "order": q["order"], "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": q["note"]}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
     json.dump({"type": "FeatureCollection", "features": F}, open(D + name, "w"), ensure_ascii=False)
-save("outlines.geojson", "p"); save("outlines_roofs.geojson", "r")
+save("outlines.geojson", "p")
+R = [{"type": "Feature", "properties": {}, "geometry": {"type": "LineString", "coordinates": [lonlat(*p) for p in q["r"].exterior.coords]}} for q in out]      # lines, not areas: iD would shade areas and hide the roof edges
+R += [{"type": "Feature", "properties": {"name": f"{q['side'][0].upper()}{q['order']}"}, "geometry": {"type": "Point", "coordinates": lonlat(q["r"].centroid.x, q["r"].centroid.y)}} for q in out]
+json.dump({"type": "FeatureCollection", "features": R}, open(D + "outlines_roofs.geojson", "w"))
 print(f"{len(out)} outlines drawn, {len(later)} left for the mapper")
 for h, l in (("TO DO", todo), ("LOOK ", look), ("WRONG", bad)):
     for t in l: print(h, t)
