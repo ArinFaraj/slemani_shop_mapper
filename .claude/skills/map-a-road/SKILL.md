@@ -1,0 +1,38 @@
+---
+name: map-a-road
+description: Map the shops of a street in Slemani into OpenStreetMap from Mapillary photos with the Slemani Shop Mapper, or check Rawaz's uploads. Use for any road, building, shop sign or changeset in that project.
+---
+# Map a road (Slemani Shop Mapper)
+
+Repo `rawazrauf/slemani_shop_mapper`: `main` is the live site, `tools` is everything that builds it. Clone both, then in the tools copy: `ln -s ../slemani_shop_mapper shop_mapper`. Read this page and only the playbook page for the step you are on. Don't read old chats or the whole `lessons-learned` document.
+
+| Step | Page | Who |
+|---|---|---|
+| 1 Choose the road, fetch photos and signs | `playbook/1-prepare.md` | GitHub jobs, then Claude |
+| 2 Buildings | `playbook/2-buildings.md` | Claude drafts, Rawaz checks and uploads |
+| 3 Read the signs | `playbook/3-signs.md` | sign reader, Claude checks |
+| 4 Page, tests, publish | `playbook/4-pages.md` | Claude |
+| 5 After an upload | `playbook/5-after-upload.md` | one command |
+
+## Spend little (the reason this page exists)
+Every step makes Claude read the whole chat again. On Road 39 that re-reading was about 70% of the usage: roughly 520,000 tokens for each of 93 steps. So:
+1. One chat per road, and a new chat for each step of a long road. End a step by writing what the next chat needs into the project's status document.
+2. Default to Sonnet at medium effort. Use Opus only for a new kind of problem, or when Sonnet has failed at the same thing twice.
+3. Do several things in one command. Print at most about 40 lines. Never print a whole data file.
+4. Look at signs 12 to 16 at a time with `crop_sheet.py`, not one picture after another.
+5. Long or repeated work runs as a GitHub job ("Fetch data"), not in the chat.
+6. Ask Rawaz to upload everything first and write once. Then run one check.
+7. Use the live page in the cloud browser once per publish, only when something visual changed.
+
+## Rules that don't change
+- Rawaz uploads to OSM himself, under his own login. Never upload, never log in to OSM, never press an upload or correction button.
+- Buildings first, then shops. Both sides of the road complete before he is asked to check anything.
+- Tags follow the OSM wiki. Every shop has: name (as on the sign), `name:ckb`/`name:ar`/`name:en` where the sign has them, a type, `level` (street level 0), `mapillary`, `check_date` (day of the newest photo showing the shop), `addr:street`, `addr:street:en`, `addr:city=سلێمانی`, `addr:postcode=46001`. شەقام is Street.
+- Never invent a name, spelling or phone number. Compare letter by letter with the sign. If it can't be read, leave it empty and say so.
+- Newest photo wins. A shop is gone only if the newest clear photo shows something else there.
+- Never change what Rawaz drew without evidence he can see. Show a picture before asking for a decision.
+- Read OSM again right before preparing corrections or removals (Maad Center was lost on 26 Dec 2026 because this was skipped).
+- Don't review road names, road numbers or speed limits.
+- Secrets: `MLY_TOKEN` is a GitHub secret. The Mapbox token stays in browsers. No key ever goes into the repo or a chat. Each project has its own OSM app.
+- Never empty `main`. Never run `buildings.py` for a road whose buildings are already in OSM.
+- He works on an iPhone and an iPad: short answers, one next step, links that open on a phone.

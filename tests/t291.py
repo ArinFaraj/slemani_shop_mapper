@@ -1,0 +1,4 @@
+exec(open('/home/claude/slemani_shop_tools/tests/t270.py').read().split("\nwith sync_playwright()")[0])
+with sync_playwright() as p:
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':1194,'height':834}); c.route('**/*',route2); c.route('**/api.openstreetmap.org/**',o3); c.add_init_script("localStorage.setItem('ssm_osm_token','\"fake\"')"); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e))); pg.goto('http://127.0.0.1:8767/'); pg.wait_for_timeout(3500); print(pg.locator('#prog').inner_text(),'|',pg.locator('#blk').inner_text().replace('\n',' / '))
+    pg.evaluate("(()=>{const s=document.querySelector('#blk'); s.value=s.options[6].value; s.dispatchEvent(new Event('change',{bubbles:true}))})()"); pg.wait_for_timeout(2000); pg.screenshot(path='/tmp/w/t291.png'); print(errs, 'Suli Crepe' in pg.content(), pg.locator('#bFix').is_visible())

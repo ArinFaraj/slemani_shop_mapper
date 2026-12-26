@@ -1,5 +1,7 @@
 # Slemani Shop Mapper: tools
 
+**Mapping a road? Start with [the playbook](.claude/skills/map-a-road/SKILL.md).** It has the five steps, the rules, and how to keep Claude's usage low. After an upload: `bash after_upload.sh`.
+
 These build the data behind https://rawazrauf.github.io/slemani_shop_mapper/ . The pages themselves are on the `main` branch and don't need anything here to run.
 
 Setup: check out `main` next to this branch and link it: `ln -s ../slemani_shop_mapper shop_mapper`.
