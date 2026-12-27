@@ -20,6 +20,14 @@ The street photos are joined into one long picture. Every shop on it has a numbe
 
 <sub>[Street photo](https://www.mapillary.com/app/?pKey=1159543545733801&focus=photo&lat=35.570129651108&lng=45.396294631641&z=17) by rawaz85 on Mapillary, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Mapillary's map and the building outlines: data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Satellite picture © Mapbox © Maxar.</sub>
 
+## The first street is on the map
+
+![OpenStreetMap on 27 December 2026: Jamal Erfan Street with its buildings side by side and a symbol for every shop, on both sides of the road.](docs/road-39-on-osm.jpg)
+
+Jamal Erfan Street (39) in OpenStreetMap on 27 December 2026: its buildings on both sides, and 305 shops and other places with their address. The picture shows the middle part. [See it on the live map](https://www.openstreetmap.org/#map=18/35.56990/45.39675).
+
+<sub>Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), data under the ODbL.</sub>
+
 ## How it works
 
 One long street picture per side of a road, made from a side-facing drive and pinned to the map with the side streets. COLMAP solves where each photo was taken, the photos are projected onto the building fronts, and max-flow seams (after Agarwala et al. 2006, "Photographing long scenes with multi-viewpoint panoramas") and OpenCV's multi-band blending join them, keeping signs whole. Every shop is labelled on it. Check a block, fix what is wrong, tick it, and upload the ticked shops to OpenStreetMap in one changeset under your own account.
