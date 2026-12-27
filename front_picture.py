@@ -9,11 +9,11 @@ if not os.path.exists(PH + "/views.json"): sh(f'rm -rf {PH}; git clone -q --dept
 V = json.load(open(PH + "/views.json")); assert V["section"].lstrip("sS").zfill(3) == sid[1:], f"the branch photos holds section {V['section']} now: the photos of {sid} have to be fetched again (step 1)"
 
 def solve():
-    try: import cv2, lightglue, maxflow, pycolmap, rapidocr_onnxruntime, torch, torchvision
+    try: import cv2, lightglue, pycolmap, torch, torchvision
     except Exception:                                      # torch and torchvision from the same place, or they don't fit together
         pip = f"{py} -m pip install -q "
         if subprocess.run(pip + "torch torchvision --index-url https://download.pytorch.org/whl/cpu", shell=True).returncode: sh(pip + "torch torchvision")
-        sh(pip + "pycolmap rapidocr-onnxruntime PyMaxflow scipy shapely pillow opencv-python-headless git+https://github.com/cvg/LightGlue")
+        sh(pip + "pycolmap scipy shapely pillow opencv-python-headless git+https://github.com/cvg/LightGlue")
     D = collections.defaultdict(list); [D[v["side"], v["sequence"]].append(v["s"]) for v in V["photos"]]; todo = []; P = []; bad = []; env = dict(os.environ, OMP_NUM_THREADS="1")
     for side in ("left", "right"):
         for n, (_, q) in enumerate(sorted((min(s), q) for (sd, q), s in D.items() if sd == side and len(s) > 9), 1): todo.append((f"{W}/{side[0]}{n}", q))

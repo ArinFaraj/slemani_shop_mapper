@@ -55,6 +55,7 @@ o = pycolmap.IncrementalPipelineOptions(); o.min_model_size = 3; o.max_num_model
 o.mapper.abs_pose_min_num_inliers = 12; o.mapper.abs_pose_min_inlier_ratio = .12; o.mapper.init_min_num_inliers = 50; o.mapper.init_min_tri_angle = 6; o.mapper.filter_max_reproj_error = 6
 shutil.rmtree(f"{WD}/out3", ignore_errors=True); os.makedirs(f"{WD}/out3")
 for k, r in pycolmap.incremental_mapping(db, f"{WD}/img", f"{WD}/out3", o).items(): z = sorted(int(i.name[:3]) for i in r.images.values() if i.has_pose); print("piece", k, len(z), "photos", z[0], "-", z[-1])
+if DASH and PD: print("done", round(time.time() - t0)); sys.exit()      # the picture of a section's fronts doesn't need the lettering
 from rapidocr_onnxruntime import RapidOCR
 det = RapidOCR().text_detector; T = {}
 for f in sorted(os.listdir(f"{WD}/img")): r = det(cv2.imread(f"{WD}/img/{f}")[:H0 - 136])[0]; T[f[:-4]] = [[[round(float(a)) for a in p] for p in b] for b in (r if r is not None else [])]
