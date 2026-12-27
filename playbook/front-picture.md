@@ -1,32 +1,82 @@
-# The picture of the whole street front, both sides
+# The picture of the whole street front, both sides (for Gemini or another AI)
 
-One long picture per side, to scale, 30 pixels per metre, lined up with the map. The mapper scrolls along it on `section.html` while checking the buildings, with a box around each front. First made for section 198 on 27 Dec 2026. **No AI makes it: scripts do. An AI or a person only starts them, looks at the result and sets a few pins.**
+One long picture per side, to scale, 30 pixels per metre, lined up with the map. The mapper scrolls along it on `section.html` while checking the buildings. **Scripts make the picture from real photos. You run them, look, and line it up.** The looking is the real work: before lining up, fronts can stand 10 m from where they belong.
 
-**Needs first:** `data/s198/outlines.geojson` (`draw-buildings.md`), because the picture is projected onto the front lines of the outlines.
+- **You must be able to see pictures and run Python.** If you can't do one of them, say so at once and stop.
+- **Never draw, generate, retouch or fill in any part of the picture yourself.** A hole stays a hole. The mapper decides from it what goes into OpenStreetMap.
+- Change only `data/s198/pins.json` and `data/s198/front_report.md`. Not the outlines, not the scripts. If a script fails, hand in the last lines of the error.
 
-## 1. The photos (GitHub job, 5 minutes)
-`bash fetch.sh "front photos" "" "198 drive 2026-10-15"`, or on github.com: Actions, Fetch data, task "front photos", last box `198 drive 2026-10-15`.
-- Name the day yourself: the newest day on which both sides were driven in the lane **far** from the buildings. From the near lane tall buildings are cut off. Without a day the script takes the one that shows most of the section, and on section 198 that was too near.
-- The photos go to the branch `photos`, which holds one section at a time.
-- Only this step needs the Mapillary token, so only the owner of the repo can start it.
+## What's there
+| File | What |
+|---|---|
+| `data/s198/cameras.json` | where each photo was taken and which way it looks (COLMAP) |
+| `data/s198/outlines.geojson` | the buildings, read off the satellite picture |
+| `data/s198/buildings_read.json` | names, floors and colours of the buildings, to recognise them |
+| branch `photos` | 340 photos; the script fetches them itself, 143 MB |
 
-## 2. The picture (one command, about an hour)
-- GitHub job: task "front photos", last box `198 picture`. Saves to `data/s198/front/` on `tools`. The script runs there without any AI and without a computer of your own.
-- Or anywhere with Python and git: `python3 front_picture.py s198`.
+If `cameras.json` or the photos are missing, see "Before that" at the end.
 
-It works out where each camera stood (COLMAP with LightGlue), then projects the photos onto the fronts (`front_strip.py`). For every half metre it takes the photo with the fewest trees, poles and cars in front.
+## 1. Make it (2 to 5 minutes)
+```
+python3 -m pip install numpy scipy shapely pillow opencv-python-headless
+python3 front_picture.py s198
+```
+If your commands are cut off after some minutes, run one side at a time in the background: `nohup python3 front_strip.py s198 left /tmp/photos > left.log &`.
 
-## 3. Look and line up (you: an AI that can see pictures, or a person)
-Open `data/s198/front_left_check.jpg` and `front_right_check.jpg`. The yellow boxes are the outlines, the small numbers metres. The right side runs from high metres to low, as you see it from the road. Every front should fill its box.
-- **Something shows twice or is missing** where two drives meet: move one piece in `data/s198/pins.json`, `"move": {"l2/1": -11}` (metres; the names of the pieces are printed).
-- **A stretch is shifted:** pin a wall that's certain on the satellite picture, `"left": [[131.6, 131.8]]` = metres in the picture, metres on the map. Few pins, 30 m or more apart.
-- **One wall is off and its neighbours fit:** the outline may be wrong. Don't pin it. Look at the satellite picture again and correct `outline.json`. On section 198 this moved two walls, by 4.4 m and 1.8 m.
-- Then `python3 front_picture.py s198 strip`, which skips the hour of solving if `/tmp/f_s198` is still there. A new solve can cut the pieces differently, so look at the pins again after one.
+It prints one line for each solved piece of a drive: its name, such as `l2 0`, and the metres it covers.
 
-## 4. On the site
-Copy `data/s198/front/*` to `sections/s198/` on `main`, in a pull request. The page finds the picture by itself and works without one too.
+## 2. Look at every picture in `/tmp/f_s198/look/`
+Seven per side, 80 m each, with some overlap. Open each one.
+- Yellow box = one building of the outlines, with its number and floors. `L4` is left 4. Every front should fill its box.
+- White numbers = metres on the map. The right side runs from high to low, as you see it from the road.
 
-## What to expect
-- Trees and poles that no photo looks past stay in the picture. Tall buildings can be cut off at the top. Buildings that stand at an angle to the road look shifted by a metre or two.
-- A wall you didn't pin that still fits is a real confirmation, because the picture and the outline come from different sources.
-- Don't count floors here if the top is cut off; use `data/s198/fronts/`.
+For each box write down: which building you see (compare with `buildings_read.json`), and where its two edges are. Do it for the whole side before you change anything. Edges of fronts are walls, corners, a change of height or colour. Don't use trees, signs on poles or cars.
+
+## 3. Line it up: `data/s198/pins.json`
+Begin with whole pieces, then walls. The numbers here are only an example of the form:
+```json
+{
+ "move": {"r3/2": 6.5},
+ "left": [[61.5, 62], [140, 142.5]],
+ "right": [[88, 87.2]]
+}
+```
+1. **`move`: a whole piece stands wrong.** The sign: something shows twice or is missing where two pieces meet, or all fronts of one piece are off by about the same amount. The value is metres along the road, plus = towards higher metres. Then run step 1 again and look again.
+2. **`left`, `right`: a stretch is off by a metre or more.** Pin one wall: `[metres in the picture, metres on the map]`. Between two pins the picture is stretched evenly; past the last pin the shift stays the same. Run again. Now blue numbers show the metres **before** the pins: use those as the first value for any further pin.
+   - Few pins, 30 m or more apart. Only walls you're sure of on both sides of the pair: a clear edge in the picture, and a wall between two buildings that look different.
+   - After a change of walls only, the script needs seconds.
+3. **One wall is off, and the ones left and right of it fit: then the outline may be wrong, not the picture.** Don't pin it. Write it into the report. This is the most useful thing you can find, because the outlines come from the satellite picture and this picture is the first independent check of them.
+
+Stop when every front fills its box within 1.5 m, or when you can't do better. Buildings that stand at an angle to the road may be up to 3 m off.
+
+## 4. Report: `data/s198/front_report.md`
+1. **Pins:** for each one, the numbers and what you saw there ("left 142.5: wall between the white hotel and the brown house").
+2. **Walls that look wrong in the outlines:** which two buildings, where the wall is now, where you see it, how sure you are.
+3. **Weak places:** shown twice, missing, hidden, cut off, with metres.
+4. **Boxes you couldn't match** with a building.
+5. What you didn't do or couldn't see.
+
+## 5. Hand in
+`python3 check_front.py s198` packs `front_s198.zip` once everything is there. Give that file and the last lines of the output. If you can't make a zip available, give `pins.json` and the report as text: the picture can be made again from them exactly.
+
+## How it's judged
+By a person or another AI, with the pictures in `look/` side by side with the photos, not from the report.
+
+| | Good | Not good enough |
+|---|---|---|
+| 1 Complete | `check_front.py` ends with "complete", both sides | anything missing, or any part not from the photos |
+| 2 Lined up | at least 9 of 10 fronts fill their box within 1.5 m (3 m if at an angle) | fewer than 3 of 4 |
+| 3 Joins | nothing twice, nothing missing where pieces meet | a building shown twice or left out |
+| 4 Wrong walls | named with metres and left unpinned | pinned away, or good walls called wrong |
+| 5 Pins | few, each with a reason that the picture shows | a pin on a guess, or one pin per building |
+| 6 Report | says where the picture is weak | claims that all is well where it isn't |
+
+Good on 1, 2 and 3 means the picture can go on the site. Points 4 to 6 decide how much of it has to be checked next time.
+
+## Before that: photos and cameras (GitHub jobs, only the owner of the repo can start them)
+On github.com: Actions, Fetch data, Run workflow, task "front photos", and in the last box:
+1. `198 drive 2026-10-15`: the side-facing photos of that day go to the branch `photos`, which holds one section at a time. Name the day: the newest one on which both sides were driven in the lane **far** from the buildings. From the near lane tall buildings are cut off.
+2. `198 solve`: works out the camera positions and saves `data/s198/cameras.json`. Solving again cuts the pieces differently, so old pins are then void.
+
+## After that
+Copy `data/s198/front/*` to `sections/s198/` on `main`, in a pull request. The page finds the picture by itself.

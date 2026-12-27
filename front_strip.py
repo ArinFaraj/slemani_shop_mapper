@@ -96,6 +96,8 @@ im = im[:, ::-1] if flip else im; X = lambda s: (n - 1 - s * PX) if flip else s 
 chk = im.copy(); ground = int((TOP + 1.4) * PX)
 for f in F:
     a, b = f["w"]; xa, xb = sorted((X(a), X(b))); lv = f["properties"]["building:levels"]; cv2.rectangle(chk, (int(xa), 0), (int(xb), len(H) - 1), (60, 220, 255), 2); cv2.putText(chk, f"{f['properties']['id']} {lv}{'' if f['properties']['levels_sure'] else '?'}", (int(xa) + 8, 40), 0, 1.1, (60, 220, 255), 3)
+raw = lambda s: float(np.interp(s, S, src_)) if pins else s
+for s in range(0, int(G.L), 10) if pins else []: cv2.putText(chk, f"{raw(s):.1f}", (int(X(s)) - 24, len(H) - 40), 0, .7, (255, 190, 60), 2)      # blue: metres before the pins of the walls
 for s in range(0, int(G.L), 10): cv2.putText(chk, str(s), (int(X(s)) - 14, len(H) - 8), 0, .7, (255, 255, 255), 2); cv2.line(chk, (int(X(s)), len(H) - 34), (int(X(s)), len(H) - 28), (255, 255, 255), 2)
 [os.remove(f) for f in glob.glob(WD + f"look/{side}_*.jpg")]
 for k, s in enumerate(range(0, int(G.L), 70)): a, b = sorted((int(X(s)), int(X(min(s + 80, G.L))))); cv2.imwrite(WD + f"look/{side}_{s:03d}.jpg", cv2.resize(chk[:, max(0, a):b], None, fx=.75, fy=.75, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 85])
