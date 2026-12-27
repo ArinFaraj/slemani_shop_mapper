@@ -47,11 +47,12 @@ A street is ready when Mapillary has daylight photos of both sides and of the vi
 
 | Role | What you do | Suits you if |
 |---|---|---|
-| **1. Preparer** | Get a street ready with an AI assistant: building outlines, and shop names read from photos | you're good with AI tools |
-| **2. Mapper** | Decide what is right, correct it, and put it into OpenStreetMap under your own account | you're an experienced OpenStreetMap mapper |
-| **3. Street checker** | Walk a mapped street and photograph each shop with the free app Fotoshi | you have a phone |
+| **1. Street photographer** | Drive along shop streets with a phone or a dashcam with GPS, and share the photos on Mapillary. Without photos, a street can't be mapped | you often drive in Slemani |
+| **2. Preparer** | Get a street ready with an AI assistant: building outlines, and shop names read from photos | you're good with AI tools |
+| **3. Mapper** | Decide what is right, correct it, and put it into OpenStreetMap under your own account | you're an experienced OpenStreetMap mapper |
+| **4. Street checker** | Walk a mapped street and photograph each shop with the free app Fotoshi | you have a phone |
 
-Street checkers can start on Jamal Erfan Street, and mappers can ask for a trial block. Preparers can start when Galawezh, the second road, is done. **[How each role works](CONTRIBUTING.md)**
+Street photographers can start on any red or amber street of the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html), and street checkers on Jamal Erfan Street. Mappers can ask for a trial block. Preparers can start when Galawezh, the second road, is done. **[How each role works](CONTRIBUTING.md)**
 
 ## Licence
 
