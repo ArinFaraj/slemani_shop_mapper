@@ -43,9 +43,15 @@ Before uploading, the page reads OSM again. A shop that already seems to be mapp
 
 A street is ready when Mapillary has daylight photos of both sides and of the view ahead from at least two different days, and is still being filmed. Usable means at least one day. The map only counts photos: it can't see roadworks, glare or a parked bus.
 
-## Help map a street
+## Help map Slemani
 
-Anyone who maps in OpenStreetMap and reads Kurdish and Arabic can soon take a street of their own, with their own Claude account: see [Help map a street](CONTRIBUTING.md) and the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html). The second road, Galawezh, is the trial.
+| Role | What you do | Suits you if |
+|---|---|---|
+| **1. Preparer** | Get a street ready with an AI assistant: building outlines, and shop names read from photos | you're good with AI tools |
+| **2. Mapper** | Decide what is right, correct it, and put it into OpenStreetMap under your own account | you're an experienced OpenStreetMap mapper |
+| **3. Street checker** | Walk a mapped street and photograph each shop with the free app Fotoshi | you have a phone |
+
+Street checkers can start on Jamal Erfan Street, and mappers can ask for a trial block. Preparers can start when Galawezh, the second road, is done. **[How each role works](CONTRIBUTING.md)**
 
 ## Licence
 

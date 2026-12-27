@@ -1,12 +1,12 @@
 name: "Prepare a section"
-description: "Your Claude prepares the street and you check the names. Someone else validates and uploads."
+description: "You get the section ready with an AI assistant. A mapper checks it and uploads."
 title: "Section "
 labels: ["claim"]
 body:
   - type: markdown
     attributes:
       value: |
-        **What you will do:** prepare this section with your own Claude account, compare every shop name with its sign, and send the result as a pull request. You don't upload anything to OpenStreetMap.
+        **What you will do:** get this section ready with your own AI assistant (Claude, Gemini or another), compare the result with the photos, and send it as pull requests. You don't upload anything to OpenStreetMap; a mapper checks it and does that.
 
         Your GitHub account is known already. Please wait for a yes here before you start. [How it works](https://github.com/rawazrauf/slemani_shop_mapper/blob/main/CONTRIBUTING.md)
   - type: input
@@ -17,10 +17,14 @@ body:
     id: mapillary
     attributes: {label: Mapillary user name, description: "You need a free account for your own access token. Only the name here, never the token."}
     validations: {required: true}
+  - type: input
+    id: osm
+    attributes: {label: "OpenStreetMap user name, only if you also want to map this section", description: "For experienced mappers: you check the buildings and shops and upload them under this account. Otherwise leave it empty."}
+    validations: {required: false}
   - type: checkboxes
     id: ok
     attributes:
       label: Please confirm
       options:
-        - {label: "I read Kurdish and Arabic, and will compare every shop name with its sign", required: true}
+        - {label: "I will compare what the AI made with the photos, and mark what I'm not sure about", required: true}
         - {label: "I won't copy anything from Google Maps or another map, and my work may go into OpenStreetMap", required: true}
