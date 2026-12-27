@@ -94,6 +94,8 @@ if pins:                                                   # map metres -> pictu
 flip = side == "right"                 # seen from the road: on the left side metres run left to right, on the right side right to left
 im = im[:, ::-1] if flip else im; X = lambda s: (n - 1 - s * PX) if flip else s * PX
 chk = im.copy(); ground = int((TOP + 1.4) * PX)
+OSM = [o for o in (json.load(open(D + "fronts.json")).get("in_osm", []) if os.path.exists(D + "fronts.json") else []) if o["what"] == "building" and o["side"] == side and o["to_m"] - o["from_m"] > 8]
+for o in OSM: xa, xb = sorted((X(o["from_m"]), X(o["to_m"]))); cv2.rectangle(chk, (int(xa), 60), (int(xb), len(H) - 60), (235, 235, 235), 2); cv2.putText(chk, "in OSM", (int(xa) + 8, 95), 0, .9, (235, 235, 235), 2)      # white: a rough ruler, whole metres
 for f in F:
     a, b = f["w"]; xa, xb = sorted((X(a), X(b))); lv = f["properties"]["building:levels"]; cv2.rectangle(chk, (int(xa), 0), (int(xb), len(H) - 1), (60, 220, 255), 2); cv2.putText(chk, f"{f['properties']['id']} {lv}{'' if f['properties']['levels_sure'] else '?'}", (int(xa) + 8, 40), 0, 1.1, (60, 220, 255), 3)
 raw = lambda s: float(np.interp(s, S, src_)) if pins else s

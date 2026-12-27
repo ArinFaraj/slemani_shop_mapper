@@ -283,11 +283,11 @@
      46.5
     ],
     [
-     336.9,
+     332.5,
      46.5
     ],
     [
-     336.9,
+     332.5,
      53.5
     ],
     [
@@ -295,14 +295,14 @@
      53
     ]
    ],
-   "note": "Single-storey workshop strip; shared wall with left 16 at 332.5 estimated from roof break and photo widths. Claude's check: the west end is slanted, the corner behind was on bare ground | wall 15|16 moved from 332.5 to 336.9: in the front picture Best Safe Box is 10 m wide, the oil service 19 m"
+   "note": "Single-storey workshop strip; shared wall with left 16 at 332.5 estimated from roof break and photo widths. Claude's check: the west end is slanted, the corner behind was on bare ground | wall 15|16 at 332.5: moved to 336.9 for a few hours by mistake (the front picture was 7 m off there), put back after looking at the satellite picture again"
   },
   {
    "side": "left",
    "building": 16,
    "points": [
     [
-     336.9,
+     332.5,
      46.5
     ],
     [
@@ -314,7 +314,7 @@
      54.0
     ],
     [
-     336.9,
+     332.5,
      53.5
     ]
    ],

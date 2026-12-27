@@ -25,7 +25,8 @@ Gemini read all 124 cut-outs following `playbook/read-signs.md`; Claude compared
 ## Next
 1. **Describe the buildings** (`playbook/describe-buildings.md`), for Gemini: the photos are ready, 16 sheets in `data/s198/fronts/`. **Done 27 Dec:** Gemini's list checked against all 16 sheets and corrected, `data/s198/buildings_read.json` (marked `Claude:` in the notes). Still unsure: floors of the MADO tower, NASA, Kako, Marka and Halder; check when drawing.
 2. **Draw the buildings: outlines ready (27 Dec 2026)**, 37 of them, in `data/s198/outlines.geojson`. Gemini read the walls, Claude checked them on the satellite picture. They're live on `section.html?s=s198`. **Next: the mapper checks and uploads,** first one small block.
-   - The picture of the street fronts (`data/s198/front/`) confirmed the walls that were guesses, and moved two: left 15|16 from 332.5 to 336.9 m, right 20|21 from 306 to 307.8 m.
+   - The picture of the street fronts (`data/s198/front/`) moved one wall, right 20|21 from 306 to 307.8 m; the satellite picture agrees. Left 15|16 stays at 332.5 m.
+   - Seen while checking Gemini's picture: the carpet showroom (left 22) seems to have a low wing of about 8 m towards the glass turret that isn't drawn; the corner shop at right 2 reaches about 2 to 5 m further south-west than the outline; wall right 19|20 may stand up to 1 m further north-east.
    - Guesses, to look at first: how deep right 2 is, and whether it is two buildings; the canopy left 14 (the satellite picture may be older); floors of the MADO tower, NASA, Kako, Marka, Halder.
    - The metres in `buildings_read.json` come from the signs and are up to 18 m off after 402 m on the right side. Use `outlines.geojson` for positions.
    - For the mapper to decide: OSM way 777695119 lies over two buildings (right 13 and 14), so neither is drawn; way 777694483, the carpet shop, is at 390 m but stands near 444 m.

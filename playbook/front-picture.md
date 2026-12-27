@@ -28,9 +28,12 @@ It prints one line for each solved piece of a drive: its name, such as `l2 0`, a
 ## 2. Look at every picture in `/tmp/f_s198/look/`
 Seven per side, 80 m each, with some overlap. Open each one.
 - Yellow box = one building of the outlines, with its number and floors. `L4` is left 4. Every front should fill its box.
+- White box, "in OSM" = a building OpenStreetMap already has, to the metre. Good for stretches without yellow boxes, but some old ones were drawn roughly.
 - White numbers = metres on the map. The right side runs from high to low, as you see it from the road.
 
 For each box write down: which building you see (compare with `buildings_read.json`), and where its two edges are. Do it for the whole side before you change anything. Edges of fronts are walls, corners, a change of height or colour. Don't use trees, signs on poles or cars.
+
+**A seam is not an edge.** Where the picture jumps in height, light or sharpness, one photo ends and the next begins. A front may go on behind it. Never take a seam for the corner of a building.
 
 ## 3. Line it up: `data/s198/pins.json`
 Begin with whole pieces, then walls. The numbers here are only an example of the form:
@@ -45,7 +48,12 @@ Begin with whole pieces, then walls. The numbers here are only an example of the
 2. **`left`, `right`: a stretch is off by a metre or more.** Pin one wall: `[metres in the picture, metres on the map]`. Between two pins the picture is stretched evenly; past the last pin the shift stays the same. Run again. Now blue numbers show the metres **before** the pins: use those as the first value for any further pin.
    - Few pins, 30 m or more apart. Only walls you're sure of on both sides of the pair: a clear edge in the picture, and a wall between two buildings that look different.
    - After a change of walls only, the script needs seconds.
-3. **One wall is off, and the ones left and right of it fit: then the outline may be wrong, not the picture.** Don't pin it. Write it into the report. This is the most useful thing you can find, because the outlines come from the satellite picture and this picture is the first independent check of them.
+3. **Several neighbours are off in the same direction: the picture is wrong, not the outlines.** Pin one of them.
+4. **One wall is off, and the ones left and right of it fit: then the outline may be wrong, not the picture.** Don't pin it. Write it into the report. This is the most useful thing you can find, because the outlines come from the satellite picture and this picture is the first independent check of them. Before you write it down:
+   - Compare widths: does each front have about the width of its box (within 10%)? If the fronts on both sides of the wall are too wide or too narrow, a pin or the scale is off, not the wall.
+   - If you can open pages, look at the place on the satellite picture (second link in `data/s198/satellite.md`). A roof edge that runs along the line settles it.
+
+When you think you're done, go through all boxes once more and check **both** edges of each front, not only the walls you pinned.
 
 Stop when every front fills its box within 1.5 m, or when you can't do better. Buildings that stand at an angle to the road may be up to 3 m off.
 
@@ -73,10 +81,17 @@ By a person or another AI, with the pictures in `look/` side by side with the ph
 
 Good on 1, 2 and 3 means the picture can go on the site. Points 4 to 6 decide how much of it has to be checked next time.
 
+## What the first trial showed (section 198, 27 Dec 2026)
+Gemini and Claude each made this picture without seeing the other's. By Claude's count both had about 26 of 37 fronts within the limits, in different places. The version in use is Gemini's with corrections, about 31 of 37.
+- Gemini took a seam for a building corner and pinned it. That moved the wall next to it by 4 m, and it then called a right wall wrong, "high certainty".
+- Claude saw one wall that didn't fit, moved it in the outlines, and overlooked that all four neighbours were off the same way. The wall had been right.
+- Gemini found a wall that really was wrong, and noticed that one hotel was shown twice at a join, which Claude had missed.
+- A pin also shifts everything beyond it: a building without a yellow box ended up 5 m off. That's why the white boxes are there now.
+
 ## Before that: photos and cameras (GitHub jobs, only the owner of the repo can start them)
 On github.com: Actions, Fetch data, Run workflow, task "front photos", and in the last box:
 1. `198 drive 2026-10-15`: the side-facing photos of that day go to the branch `photos`, which holds one section at a time. Name the day: the newest one on which both sides were driven in the lane **far** from the buildings. From the near lane tall buildings are cut off.
-2. `198 solve`: works out the camera positions and saves `data/s198/cameras.json`. Solving again cuts the pieces differently, so old pins are then void.
+2. `198 solve` (about 25 minutes): works out the camera positions and saves `data/s198/cameras.json`. Solving again cuts the pieces differently, so old pins are then void.
 
 ## After that
 Copy `data/s198/front/*` to `sections/s198/` on `main`, in a pull request. The page finds the picture by itself.
