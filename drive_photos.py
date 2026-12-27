@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The side-facing photos of one road section with Mapillary's camera positions, for a picture of the whole street front (tasks/front-picture.md).
+"""The side-facing photos of one road section with Mapillary's camera positions, for a picture of the whole street front (playbook/front-picture.md).
   python3 front_photos.py 198 drive [day ...]      runs as the job "front photos" with "198 drive"; needs MLY_TOKEN
 Writes photos/<id>.jpg (2048 px) and photos/views.json. The job saves them on the branch "photos". Without a day: for each side the day that shows most of it."""
 import collections, datetime as dt, json, os, sys, time, urllib.request

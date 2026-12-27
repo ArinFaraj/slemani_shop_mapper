@@ -3,6 +3,7 @@
 
   python3 reconstruct.py westbound work_north [max photos]
   python3 reconstruct.py dash:CJI,0Bs,toK,GeP work_south     side-window dashcam drives instead of the iPhone drive
+  python3 reconstruct.py dash:tZe /tmp/f/left_1 9999 photos  one drive of a section: photos/ comes from the branch "photos" (drive_photos.py)
 
 Needs: pip install pycolmap rapidocr-onnxruntime PyMaxflow torch, and LightGlue (github.com/cvg/LightGlue).
 1 SIFT features and sequential matching (COLMAP)   2 LightGlue on the neighbours COLMAP matches weakly
@@ -15,8 +16,8 @@ CW, WD = sys.argv[1:3]; MAX = int(sys.argv[3]) if len(sys.argv) > 3 else 9999; p
 DASH = CW.startswith("dash:"); W0, H0 = (2048, 1152) if DASH else (2048, 1536)
 LENS = json.load(open("data/dash_lens.json")) if DASH else [822., 1024., 768., -0.002]; MODEL = "RADIAL" if DASH else "SIMPLE_RADIAL"
 if DASH:
-    fr = json.load(open("walk/south_2026_frames.json")); sq = CW[5:].split(","); os.makedirs(f"{WD}/img", exist_ok=True)
-    for i, (_, _, k) in enumerate(sorted((sq.index(v[0][:3]), v[2], k) for k, v in fr.items() if v[0][:3] in sq)[:MAX]): shutil.copy(f"photos/{k}.jpg", f"{WD}/img/{i:03d}_{k}.jpg")
+    PD = sys.argv[4] if len(sys.argv) > 4 else ""; fr = {v["id"]: (v["sequence"], 0, v["captured_at"]) for v in json.load(open(PD + "/views.json"))["photos"]} if PD else json.load(open("walk/south_2026_frames.json")); sq = CW[5:].split(","); os.makedirs(f"{WD}/img", exist_ok=True)
+    for i, (_, _, k) in enumerate(sorted((sq.index(v[0][:3]), v[2], k) for k, v in fr.items() if v[0][:3] in sq)[:MAX]): shutil.copy(f"{PD or 'photos'}/{k}.jpg", f"{WD}/img/{i:03d}_{k}.jpg")
 F = [f["properties"] for f in json.load(open("data/pilot_images_iphone.geojson"))["features"]]; F = [] if DASH else sorted((p for p in F if p["sequence"].startswith("vUrRQL") and p["carriageway"] == CW and os.path.exists(f"photos/{p['id']}.jpg")), key=lambda p: p["captured_at"])
 os.makedirs(f"{WD}/img", exist_ok=True)
 for i, p in enumerate(F[:MAX]): shutil.copy(f"photos/{p['id']}.jpg", f"{WD}/img/{i:03d}_{p['id']}.jpg")

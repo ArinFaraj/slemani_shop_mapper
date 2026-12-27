@@ -1,6 +1,6 @@
 # 2. Buildings
 
-**New roads: `draw-buildings.md`** (27 Dec 2026). Any AI reads walls off a metre grid on the satellite picture, `draw_outlines.py` draws them. No token, no street picture. Points 3 and 5 below are how Road 39 was done.
+**New roads: `draw-buildings.md`** (27 Dec 2026). Any AI reads walls off a metre grid on the satellite picture, `draw_outlines.py` draws them. No token. Then `front-picture.md`: the street picture for the mapper, which also checks the walls. Points 3 and 5 below are how Road 39 was done.
 
 **Finish this step in OSM before showing the mapper any shops.** Rawaz found it much faster this way (26 Dec 2026). On the south side of Road 39 he uploaded 123 shops within an hour of his last building changeset. On the north side shops came first, and points and outlines had to be corrected against each other afterwards.
 - The order for the mapper: check all buildings, both sides; upload; `check_upload.py` clean; then the shops page.

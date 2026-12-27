@@ -22,14 +22,14 @@ Jobs "osm shops and streets", "shop signs", "front photos", "sign crops". `after
 - **The scripts on a second road.** `ROAD=<id>` works in `road.py`, `build_strip.py`, `buildings.py`, `settle.py`, `check_upload.py`, `osm_notes.py`, `address39.py`, `drafts_geojson.py`. Road 39 builds to the same files as before; a real second road hasn't been tried. Expect small repairs, and make them in the scripts.
 - **The check for pull requests** (`.github/check_road.py` on `main`): tried on examples only.
 - **The claim forms:** nobody has confirmed yet that they open filled in on GitHub.
-- `check_buildings.py`: tried on made-up lists only.
+- `front_picture.py` as one run: its parts all ran on section 198, the whole as a GitHub job not yet confirmed.
 
 ## Next piece of work: the buildings of section 198
 1. Put `buildings_read.json` in `data/s198/`, run `python3 check_buildings.py s198`, then compare it with `data/s198/fronts/` building by building. Floors are the likeliest mistakes. Correct the file.
 2. Add the road to `roads.js` on `main` with the id `s198`, so that it matches `data/s198/`. Its line is section 198 in `sections.json`; write it to `data/s198/road.geojson`.
 3. `bash fetch.sh "osm shops and streets" "45.3939 35.5761 45.4006 35.5813" "s198"` for everything OpenStreetMap has around it.
 4. Outlines: done for section 198, `data/s198/outlines.geojson` (`playbook/draw-buildings.md`). Steps 1, 3 and 4 are finished; 2 and 5 are next.
-5. The page to check and upload them: **live**, `section.html?s=s198`, for every section. Written by Gemini, read, extended and tested by Claude on 27 Dec 2026. Now it's the mapper's turn; after the upload, compare what's in OSM with `outlines.geojson`.
+5. The page to check and upload them: **live**, `section.html?s=s198`, for every section. Written by Gemini, read, extended and tested by Claude on 27 Dec 2026. The picture of both street fronts is made (`data/s198/front/`, `playbook/front-picture.md`); the page shows it once the pull request `street-fronts` is merged. It moved two walls: left 15|16 to 336.9 m, right 20|21 to 307.8 m. Then it's the mapper's turn; after the upload, compare what's in OSM with `outlines.geojson`.
 
 ## Traps we fell into
 - Mapillary gives two camera directions. `compass_angle` is the car's and wrong for side windows; use `computed_compass_angle`.

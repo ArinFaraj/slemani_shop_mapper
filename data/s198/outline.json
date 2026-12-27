@@ -179,13 +179,13 @@
     ],
     286,
     296,
-    306,
+    307.8,
     317.5,
     328.5,
     349.5,
     358.5
    ],
-   "note": "Claude's check: 18|19, 19|20 and 21|22 moved to the edge of the taller roof. Guesses from the widths in the photos: 20|21, 22|23 (at 326 it cut through the blue tank)"
+   "note": "Claude's check: 18|19, 19|20 and 21|22 moved to the edge of the taller roof. Guesses from the widths in the photos: 20|21, 22|23 (at 326 it cut through the blue tank) | 20|21 moved from 306 to 307.8 by the front picture, which also shows 22|23 where it was"
   },
   {
    "side": "right",
@@ -283,11 +283,11 @@
      46.5
     ],
     [
-     332.5,
+     336.9,
      46.5
     ],
     [
-     332.5,
+     336.9,
      53.5
     ],
     [
@@ -295,14 +295,14 @@
      53
     ]
    ],
-   "note": "Single-storey workshop strip; shared wall with left 16 at 332.5 estimated from roof break and photo widths. Claude's check: the west end is slanted, the corner behind was on bare ground"
+   "note": "Single-storey workshop strip; shared wall with left 16 at 332.5 estimated from roof break and photo widths. Claude's check: the west end is slanted, the corner behind was on bare ground | wall 15|16 moved from 332.5 to 336.9: in the front picture Best Safe Box is 10 m wide, the oil service 19 m"
   },
   {
    "side": "left",
    "building": 16,
    "points": [
     [
-     332.5,
+     336.9,
      46.5
     ],
     [
@@ -314,7 +314,7 @@
      54.0
     ],
     [
-     332.5,
+     336.9,
      53.5
     ]
    ],
@@ -468,22 +468,10 @@
  ],
  "guess": {
   "left": [
-   6,
-   7,
    14
   ],
   "right": [
-   2,
-   6,
-   7,
-   9,
-   10,
-   11,
-   12,
-   20,
-   21,
-   22,
-   23
+   2
   ]
  },
  "street": "Malik Mahmud Ring Road",
@@ -571,21 +559,9 @@
   "from": "south-west"
  },
  "remarks": {
-  "L6": "The wall to L7 is a guess: it doesn't show on the roofs.",
-  "L7": "The wall to L6 is a guess: it doesn't show on the roofs.",
   "L14": "Canopy of the fuel station. The satellite picture may be older than it.",
   "L22": "OSM has this carpet shop a second time, about 50 m to the south-west, where it doesn't stand (way 777694483).",
-  "R2": "How deep it is, is a guess.",
-  "R6": "The wall to R7 is a guess: it doesn't show on the roofs.",
-  "R7": "The wall to R6 is a guess: it doesn't show on the roofs.",
-  "R9": "The wall to R10 is a guess: it doesn't show on the roofs.",
-  "R10": "The wall to R9 is a guess: it doesn't show on the roofs.",
-  "R11": "The wall to R12 is a guess: it doesn't show on the roofs.",
-  "R12": "The wall to R11 is a guess: it doesn't show on the roofs.",
-  "R20": "The wall to R21 is a guess: it doesn't show on the roofs.",
-  "R21": "The wall to R20 is a guess: it doesn't show on the roofs.",
-  "R22": "The wall to R23 is a guess: it doesn't show on the roofs.",
-  "R23": "The wall to R22 is a guess: it doesn't show on the roofs."
+  "R2": "How deep it is, is a guess. In the front picture the house and the small shop on the corner may be two buildings."
  },
  "open": [
   "Hotel Al-Anaqa and the building with Mandi Hadramaut next to it aren't drawn. In OSM one outline lies over both (way 777695119); decide what to do with it in iD.",
