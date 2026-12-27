@@ -33,8 +33,8 @@ class Osm:
 ok = lambda n, c, d="": (print("ok  " if c else "FAIL", n, d), bad.append(n) if not c else None); bad = []; outside = set()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
-    def page(osm, token=True, size=(1180, 820)):
-        c = b.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+    def page(osm, token=True, size=(1180, 820), mobile=False):
+        c = b.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True, is_mobile=mobile)
         def route(r):
             u = r.request.url; h = u.split("/")[2]
             if h.startswith("127.0.0.1"): return r.continue_()
@@ -89,4 +89,8 @@ with sync_playwright() as p:
     g.evaluate("select(B.find(b=>b.id==='R20'))"); g.wait_for_timeout(500); g.click("[data-pi='1']"); ok("the photo shown is the one for OSM", g.evaluate("B.find(b=>b.id==='R20').ph") == F["R20"]["properties"]["photos"][1]); g.click('#turn [data-s="left"]'); g.wait_for_timeout(300); ok("the other side", g.evaluate("fside") == "left" and g.evaluate("[...document.querySelectorAll('#long img')].length") >= 7); g.evaluate("document.querySelector('#roll').scrollLeft=fx(145)-300"); g.wait_for_timeout(600); g.click(".fb[aria-label='Building L6']"); g.wait_for_timeout(900); ok("tapping a front selects the building", g.evaluate("sel.id") == "L6" and g.evaluate("[...document.querySelectorAll('#long img')].filter(i=>i.naturalWidth).length") >= 2); e1 = g.errs; g.screenshot(path="/tmp/s198/page_ipad.png"); g.context.close()
     o = Osm(); g = page(o, size=(390, 844)); ok("the first view shows them all", g.evaluate("B.every(b=>displayRing(b).every(p=>map.getBounds().contains(p)))")); w = g.evaluate("document.documentElement.scrollWidth"); g.evaluate("select(B.find(b=>b.id==='R20'))"); g.wait_for_timeout(600); m = g.query_selector("#map").bounding_box(); ok("phone width", w <= 390 and g.evaluate("document.documentElement.scrollWidth") <= 390 and m["height"] > 150, f"map {m['height']:.0f} px high"); g.screenshot(path="/tmp/s198/page_phone.png"); ok("no errors on the page", not (e1 + g.errs), str((e1 + g.errs)[:2]))
     b.close()
+    # boxes and picture to the same scale, also where a scrollbar takes room (desktop); phones and tablets lay it over the picture
+    SC = "(()=>{const F=FR[fside],i=document.querySelectorAll('#long img')[3];return [$('roll').offsetHeight-$('roll').clientHeight,(parseFloat(i.style.left)/(3*F.tile*fscale())-1)*F.w/F.px]})()"
+    for name, kw, size, mob in (("desktop", {"ignore_default_args": ["--hide-scrollbars"]}, (1180, 820), False), ("iPad size", {}, (1180, 820), True), ("iPhone size", {}, (390, 844), True)):
+        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"], **kw); g = page(Osm(), size=size, mobile=mob); bar, off = g.evaluate(SC); ok(f"boxes on their fronts, {name}", abs(off) < .5, f"scrollbar {bar:.0f} px, {off:.1f} m off at the far end"); g.screenshot(path=f"/tmp/s198/front_{name[:4]}.png"); b.close()
 print("addresses asked besides OSM:", sorted(outside)); print("RESULT:", f"{len(bad)} failed: {bad}" if bad else "all good")
