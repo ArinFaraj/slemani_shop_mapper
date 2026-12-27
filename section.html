@@ -12,7 +12,16 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}
-#app{display:grid;height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 360px;grid-template-areas:"head head" "map card"}
+#app{display:grid;height:100dvh;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 360px;grid-template-areas:"head head" "front front" "map card"}
+#front{grid-area:front;position:relative;height:clamp(130px,27dvh,270px);border-bottom:1px solid var(--line);background:#17191e}
+#front.big{height:52dvh}#front[hidden]{display:none}
+#roll{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#long{position:relative;height:100%}#long img{position:absolute;top:0;height:100%;display:block;-webkit-user-drag:none;user-select:none}
+.fb{position:absolute;top:0;bottom:0;border:2px solid;background:none;padding:0;text-align:left}
+.fb span{position:absolute;left:0;top:0;background:#000b;color:#fff;font-size:12px;font-weight:600;padding:1px 5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fb.sel{border-width:3px;z-index:2}.fb.sel span{max-width:none;background:var(--sel);color:#1b1400}
+#turn{position:absolute;left:8px;bottom:14px;display:flex;z-index:5}#turn .b{background:#17191ee6;padding:6px 10px;font-size:13px;border-radius:0}#turn .b:first-child{border-radius:9px 0 0 9px}#turn .b:nth-child(2){border-left:0;border-radius:0 9px 9px 0}#turn #big{margin-left:8px;border-radius:9px}
+#by{position:absolute;right:6px;bottom:14px;font-size:10px;color:#fff;background:#0008;padding:0 5px;border-radius:4px;z-index:5;pointer-events:none}
 header{grid-area:head;display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
 .sp{flex:1}
 .b,select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px;white-space:nowrap}
@@ -80,7 +89,8 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
 #sum li{border-top:1px solid var(--line);padding:6px 0;margin:0}
 #sum small{display:block;color:var(--mut);word-break:break-word}
 @media(max-width:760px){
-  #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"head" "map" "card"}
+  #app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"head" "front" "map" "card"}
+  #front{height:20dvh}#front.big{height:40dvh}#mapBox{min-height:120px}
   header{flex-wrap:wrap;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
   header #selBld{order:-1;flex:1 1 calc(100% - 96px);min-width:0}
   header #prev,header #next{order:-1}
@@ -88,7 +98,7 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
   header .sp{display:none}
   header #bUp,header a.b{flex:1 0 auto;text-align:center}
   #view .b,#low .b{padding:6px 10px;font-size:13px}
-  #card{border-left:0;border-top:1px solid var(--line);max-height:44dvh;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));gap:7px}
+  #card{border-left:0;border-top:1px solid var(--line);max-height:38dvh;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));gap:7px}
 }
 </style>
 </head>
@@ -102,6 +112,11 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
     <a class="b" href="buildings.html">Road 39</a>
     <button class="b pri" id="bUp" disabled>Upload</button>
   </header>
+  <div id="front" hidden>
+    <div id="roll"><div id="long"></div></div>
+    <div id="turn" role="group" aria-label="Side of the street in the picture"><button class="b" data-s="left">Left</button><button class="b" data-s="right">Right</button><button class="b" id="big">Bigger</button></div>
+    <span id="by">Photos: Mapillary, CC BY-SA</span>
+  </div>
   <div id="mapBox">
     <div id="map"></div>
     <div id="view" role="group" aria-label="Where to draw the outlines">
@@ -480,6 +495,7 @@ function drawGrips() {
         const poly = polys.get(o);
         if (poly) poly.setLatLngs(displayRing(o));
       }
+      drawFront();
     });
     m.on("dragend", () => {
       if (!linked) { m.setLatLng(displayRing(b)[vi]); return; }
@@ -511,6 +527,62 @@ $("vG").onclick = () => {
   view(false);
   toast("This is where the outlines go in OSM (on the ground). On Mapbox, roofs show about 0.42 m west per floor.", 5500);
 };
+
+// ---------- the street fronts: one picture per side, to scale, lined up with the map (front_strip.py) ----------
+const FR = {};                                             // left, right: size, tiles, and the road line, one point per metre
+let fside = "";
+const LINE = { at(L_, s) {                                 // same as section_geo.py: place, direction (smoothed over 30 m)
+  const n = L_.length - 1, q = (v) => { v = Math.max(0, Math.min(n, v)); const i = Math.min(n - 1, Math.floor(v)), f = v - i; return [L_[i][0] + f * (L_[i + 1][0] - L_[i][0]), L_[i][1] + f * (L_[i + 1][1] - L_[i][1])]; };
+  const c = Math.max(0, Math.min(n, s)), p = q(c), a = q(c - 15), b = q(c + 15), d = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
+  return [[p[0] + u[0] * (s - c), p[1] + u[1] * (s - c)], u];
+} };
+function alongAway(F, ll) {                                // metres along the road, metres away from its line
+  const P = xy(ll); let s = 0, best = 1e9;
+  F.m.forEach((q, i) => { const d = Math.hypot(q[0] - P[0], q[1] - P[1]); if (d < best) { best = d; s = i; } });
+  let c = 0;
+  for (let k = 0; k < 8; k++) { const [p, u] = LINE.at(F.m, s), dx = P[0] - p[0], dy = P[1] - p[1]; s += dx * u[0] + dy * u[1]; c = Math.abs(u[0] * dy - u[1] * dx); }
+  return [s, c];
+}
+function frontOf(b) {                                      // where the building's front begins and ends: its edge nearest the road
+  const F = FR[b.side]; if (!F) return null;
+  const q = b.pts.map((p) => alongAway(F, p)); let e = null;
+  q.forEach((a, i) => { const z = q[(i + 1) % q.length]; if (Math.abs(a[0] - z[0]) > 4 && (!e || a[1] + z[1] < e[2])) e = [Math.min(a[0], z[0]), Math.max(a[0], z[0]), a[1] + z[1]]; });
+  return e;
+}
+const fscale = () => $("roll").clientHeight / FR[fside].h;
+const fx = (s) => { const F = FR[fside]; return (F.flip ? F.w - s * F.px : s * F.px) * fscale(); };
+function drawFront() {
+  const F = FR[fside]; if (!F) return;
+  const k = fscale(), box = $("long");
+  if (box.dataset.is !== fside + k) {                      // the tiles, only when the side or the size changes
+    box.dataset.is = fside + k; box.innerHTML = ""; box.style.width = F.w * k + "px";
+    for (let i = 0; i * F.tile < F.w; i++) { const im = new Image(); im.loading = "lazy"; im.alt = ""; im.src = `sections/${sid}/${fside}_${i}.webp`; im.style.left = i * F.tile * k + "px"; im.style.width = Math.min(F.tile, F.w - i * F.tile) * k + 0.5 + "px"; box.append(im); }
+  }
+  box.querySelectorAll(".fb").forEach((e) => e.remove());
+  for (const b of B) {
+    if (b.side !== fside) continue; const e = frontOf(b); if (!e) continue;
+    const [a, z] = [fx(e[0]), fx(e[1])].sort((p, q) => p - q), n = document.createElement("button");
+    n.className = "fb" + (b === sel ? " sel" : ""); n.style.left = a + "px"; n.style.width = z - a + "px"; n.style.borderColor = b === sel ? "#ffe14d" : COL[cls(b)];
+    n.innerHTML = `<span>${esc(b.id)} · ${(e[1] - e[0]).toFixed(1)} m · ${esc(flLabel(b))}</span>`; n.setAttribute("aria-label", `Building ${b.id}`); n.onclick = () => select(b); box.append(n);
+  }
+  document.querySelectorAll("#turn [data-s]").forEach((e) => { e.classList.toggle("on", e.dataset.s === fside); e.setAttribute("aria-pressed", String(e.dataset.s === fside)); });
+}
+function showFront(b, smooth) { const e = frontOf(b); if (!e) return; if (b.side !== fside) { fside = b.side; drawFront(); } $("roll").scrollTo({ left: fx((e[0] + e[1]) / 2) - $("roll").clientWidth / 2, behavior: smooth ? "smooth" : "instant" }); }
+let here = null;
+function mark() {                                          // a dot on the road: the middle of the picture
+  const F = FR[fside]; if (!F) return; const x = ($("roll").scrollLeft + $("roll").clientWidth / 2) / fscale(), s = (F.flip ? F.w - x : x) / F.px, i = Math.max(0, Math.min(F.line.length - 1, Math.round(s))), ll = [F.line[i][1], F.line[i][0]];
+  if (here) here.setLatLng(ll); else here = L.circleMarker(ll, { radius: 7, color: "#fff", weight: 2, fillColor: "#e23b3b", fillOpacity: 1, interactive: false }).addTo(map);
+}
+$("roll").onscroll = mark;
+document.querySelectorAll("#turn [data-s]").forEach((e) => (e.onclick = () => { if (!FR[e.dataset.s] || e.dataset.s === fside) return; const F = FR[fside], x = ($("roll").scrollLeft + $("roll").clientWidth / 2) / fscale(), s = (F.flip ? F.w - x : x) / F.px; fside = e.dataset.s; drawFront(); $("roll").scrollLeft = fx(s) - $("roll").clientWidth / 2; mark(); }));
+$("big").onclick = () => { const x = ($("roll").scrollLeft + $("roll").clientWidth / 2) / fscale(), on = $("front").classList.toggle("big"); $("big").textContent = on ? "Smaller" : "Bigger"; drawFront(); $("roll").scrollLeft = x * fscale() - $("roll").clientWidth / 2; map.invalidateSize({ animate: false, pan: false }); };
+async function loadFront(names) {
+  for (const s of ["left", "right"]) {
+    try { const r = await fetch(`sections/${sid}/${s}.json`, { cache: "no-cache" }); if (!r.ok) continue; const F = await r.json(); F.m = F.line.map(([lo, la]) => xy([la, lo])); FR[s] = F; } catch (e) { /* no picture for this side: the page works without */ }
+    const e = document.querySelector(`#turn [data-s="${s}"]`); if (names && names[s]) e.textContent = String(names[s]); e.hidden = !FR[s];
+  }
+  fside = FR.left ? "left" : FR.right ? "right" : ""; $("front").hidden = !fside;
+}
 
 // ---------- card ----------
 function card() {
@@ -654,6 +726,7 @@ function select(b) {
   draw();
   map.fitBounds(L.latLngBounds(displayRing(b)).pad(0.6), { animate: true, maxZoom: 21.5 });
   $("card").scrollTop = 0;
+  showFront(b, true);
 }
 
 function nextBuilding(preferAmber) {
@@ -704,6 +777,7 @@ function fitAll() {
 function draw() {
   drawShapes();
   drawGrips();
+  drawFront();
   card();
   count();
   map.invalidateSize({ animate: false, pan: false });
@@ -1030,15 +1104,18 @@ async function send(ok, now, comment) {
     refLon = allPts.reduce((a, p) => a + p[1], 0) / allPts.length;
   }
 
+  await loadFront(fc.sides);
   setBg(MBX.key() && load("ssm_bbg", "Mapbox") === "Mapbox" ? "Mapbox" : "Bing");
   view(roofs);
   draw();                                                   // first the card, which takes room from the map, then fit the buildings into what's left
   fitAll();
+  if (fside && B.some((b) => b.side === fside)) showFront(B.find((b) => b.side === fside), false);
+  mark();
 
   let rt;
   addEventListener("resize", () => {
     clearTimeout(rt);
-    rt = setTimeout(() => { map.invalidateSize(); }, 150);
+    rt = setTimeout(() => { map.invalidateSize(); drawFront(); }, 150);
   });
 
   if (B.length) {
