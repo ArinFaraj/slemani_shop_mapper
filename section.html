@@ -15,7 +15,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 #app{display:grid;height:100dvh;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 360px;grid-template-areas:"head head" "front front" "map card"}
 #front{grid-area:front;position:relative;height:clamp(130px,27dvh,270px);border-bottom:1px solid var(--line);background:#17191e}
 #front.big{height:52dvh}#front[hidden]{display:none}
-#roll{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#roll{position:absolute;inset:0;overflow-x:scroll;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 #long{position:relative;height:100%}#long img{position:absolute;top:0;height:100%;display:block;-webkit-user-drag:none;user-select:none}
 .fb{position:absolute;top:0;bottom:0;border:2px solid;background:none;padding:0;text-align:left}
 .fb span{position:absolute;left:0;top:0;background:#000b;color:#fff;font-size:12px;font-weight:600;padding:1px 5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
