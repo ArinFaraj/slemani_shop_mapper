@@ -65,16 +65,16 @@ CAM.sort(key=lambda c: c["s"]); print(*([len(CAM), "photos on the map,", side] i
 def make():
     REACH = 24; step = PX // 2; col = np.arange(0, n, step); COST = np.full((len(CAM), len(col)), 9., "f4"); hh = np.arange(20, .5, -.25)
     for i, c in enumerate(CAM):                                # how good each photo is for each half metre: little greenery and sky in front, little slant, inside the photo
-        c["im"] = im = cv2.imread(c["file"]); g = im.astype("f4"); green = ((2 * g[..., 1] - g[..., 0] - g[..., 2]) > 18).astype("f4"); gy = g.mean(2); rough = np.sqrt(np.maximum(cv2.blur(gy * gy, (9, 9)) - cv2.blur(gy, (9, 9)) ** 2, 0)); leaf = ((rough > 22) & (g.max(2) - g.min(2) < 60) & (gy < 125) & (g[..., 1] >= g[..., 0] - 4) & (g[..., 1] >= g[..., 2] - 4)).astype("f4"); green = np.minimum(cv2.blur(np.maximum(green, .8 * leaf), (31, 31)), 1); s = S[col]; near = np.abs(s - c["s"]) < REACH
+        g = cv2.imread(c["file"]).astype("f4"); green = ((2 * g[..., 1] - g[..., 0] - g[..., 2]) > 18).astype("f4"); gy = g.mean(2); rough = np.sqrt(np.maximum(cv2.blur(gy * gy, (9, 9)) - cv2.blur(gy, (9, 9)) ** 2, 0)); leaf = ((rough > 22) & (g.max(2) - g.min(2) < 60) & (gy < 125) & (g[..., 1] >= g[..., 0] - 4) & (g[..., 1] >= g[..., 2] - 4)).astype("f4"); green = np.minimum(cv2.blur(np.maximum(green, .8 * leaf), (31, 31)), 1); s = S[col]; near = np.abs(s - c["s"]) < REACH
         if not near.any(): continue
         u, v, z = project(c, s[near], hh); ok = (z > 5) & (u > 8) & (u < 2040) & (v > 4) & (v < 1060); cover = cv2.remap(green, u, v, cv2.INTER_LINEAR); w = ok.mean(0)
         COST[i, near] = 2.2 * np.where(ok, cover, 0).sum(0) / np.maximum(ok.sum(0), 1) + 1.2 * (1 - w) + .9 * (np.abs(s[near] - c["s"]) / REACH) ** 2 + np.where(ok[-12:].mean(0) < .5, 3, 0)
     # what stands in the way (poles, boxes, trees, cars) is somewhere else in every photo; the front stays. So: how far is each photo from the middle value of all of them?
-    q4 = np.arange(0, n, PX // 4); hl = np.arange(18, -.5, -.25); LOWR = np.full((len(CAM), len(hl), len(q4), 3), np.nan, "f4")
+    q4 = np.arange(0, n, PX // 4); hl = np.arange(18, -.5, -.25); LOWR = np.full((len(CAM), len(hl), len(q4), 3), np.nan, "f2")
     for i, c in enumerate(CAM):
         near = np.abs(S[q4] - c["s"]) < REACH
-        if near.any(): u, v, z = project(c, S[q4][near], hl); t = cv2.remap(cv2.blur(c["im"], (9, 9)), u, v, cv2.INTER_LINEAR).astype("f4"); t[~((z > 5) & (u > 8) & (u < 2040) & (v > 4) & (v < 1060))] = np.nan; LOWR[i][:, near] = t
-    import warnings; warnings.simplefilter("ignore"); mid = np.nanmedian(LOWR, 0)
+        if near.any(): u, v, z = project(c, S[q4][near], hl); t = cv2.remap(cv2.blur(cv2.imread(c["file"]), (9, 9)), u, v, cv2.INTER_LINEAR).astype("f4"); t[~((z > 5) & (u > 8) & (u < 2040) & (v > 4) & (v < 1060))] = np.nan; LOWR[i][:, near] = t
+    import warnings; warnings.simplefilter("ignore"); mid = np.concatenate([np.nanmedian(LOWR[:, :, k:k + 200].astype("f4"), 0) for k in range(0, len(q4), 200)], 1)
     for i in range(len(CAM)): far_ = np.nanmean(np.minimum(np.abs(LOWR[i] - mid).mean(2), 90) / 90, 0); COST[i] += 3.0 * np.interp(S[col], S[q4], np.nan_to_num(cv2.blur(np.nan_to_num(far_, nan=1.)[None], (5, 1))[0], nan=1.))
     best = COST[:, 0].copy(); back = np.zeros((len(CAM), len(col)), int)                    # few changes from one photo to the next
     for j in range(1, len(col)): k = int(best.argmin()); jump = best[k] + 1.6; stay = best <= jump; back[:, j] = np.where(stay, np.arange(len(CAM)), k); best = np.where(stay, best, jump) + COST[:, j]
@@ -86,7 +86,7 @@ def make():
     OUT = np.zeros((len(H), n, 3), "f4"); WT = np.zeros((1, n, 1), "f4"); FE = 12
     for i, a, b in runs:
         if COST[i, a // step:max(b // step, a // step + 1)].min() >= 9: continue
-        lo, hi = max(0, a - FE), min(n, b + FE); u, v, z = project(CAM[i], S[lo:hi], H); t = cv2.remap(CAM[i]["im"], u, v, cv2.INTER_AREA if False else cv2.INTER_LINEAR, borderValue=(28, 24, 22)).astype("f4"); t[z < 3] = 0; x = np.arange(lo, hi); w = np.clip(np.minimum((x - a + FE) / (2 * FE), (b + FE - x) / (2 * FE)), 0, 1); w = np.where((a == 0) & (x < FE), 1, w); w = np.maximum(w, 1e-3)[None, :, None]; OUT[:, lo:hi] += t * w; WT[:, lo:hi] += w
+        lo, hi = max(0, a - FE), min(n, b + FE); u, v, z = project(CAM[i], S[lo:hi], H); t = cv2.remap(cv2.imread(CAM[i]["file"]), u, v, cv2.INTER_AREA if False else cv2.INTER_LINEAR, borderValue=(28, 24, 22)).astype("f4"); t[z < 3] = 0; x = np.arange(lo, hi); w = np.clip(np.minimum((x - a + FE) / (2 * FE), (b + FE - x) / (2 * FE)), 0, 1); w = np.where((a == 0) & (x < FE), 1, w); w = np.maximum(w, 1e-3)[None, :, None]; OUT[:, lo:hi] += t * w; WT[:, lo:hi] += w
     im = np.where(WT > 0, OUT / np.maximum(WT, 1e-6), 22).clip(0, 255).astype("u1"); return im, [[round(float(S[a]), 1), round(float(S[b - 1]), 1), CAM[i]["id"]] for i, a, b in runs]
 im, used = (old["im"], json.loads(str(old["used"]))) if again else make(); again or np.savez(RAW, im=im, used=json.dumps(used), key=KEY); pins = sorted(PIN.get(side, []), key=lambda p: p[1])
 if pins:                                                   # map metres -> picture metres; the same shift goes on past the first and last pin
