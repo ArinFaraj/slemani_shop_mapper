@@ -7,7 +7,7 @@ import collections, datetime as dt, io, json, math, sys, time, urllib.request
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import LineString, Point, Polygon
-if sys.argv[2:3] == ["picture"]: exec(open("front_picture.py").read()); sys.exit()      # the picture of the whole street front, from those photos
+if sys.argv[2:3] in (["picture"], ["solve"]): exec(open("front_picture.py").read()); sys.exit()      # where each photo was taken, then the picture of the whole street front
 if sys.argv[2:3] == ["drive"]: exec(open("drive_photos.py").read()); sys.exit()      # the photos themselves, for a picture of the whole street front
 sys.argv = [sys.argv[0], sys.argv[1].lstrip("sS").zfill(3)]; src = open("shop_signs.py").read(); exec(src[:src.index("# 1. every store sign")])     # get, many, the section and its line
 exec("def outline" + src.split("def outline", 1)[1].split("many(outline", 1)[0])
