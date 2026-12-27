@@ -22,7 +22,7 @@ Jobs "osm shops and streets", "shop signs", "front photos", "sign crops". `after
 - **The scripts on a second road.** `ROAD=<id>` works in `road.py`, `build_strip.py`, `buildings.py`, `settle.py`, `check_upload.py`, `osm_notes.py`, `address39.py`, `drafts_geojson.py`. Road 39 builds to the same files as before; a real second road hasn't been tried. Expect small repairs, and make them in the scripts.
 - **The check for pull requests** (`.github/check_road.py` on `main`): tried on examples only.
 - **The claim forms:** nobody has confirmed yet that they open filled in on GitHub.
-- `front_picture.py s198 solve` as a GitHub job: the first try on 27 Dec failed (torch and torchvision from different places) and showed green all the same. The second solved all four drives in 17 minutes and then stopped at the text detection, which this picture doesn't need; taken out. RUN3
+- `front_picture.py s198 solve` as a GitHub job: the first try on 27 Dec failed (torch and torchvision from different places) and showed green all the same. The second solved all four drives in 17 minutes and then stopped at the text detection, which this picture doesn't need; taken out. The third try is run 52070885983, which saves nothing: look in its log for "RESULT: cameras.json".
 
 ## Next piece of work: the buildings of section 198
 1. Put `buildings_read.json` in `data/s198/`, run `python3 check_buildings.py s198`, then compare it with `data/s198/fronts/` building by building. Floors are the likeliest mistakes. Correct the file.
