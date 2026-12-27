@@ -30,7 +30,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:calc(8px +
 const OPEN = false;
 const REPO = "rawazrauf/slemani_shop_mapper", SITE = "https://rawazrauf.github.io/slemani_shop_mapper/claim.html", GUIDE = `https://github.com/${REPO}/blob/main/CONTRIBUTING.md`;
 const Q = new URLSearchParams(location.search), $ = (i) => document.getElementById(i), can = OPEN || Q.has("preview"), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const K = { ready: ["Ready", "#1f6fd6", 6], usable: ["Usable", "#d99200", 6], taken: ["Claimed", "#7a3fc2", 7], check: ["To validate", "#0b8a8a", 7], done: ["Done", "#3f4753", 5], film: ["Film first", "#d03b3b", 3] };
+const K = { ready: ["Ready", "#1f6fd6", 6], usable: ["Usable", "#d99200", 6], taken: ["Claimed", "#7a3fc2", 7], check: ["To map", "#0b8a8a", 7], done: ["Done", "#3f4753", 5], film: ["Film first", "#d03b3b", 3] };
 let S = [], by = new Map(), lines = new Map(), sel = null, on = new Set(Object.keys(K)), live = "";
 const map = L.map("map", { preferCanvas: true, renderer: L.canvas({ tolerance: 12, padding: .3 }), zoomControl: false }).setView([35.566, 45.415], 13); L.control.zoom({ position: "topright" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
@@ -49,14 +49,14 @@ function card() {
   const s = sel, k = kind(s), who = s.who ? `<a href="${esc(s.url)}">@${esc(s.who)}</a>` : esc(s.by || ""); let h = `<h2>Section ${s.id}: ${bdi(name(s))}</h2>${s.en && s.n && s.en !== s.n ? `<p dir="auto" lang="ckb">${esc(s.n)}</p>` : ""}<p class="st"><i style="background:${K[k][1]}"></i>${K[k][0]}</p><p>${[ends(s), `${s.m} m`, `${s.signs} shop signs on Mapillary`].filter(Boolean).join(" · ")}</p>`;
   if (k === "ready" || k === "usable") { if (k === "usable") h += `<p>Filmed on one day in places, so a few signs may be hidden.</p>`;
     const go = (t, w, cls, b, d) => can ? `<a class="b ${cls}" target="_blank" rel="noopener" href="${esc(form(s, t, w))}"><b>${b}</b><small>${d}</small></a>` : `<button class="${cls}" disabled><b>${b}</b><small>${d}</small></button>`;
-    h += shut + `<div class="go">${go("prepare.yml", "prepare", "main", "Prepare it", "Your Claude prepares it and you check the names. Someone else validates and uploads. Asks for GitHub and Mapillary.")}${go("prepare-and-validate.yml", "prepare and validate", "", "Prepare and validate it", "You also check the buildings and upload to OpenStreetMap. Asks for GitHub, Mapillary and OpenStreetMap.")}</div>`; }
+    h += shut + `<div class="go">${go("prepare.yml", "prepare", "main", "Prepare it", "You get it ready with an AI assistant. An experienced mapper checks it and uploads. Asks for GitHub and Mapillary.")}</div>`; }
   else if (k === "film") h += `<p>${s.cov.filter((q) => q[1] < 95).map((q) => `<b>${q[0] === "front" ? "View ahead" : q[0][0].toUpperCase() + q[0].slice(1) + " side"}:</b> ${q[1]}% filmed`).join("<br>") || "Not filmed in the last six months."}</p><p><a href="${GUIDE}#how-to-film-a-street">How to film a street</a></p>`;
   else if (k === "taken") h += `<p>${s.ok === false ? "Asked for by" : s.who ? "Being prepared by" : "Reserved for"} ${who}.</p>`;
-  else if (k === "check") h += `<p>Prepared by ${who}. An experienced OpenStreetMap mapper can validate and upload it now.</p><div class="go">${can ? `<a class="b main" target="_blank" rel="noopener" href="${esc(s.url)}"><b>Validate it</b><small>Say so in the comments of this claim.</small></a>` : ""}</div>${shut}`;
-  else h += `<p>Mapped by ${who}.</p>`;
+  else if (k === "check") h += `<p>Prepared by ${who}. An experienced OpenStreetMap mapper can check it and upload it now.</p><div class="go">${can ? `<a class="b main" target="_blank" rel="noopener" href="${esc(s.url)}"><b>Map it</b><small>Say so in the comments of this claim.</small></a>` : ""}</div>${shut}`;
+  else h += `<p>Mapped by ${who}.</p><p>Do you have a phone? <a href="${GUIDE}#3-street-checkers">Check the shops there with Fotoshi</a>.</p>`;
   c.innerHTML = h; c.scrollTop = 0;
 }
-async function claims() {   // GitHub issues called "Section 123: ...". Open: asked for, or being prepared once it has the label "approved"; "prepared": waiting for a validator. Closed as completed: done. Closed as not planned: free again.
+async function claims() {   // GitHub issues called "Section 123: ...". Open: asked for, or being prepared once it has the label "approved"; "prepared": waiting for a mapper. Closed as completed: done. Closed as not planned: free again.
   try { const A = []; for (let p = 1; p < 6; p++) { const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&labels=claim&sort=created&direction=desc&per_page=100&page=${p}`); if (!r.ok) throw 0; const j = await r.json(); A.push(...j); if (j.length < 100) break; }
     const seen = new Set(); for (const i of A) { const m = /^Section (\d{3})\b/.exec(i.title || ""), s = m && by.get(m[1]); if (!s || i.pull_request || seen.has(s.id)) continue; if (i.state === "closed" && i.state_reason !== "completed") continue; seen.add(s.id);
       const lb = (i.labels || []).map((l) => l.name || l); s.now = i.state === "closed" ? "done" : lb.includes("prepared") ? "check" : "taken"; s.ok = lb.includes("approved"); s.who = i.user && i.user.login; s.url = String(i.html_url).startsWith("https://github.com/") ? i.html_url : "#"; }
