@@ -4,7 +4,7 @@ description: Map the shops of a street in Slemani into OpenStreetMap from Mapill
 ---
 # Map a road (Slemani Shop Mapper)
 
-**The mapper** is the person you work for: Rawaz, or whoever claimed the road (`CONTRIBUTING.md` on `main`). Work in their copy of the repo.
+**The mapper** in these pages is the person you work for: Rawaz, or whoever claimed the section. `CONTRIBUTING.md` on `main` has three roles: a preparer works with you and sends suggestions, a mapper decides and uploads, a street checker photographs the mapped shops with Fotoshi. If your person is a preparer, stop before the upload and mark what is unsure. Work in their copy of the repo.
 
 Repo `rawazrauf/slemani_shop_mapper`: `main` is the live site, `tools` is everything that builds it. Clone both, then in the tools copy: `ln -s ../slemani_shop_mapper shop_mapper`. Read this page and only the playbook page for the step you are on. Then read the road's own page, `roads/<id>.md`: it says what is done and what is next. Working on the scripts themselves? `HANDOVER.md` too.
 

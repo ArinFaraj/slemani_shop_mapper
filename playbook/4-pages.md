@@ -10,6 +10,6 @@
 ## Planned: hand a checked road to another mapper (Rawaz's idea, 26 Dec 2026; not built yet)
 Some helpers check the names but don't upload. Today their corrections go through their Claude into the pull request, because the page keeps ticks and changes only in the helper's own browser.
 - **"Send for review"** on the Shops page: saves ticks, names, types, floors and moved points as one small file, which the phone can share in any app. No GitHub or OSM account needed.
-- **"Open a helper's file"**: the validating mapper loads it, sees what the helper changed next to what was there, and uploads under their own login. Treat the file like any pull request: data only, every text escaped, unknown fields ignored.
+- **"Open a helper's file"**: the mapper loads it, sees what the helper changed next to what was there, and uploads under their own login. Treat the file like any pull request: data only, every text escaped, unknown fields ignored.
 - A road can carry `"by"` in `roads.js`; the page then adds "prepared by ..." to the changeset comment.
-- Mark each shop as "name checked by a person" or not, so the validator knows where to look first.
+- Mark each shop as "name checked by a person" or not, so the mapper knows where to look first.

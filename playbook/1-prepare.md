@@ -11,7 +11,7 @@
 
 **Numbered sections and claims:** `claim.html` on `main` shows `sections.json` (794 sections on 26 Dec 2026: 28 ready, 59 usable, 707 to film). `python3 sections.py <city_images.json>` counts their coverage again and keeps the numbers; never delete `sections.json` once somebody has claimed. Claims are GitHub issues called "Section 123: ...", with the label `claim`:
 - open: asked for. Rawaz says yes by adding `approved`.
-- `prepared`: the pull request is in, waiting for a validator.
+- `prepared`: the pull request is in, waiting for a mapper.
 - closed as completed: done. Closed as not planned: free again.
 People can claim only when `OPEN` in `claim.html` is true; `?preview=1` shows the buttons before that.
 

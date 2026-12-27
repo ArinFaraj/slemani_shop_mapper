@@ -40,4 +40,4 @@ Jobs "osm shops and streets", "shop signs", "front photos" (also with `198 drive
 ## To do, not urgent
 - `sections.py` and `eligibility_map.py` need the list of all photos in the city. The job "whole city" makes it but throws it away, so the claim map can't be refreshed yet: run both scripts inside that job.
 - "Send for review" (`playbook/4-pages.md`), a Kurdish version of the pages, a smaller upload limit for beginners.
-- When section 198 is done: set `OPEN = true` in `claim.html`, remove "Not open yet" from `CONTRIBUTING.md`, and write there how much of a Claude plan a section takes.
+- When section 198 is done: set `OPEN = true` in `claim.html`, change "Not yet" for preparers in `CONTRIBUTING.md` and the README, and write there how much of an AI plan a section takes.
