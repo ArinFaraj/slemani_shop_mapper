@@ -17,6 +17,10 @@ Replace `198` with the number of your section everywhere.
 - `same_as`: the same shop often shows in several cut-outs, sometimes from across the road. Fill in the clearest one and give its number here in the others.
 - Take one sheet at a time, zoom in on each cut-out, and save after every sheet.
 
+- **Then look at every sheet in `data/s198/fronts/`** (each place about 20 m apart, with newer photos of the same fronts):
+  - **Still there?** The day is above each picture. If a newer photo shows another shop in that front, the newer one goes into the entry. If the shop is gone and nothing new can be read, `"shop": false`, and say so in `note`.
+  - **Better to read?** A name marked not sure is often clear there. Zoom in before you leave it open.
+
 **Check:** `python3 check_reading.py s198` has to end with "the file is complete".
 **Save:** as `next_step.py` says.
 
@@ -25,3 +29,5 @@ Replace `198` with the number of your section everywhere.
 - ر and ڕ are easy to mix up: look for the small mark under the letter.
 - A line that only says what the shop does ("car rental") is not a name.
 - One name can run across an emblem in the middle of the board. Read the whole board before you cut it in two.
+
+**Learned from section 291 (Gemini, 28 Dec 2026):** 20 of its 23 names marked "sure" were right. One was misread (ماک لاند as های لاند), and two shops were gone: their cut-outs were from autumn 2025, and the fronts of July 2026 showed the new names. Four of the eight unsure ones could be read or put right from the front sheets. کومبار (carpet) or کاشی (tiles) alone is what is sold, not a name.
