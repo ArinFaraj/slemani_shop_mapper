@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slemani Shop Mapper</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="roads.js"></script><script src="mapbox.js?v=3"></script>
+<script src="osmshop.js?v=1"></script>
+<style>
+:root{--bg:#17191e;--panel:#1f2229;--line:#363b46;--fg:#f1f2f4;--mut:#a3a9b5;--acc:#3f86f5;--ok:#1f9d55;--warn:#f0b429;--bad:#d95050}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;height:100dvh;grid-template:auto auto minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"head head" "strip strip" "map list"}
+header{grid-area:head;display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+header select{max-width:300px}.sp{flex:1}#prog{color:var(--mut);font-size:14px}
+.b,select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px;white-space:nowrap}
+.b.pri{background:var(--acc);border-color:var(--acc);font-weight:600}.b.ok{background:var(--ok);border-color:var(--ok);font-weight:600}.b.on{border-color:#ffe14d;color:#ffe14d}.b:disabled{opacity:.45}
+#strip{grid-area:strip;overflow-x:auto;overflow-y:hidden;height:min(43dvh,460px);background:#0d0e11;position:relative;-webkit-overflow-scrolling:touch}
+#roll{position:relative;height:100%}#roll img{position:absolute;top:0;height:100%;user-select:none;-webkit-user-drag:none}
+.gap{position:absolute;top:0;height:60%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);font-size:14px}
+.tag{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:8px;padding:3px 8px 3px 4px;background:#2f6fd6;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 2px 8px #000a;display:flex;gap:5px;align-items:center;max-width:190px}
+.tag span{overflow:hidden;text-overflow:ellipsis}.tag i{font-style:normal;background:#0005;border-radius:6px;padding:0 6px}
+.tag.ck{background:var(--warn);color:#1b1400}.tag.done,.tag.up{background:var(--ok)}.tag.old{background:#5a6272}.tag.no{background:#3a3f4b;color:#b9bec9;text-decoration:line-through}.tag.sel{box-shadow:0 0 0 3px #ffe14d,0 2px 10px #000}
+.lead{position:absolute;width:0;border-left:3px solid #2f6fd6;filter:drop-shadow(0 0 1px #fff)}.lead::before{content:"";position:absolute;left:-7px;top:-5px;width:11px;height:11px;border-radius:50%;background:#2f6fd6;border:2px solid #fff}.lead.ck,.lead.ck::before{border-left-color:var(--warn)}.lead.ck::before{background:var(--warn)}.lead.done,.lead.up{border-left-color:var(--ok)}.lead.done::before,.lead.up::before{background:var(--ok)}.lead.no,.lead.old{border-left-color:#5a6272}.lead.no::before,.lead.old::before{background:#5a6272}.road{position:absolute;top:0;height:100%;width:0;border-left:3px dashed #ffe14d}.road b{position:absolute;top:6px;left:8px;background:#ffe14d;color:#1b1400;padding:1px 8px;border-radius:6px;font-size:14px;white-space:nowrap}
+#mapBox{grid-area:map;position:relative}#map{position:absolute;inset:0;background:#0d0e11}
+.over{position:absolute;z-index:900;display:flex;gap:6px;right:8px;bottom:28px}.over .b{background:#17191ee6;padding:7px 11px;font-size:14px}#map .leaflet-control-attribution{font-size:10px}#tl{position:absolute;left:8px;top:8px;z-index:900;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 64px)}#tl .b{background:#17191ee6}#view{display:flex}#view .b{padding:7px 11px;font-size:14px;border-radius:0}#view .b:first-child{border-radius:9px 0 0 9px}#view .b:last-child{border-radius:0 9px 9px 0;margin-left:-1px}
+.pin{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#2f6fd6;border:2px solid #fff;color:#fff;font:700 13px/22px -apple-system,sans-serif;text-align:center;box-shadow:0 1px 5px #000}
+.pin.ck{background:var(--warn);color:#1b1400}.pin.up{background:var(--ok)}.pin.sel{outline:3px solid #ffe14d}
+.lab{background:#000b;color:#fff;border:0;box-shadow:none;font-size:12px;padding:1px 5px}.lab::before{display:none}.lab.st{background:#ffe14d;color:#1b1400}
+#side{grid-area:list;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+#list{flex:1;overflow:auto;margin:0;padding:0;list-style:none}
+#list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);padding-right:8px}#list li.sel{background:#2a2f3a}
+#list input{width:22px;height:22px;margin:0 auto;accent-color:var(--ok)}#list button{background:none;border:0;text-align:left;padding:9px 4px;overflow-wrap:anywhere}
+#list small{display:block;color:var(--mut)}#list .ck small{color:var(--warn)}#list em{font-style:normal;color:var(--mut);font-size:14px}
+#foot{display:flex;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}#foot .ok{flex:1}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 14px;border-radius:10px;display:none;z-index:3000;max-width:min(90vw,560px)}
+dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(860px,96vw);max-height:92dvh;padding:14px}dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:19px}#pic{outline:none;height:min(46dvh,520px);background:#0d0e11;border-radius:10px;overflow:hidden;position:relative}#pv,#pic iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0d0e11}#pic.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:20}
+.pn{position:absolute;z-index:1000;background:#17191ed9;border:1px solid var(--line);color:var(--fg);border-radius:10px;font-size:26px;line-height:1}.pn.s{top:50%;transform:translateY(-50%);width:48px;height:72px}.pn.s:disabled{opacity:.25}#pL{left:8px}#pR{right:8px}#pF{right:8px;top:8px;font-size:15px;padding:12px 14px}#pic.full #pF{top:max(8px,env(safe-area-inset-top))}#pCap{position:absolute;z-index:1000;left:50%;bottom:8px;transform:translateX(-50%);background:#17191ed9;border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
+#ed>.row:last-child{position:sticky;bottom:-14px;background:var(--bg);margin:0;padding:8px 0 12px;z-index:5}
+.fxp{display:inline-block;margin:4px 0 0 34px;color:var(--acc,#8ab4ff)}.fx{display:flex;gap:12px;align-items:flex-start}.fx input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--ok)}
+.mk{width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ffe14d;border-radius:50%;box-shadow:0 0 0 1px #000a,inset 0 0 0 1px #000a;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row .ok{flex:1}
+.f{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:7px}.f>span{color:var(--mut);font-size:14px}
+input:not([type=checkbox]),.f select,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px}
+#two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}#lv{display:flex;gap:5px}#lv button{flex:1;padding:8px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px}#lv .on{background:var(--acc);border-color:var(--acc)}
+.note{padding:7px 10px;border-left:3px solid var(--warn);background:var(--panel);margin:8px 0}pre{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mut);margin:0}
+#sum{padding:0;list-style:none}#sum li{border-top:1px solid var(--line);padding:7px 0}#sum small{display:block;color:var(--mut);overflow-wrap:anywhere}
+@media(max-width:760px){#strip{height:40dvh}#app{height:auto;min-height:100dvh;grid-template:auto 40dvh 38dvh auto/minmax(0,1fr);grid-template-areas:"head" "strip" "map" "list"}header{flex-wrap:wrap}header .sp{display:none}header .b{padding:8px 9px;font-size:15px;flex:1 0 auto;text-align:center}header #prev,header #next{flex:0 0 auto}header #blk{flex:1 1 55%;order:-1;max-width:none}header #sideSel{order:-2}#prog{display:none}#side{border:0}#two{grid-template-columns:minmax(0,1fr)}#foot{position:sticky;bottom:0;background:var(--bg)}#pic{height:34dvh}}
+#bPlay{grid-area:strip;justify-self:end;align-self:start;margin:8px;z-index:5;background:#17191ee6}#play{grid-area:strip;display:none;height:min(60dvh,640px);background:#0d0e11}#app.playing #play{display:block}#app.playing #strip,#app.playing #bPlay{display:none}
+.pl{position:absolute;inset:0;display:flex;flex-direction:column;background:#0d0e11}#play{position:relative}#play.full{position:fixed;inset:0;height:auto;z-index:1500}#play.full .pl{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.scr{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.scr canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}.cap{position:absolute;left:8px;top:8px;background:#17191ed9;border-radius:8px;padding:4px 10px;font-size:14px;pointer-events:none;max-width:calc(100% - 112px)}.cap small{display:block;color:var(--mut);font-size:13px}
+.scr .ov{position:absolute;right:8px;top:8px;display:flex;gap:6px}.scr .b{padding:0;width:42px;height:38px;font-size:17px;background:#17191ee6}.bar{display:flex;gap:6px;padding:6px 8px;align-items:center}.bar .b{padding:0;width:46px;height:44px;font-size:20px;flex:none}.bar .b.pp{width:56px}#pic .bar .b{width:42px}#pic .bar .b.pp{width:50px}.bar select{flex:1;height:44px;min-width:0;text-overflow:ellipsis}
+.trk{padding:0 10px 4px;position:relative}.trk input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;padding:0;border:0;background:linear-gradient(var(--line),var(--line)) center/100% 5px no-repeat;display:block}.trk input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#ffe14d;border:2px solid #1b1400}.trk input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#ffe14d;border:2px solid #1b1400}.ticks{position:relative;height:17px;font-size:12px;line-height:1.2;color:var(--mut);margin:0 13px}.ticks.two{height:34px}.ticks.two span{top:18px}.ticks em{position:absolute;top:4px;font-style:normal;white-space:nowrap;color:var(--fg)}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks b{position:absolute;top:0;height:3px;border-radius:2px}
+.cam{width:0;height:0}.cam svg{position:absolute;left:-34px;top:-34px;width:68px;height:68px;overflow:visible}.pin.near{outline:3px solid #fff}#list li.near{box-shadow:inset 4px 0 0 #fff}
+@media(max-width:760px){#play{height:auto}#play:not(.full) .pl{position:relative}#play:not(.full) .scr{flex:none;aspect-ratio:16/9}#app.playing{grid-template-rows:auto auto 38dvh auto}.bar .b{width:42px}.bar .b.pp{width:50px}.bar select{font-size:15px;padding:0 6px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><a class="b" href="./" style="color:inherit;text-decoration:none">Home</a><select id="sideSel" aria-label="Side of the road"><option value="">North side</option><option value="south">South side</option></select><button class="b" id="prev" aria-label="Previous block">‹</button><select id="blk" aria-label="Block"></select><button class="b" id="next" aria-label="Next block">›</button><span id="prog"></span><span class="sp"></span><a class="b" href="buildings.html" style="color:inherit;text-decoration:none">Buildings</a><button class="b" id="bFix" style="display:none">Corrections</button><button class="b" id="login">Log in to OSM</button><button class="b pri" id="bUp" disabled>Upload</button></header>
+  <div id="strip"><div id="roll"></div></div><button class="b" id="bPlay">▶ Drive past</button><section id="play" aria-label="Playback of the drives"></section>
+  <div id="mapBox"><div id="map"></div><div id="tl"><button class="b" id="mv">Move whole block</button><div id="view" role="group" aria-label="Where to draw outlines and shops"><button class="b" id="vG">As in OSM</button><button class="b" id="vR">On the roofs</button></div></div><div class="over" id="layer"></div></div>
+  <div id="side"><ul id="list"></ul><div id="foot"><button class="b" id="bAdd">+ Missed shop</button><button class="b ok" id="bOk">Block is right</button></div></div>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="ed"></dialog><dialog id="dlg"></dialog>
+<script>
+"use strict";
+const CONFIG = {
+  OSM_URL: "https://www.openstreetmap.org", API_URL: "https://api.openstreetmap.org", BATCH_MAX: 60,
+  // This page's own OSM app and its own token. Nothing is shared with other projects on this address.
+  OSM_CLIENT_ID: "bfCqNr48E8APgZhYCj-9O3NfYHIovJUkEqurj-LnWso", REDIRECT_URI: "https://rawazrauf.github.io/slemani_shop_mapper/", TOKEN_KEY: "ssm_osm_token",
+};
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("This browser isn't saving your work. Upload before closing the page.", 6000); } };
+function toast(m, ms = 3000) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = "none"), ms); }
+const MAIN = ["shop", "amenity", "office", "tourism", "leisure", "healthcare", "craft"], ARABIC = /[\u0600-\u06ff]/;
+const mainOf = (t) => MAIN.map((k) => t[k] && `${k}=${t[k]}`).find(Boolean) || "";
+let G, shops = [], types = [], D = {}, KEY = "", bi = 0, sel = null, pois = [], byId = new Map(), readAt = 0, token = null, uploading = false, moveAll = false, adding = false, scale = 1;
+const readToken = () => (token = load(CONFIG.TOKEN_KEY, null)); readToken();
+
+// ---------- a shop's current state: the list's values plus Rawaz's changes ----------
+// v: "" = not decided, "q" = queued for upload, "no" = left out, "up" = uploaded
+// check_date (OSM wiki: when somebody last checked that the thing is there) = the day of the newest photo the shop can be seen in, not the day of the upload
+const takenOn = (id) => { const d = id && G.drives.find((d) => d.p.some((q) => q[0] === id)), m = d && d.n.match(/^(\d+) (\w{3})\w* (\d{4})/); return m ? `${m[3]}-${String("JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(m[2]) / 3 + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""; };
+const newer = (a, b) => ((a || "") > (b || "") ? a : b || "");
+const st = (s) => D[s.id] || (D[s.id] = { v: "", name: s.name, ku: s.kn || "", kl: s.kl || "", main: "ku", tags: { ...s.tags }, level: s.level, phone: s.phone, more: s.more || "", ll: s.ll, photo: s.photos[0] ? s.photos[0].id : "", cd: newer(s.cd, takenOn(s.photos[0] && s.photos[0].id)), node: s.node || null, drop: s.drop, seen: false });
+function fromOsm(s) { const id = s.done || (D[s.id] || {}).node, e = pois.find((x) => x.id === +(s.done ? s.node || s.done : id)); if (!e) return null; const g = e.tags, ar = ARABIC.test(g.name || ""), f = types.filter((x) => Object.entries(x.t).every(([k, v]) => g[k] === v)).sort((a, b) => Object.keys(b.t).length - Object.keys(a.t).length)[0], m = MAIN.find((k) => g[k]);
+  return { ...st(s), v: D[s.id] ? D[s.id].v : "", name: g["name:en"] || (ar ? "" : g.name || ""), ku: ar ? g.name : g["name:ckb"] || "", main: ar ? "ku" : "en", tags: f ? { ...f.t } : m ? { [m]: g[m] } : {}, level: g.level || "", phone: g.phone || "", more: "", ll: [e.lat, e.lon], photo: g.mapillary || st(s).photo, cd: g.check_date || "", node: e.id, seen: true }; }
+const needs = (s) => { const d = st(s); return !d.seen && s.ck ? "look" : !mainOf(d.tags) ? "type" : s.ku && !d.name.trim() && !d.ku.trim() ? "name" : ""; };
+const cls = (s) => { const d = st(s); return gone(s) ? "no" : s.done && d.v === "q" ? "" : s.done ? (live(s) && !OSMSHOP.done(live(s).tags) ? "old" : "done") : d.v === "up" ? "up" : d.v === "no" ? "no" : needs(s) ? "ck" : ""; };
+const inOsmId = (s) => (s.done ? s.node || (s.done !== 1 && s.done) || null : D[s.id] && D[s.id].v === "up" ? D[s.id].node : null);
+const live = (s) => { const id = inOsmId(s); return id && !(D[s.id] && D[s.id].v === "q") ? byId.get(String(id)) || null : null; };   // what OSM says now about a shop that's already there, unless he has a change waiting
+const gone = (s) => !!(readAt && inOsmId(s) && !(D[s.id] && D[s.id].v === "q") && !live(s));   // its point was deleted, or lost its shop tags
+const label = (s) => { const e = live(s); if (e) return e.tags["name:en"] || e.tags.name || e.tags["name:ckb"] || typeName(kindOf(e.tags)); return st(s).name || st(s).ku || (s.ku ? "Kurdish sign" : "No name"); };
+const kindOf = (t) => { const m = MAIN.find((k) => t[k]), f = types.filter((x) => Object.entries(x.t).every(([k, v]) => t[k] === v)).sort((a, b) => Object.keys(b.t).length - Object.keys(a.t).length)[0]; return f ? f.t : m ? { [m]: t[m] } : {}; };
+const typeName = (t) => { const f = types.find((x) => same(x.t, t)); return f ? f.l : mainOf(t) || "No type yet"; };
+const mine = (s) => /^N\d{10,}$/.test(s.id);   // a missed shop he added himself; N01 is one of the list
+const save = () => store(KEY, Object.fromEntries(Object.entries(D).filter(([k, d]) => k[0] !== "O" || d.v === "q")));   // shops that only OSM knows are read again each time, so only a waiting change to one is kept
+const inBlock = () => { const b = G.blocks[bi], n = shops.filter((s) => s.x >= b.a && s.x < b.b); return [...n.filter((s) => !s.done), ...n.filter((s) => s.done)]; }; // numbered shops first, then those already in OSM
+const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+function parse(txt) { const o = {}, bad = []; for (const l of txt.split("\n").map((x) => x.trim()).filter(Boolean)) { const i = l.indexOf("="); if (i < 1 || !l.slice(i + 1).trim()) bad.push(l); else o[l.slice(0, i).trim()] = l.slice(i + 1).trim(); } return { o, bad }; }
+function tagsOf(d) {
+  const t = {}, ku = d.ku.trim(), en = d.name.trim();
+  const lang = (s) => d.kl && s === ku ? "name:" + d.kl : (/[\u06c6\u06ce\u06b5\u0695\u06d5\u06a4]/.test(s) ? "name:ckb" : /[\u0629\u0643\u064a\u0649]/.test(s) ? "name:ar" : "name:ckb");   // Kurdish-only letters first, then Arabic-only ones
+  if (ku) { t.name = d.main === "en" && en ? en : ku; t[lang(ku)] = ku; if (en) t["name:en"] = en; } else if (en) { t.name = en; if (ARABIC.test(en)) t[lang(en)] = en; }
+  Object.assign(t, d.tags); if (d.level !== "") t.level = d.level; if (d.phone.trim()) t.phone = d.phone.trim();
+  if (d.photo) t.mapillary = d.photo; if (d.cd) t.check_date = d.cd; return Object.assign(t, G.addr, parse(d.more).o);   // every shop gets the address of its road
+}
+const digits = (p) => p.replace(/\D/g, "").replace(/^0+/, "");
+const away = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 111195 * Math.cos(a[0] * Math.PI / 180));
+function merged(was, d) { // updating a point that's already in OSM: never lose a Kurdish name, a type or a phone that's there
+  if (d.drop) { was = { ...was }; for (const k of d.drop) delete was[k]; }   // a wrong type he was told about
+  const t = tagsOf(d);
+  if (was.name && ARABIC.test(was.name) && !d.ku.trim()) { if (t.name) t["name:en"] = t.name; delete t.name; }
+  if (mainOf(was) && !d.typed) for (const k of Object.keys(d.tags)) delete t[k];
+  if (was.phone && t.phone && !d.phoned && digits(was.phone) !== digits(t.phone)) delete t.phone;
+  if (was.check_date > t.check_date) delete t.check_date;
+  return { ...was, ...t };
+}
+
+// ---------- strip ----------
+const atX = (x) => { const i = Math.max(0, Math.min(G.geo.length - 2, Math.floor(x / 100))), f = x / 100 - i, a = G.geo[i], b = G.geo[i + 1]; return [+(a[0] + (b[0] - a[0]) * f).toFixed(7), +(a[1] + (b[1] - a[1]) * f).toFixed(7)]; };
+function drawStrip(keep) {
+  if (DP) return;                                           // the playback covers the street picture; it is drawn again when that closes
+  const b = G.blocks[bi], R = $("roll"), box = $("strip"), left = box.scrollLeft; scale = box.clientHeight / G.h; R.style.width = (b.x1 - b.x0) * scale + "px"; R.innerHTML = "";
+  for (let t = Math.floor(b.x0 / G.tile); t * G.tile < b.x1; t++) { const i = new Image(); i.src = `${G.dir || ""}strip/${t}.webp`; i.alt = ""; i.draggable = false; i.style.left = Math.floor((t * G.tile - b.x0) * scale) + "px"; i.style.width = Math.ceil(Math.min(G.tile, G.w - t * G.tile) * scale) + 1 + "px"; R.append(i); }
+  for (const [x, n, on] of [[b.a, b.left, bi > 0], [b.b, b.right, b.b < G.w]]) if (on) { const e = document.createElement("div"); e.className = "road"; e.style.left = (x - b.x0) * scale + "px"; const l = document.createElement("b"); l.textContent = n ? (/^[A-Z]/.test(n) && !n.startsWith("Road ") ? n + " street" : "Street " + n.replace("Road ", "")) : "Side street"; e.append(l); R.append(e); }
+  for (const [p, q] of G.gaps || []) if (q > b.x0 && p < b.x1) { const e = document.createElement("div"); e.className = "gap"; e.style.left = (p - b.x0) * scale + "px"; e.style.width = (q - p) * scale + "px"; e.textContent = "No photo here"; R.append(e); }
+  // labels sit along the pavement with a line up to the sign, so they never cover the name being checked
+  const lanes = [-1e9, -1e9, -1e9], h = box.clientHeight; inBlock().map((s, i) => [s, i]).sort((p, q) => p[0].x - q[0].x).forEach(([s, i]) => {
+    const e = document.createElement("button"), n = document.createElement("i"), t = document.createElement("span"), l = document.createElement("div"), x = (s.x - b.x0) * scale;
+    e.className = `tag ${cls(s)}${s === sel ? " sel" : ""}`; n.textContent = gone(s) ? "×" : s.done ? (cls(s) === "old" ? "•" : "✓") : i + 1; t.textContent = label(s) + (s.new ? " (new)" : ""); e.append(n, t); e.style.left = x + "px"; R.append(e); const w = e.offsetWidth / 2;
+    let k = lanes.findIndex((end) => x - w > end + 6); if (k < 0) k = lanes.indexOf(Math.min(...lanes)); lanes[k] = Math.max(lanes[k], x + w); const y = h - 20 - k * 30; e.style.top = y + "px";
+    const top = Math.min(s.y * scale + 20, y - 16); l.className = `lead ${cls(s)}`; l.style.cssText = `left:${x}px;top:${top}px;height:${y - top}px`; R.insertBefore(l, e);
+    e.onclick = (ev) => { if (adding) return; ev.stopPropagation(); edit(s); };
+  });
+  if (keep) box.scrollLeft = left;
+}
+$("strip").onclick = (e) => { if (!adding) return; adding = false; $("bAdd").classList.remove("on"); const r = $("roll").getBoundingClientRect(), x = Math.round((e.clientX - r.left) / scale + G.blocks[bi].x0), y = Math.round((e.clientY - r.top) / scale); const shut = (G.closed || []).filter((c) => Math.abs(c[1] - x) < 300);
+  const al = x / G.px + G.k, np = G.drives[0].p.reduce((m, q) => (Math.abs(q[1] - al) < Math.abs(m[1] - al) ? q : m)), s = { id: "N" + Date.now(), name: "", tags: {}, level: "0", x, y, ll: atX(x), photos: Math.abs(np[1] - al) < 12 ? [{ id: np[0] }] : [], ck: 0, new: 0, ku: 0, phone: "", node: null, done: 0, note: shut.length ? `Careful: this picture is from November 2025. Closed here since: ${shut.map((c) => `${c[0]} (${c[2]})`).join(", ")}.` : "", v: G.v };
+  shops.push(s); shops.sort((p, q) => p.x - q.x); store(KEY + "_own", shops.filter(mine)); draw(true); edit(s); };
+$("bAdd").onclick = () => { if (DP) closePlay(); adding = !adding; $("bAdd").classList.toggle("on", adding); if (adding) toast("Tap the shop on the street picture"); };
+
+// ---------- map ----------
+const quad = (x, y, z) => { let q = ""; for (let i = z; i > 0; i--) q += ((x >> (i - 1)) & 1) + 2 * ((y >> (i - 1)) & 1); return q; };
+const map = L.map("map", { zoomControl: false, maxZoom: 22, zoomSnap: .25 }).setView([35.5706, 45.3948], 19); map.attributionControl.setPrefix(false); L.control.zoom({ position: "topright" }).addTo(map);
+const LAYERS = { Mapbox: null, Bing: L.tileLayer("", { maxZoom: 22, maxNativeZoom: 19, attribution: "Bing Maps Aerial" }), Esri: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false", { maxZoom: 22, maxNativeZoom: 19, attribution: "Esri World Imagery" }) };
+LAYERS.Bing.getTileUrl = (c) => `https://ecn.t${(c.x + c.y) % 4}.tiles.virtualearth.net/tiles/a${quad(c.x, c.y, c.z)}.jpeg?g=1`;
+const IMAGERY = { Esri: "Esri World Imagery", Bing: "Bing Maps Aerial", Mapbox: "Mapbox Satellite" }; let curLayer = "";
+function setLayer(n) { if (n === "Mapbox" && !MBX.key()) return MBX.setup(() => setLayer("Mapbox")); if (!(n in LAYERS)) n = "Bing"; if (curLayer) LAYERS[curLayer].remove(); if (n === "Mapbox") LAYERS.Mapbox = MBX.layer(22, () => { toast("Mapbox isn't sending its picture just now, so this is Bing. The token may have used up its limit for the month.", 8000); setLayer("Bing"); });
+  curLayer = n; LAYERS[n].addTo(map).bringToBack(); store("ssm_layer2", n); $("layer").innerHTML = ""; for (const k of Object.keys(LAYERS)) { const e = document.createElement("button"); e.className = "b" + (k === n ? " on" : ""); e.textContent = k; e.setAttribute("aria-pressed", k === n); e.onclick = () => setLayer(k); $("layer").append(e); } if (G) { drawHouses(); drawMap(); if (pois.length) drawPois(); } }
+// By default everything is drawn exactly where OSM has it, so it looks the same as in iD (Rawaz, 25 Dec 2026). Satellite pictures are taken from an angle, so roofs show away from their walls: "On the roofs" moves outlines and shops there, for looking only.
+let homes = [];   // building outlines on the ground: [ring, floors, in OSM]
+let roofs = load("ssm_sview", "osm") === "roof"; const shown = (ll) => { if (!roofs) return ll; const h = homes.find((q) => MBX.inside(ll, q[0])); return h ? MBX.move(ll, curLayer, h[1]) : ll; };
+function drawHouses() { houses.clearLayers(); for (const [q, n, on] of homes) L.polygon(roofs ? q.map((p) => MBX.move(p, curLayer, n)) : q, { color: on ? "#37d0e6" : "#ffffff", weight: 1.5, fillOpacity: .05, dashArray: on ? null : "5 5", interactive: false }).addTo(houses); }
+async function loadDrafts() { try { const F = await (await fetch(`${G.dir || ""}buildings.json`, { cache: "no-cache" })).json(), s = SIDE ? -1 : 1, kx = 111320 * Math.cos(35.56 * Math.PI / 180); return F.b.filter((b) => !b.osm).map((b) => { const R = F.runs[b.k], [ex, ey] = R.e; return [[[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, k]) => { const u = R.w[b.w[i]], v = b.v + k * b.d; return [R.o[0] + (ey * u + ex * v * s) / 110950, R.o[1] + (ex * u - ey * v * s) / kx]; }), b.lv || 2, false]; }); } catch (e) { return []; } }   // the outlines that still wait on the buildings page
+const ways = L.layerGroup().addTo(map), houses = L.layerGroup().addTo(map), pins = L.layerGroup().addTo(map), dots = L.layerGroup().addTo(map);
+function view(v) { roofs = v; store("ssm_sview", v ? "roof" : "osm"); for (const [i, on] of [["vR", v], ["vG", !v]]) { $(i).classList.toggle("on", on); $(i).setAttribute("aria-pressed", on); } if (G) { drawHouses(); drawMap(); if (pois.length) drawPois(); } }
+$("vG").onclick = () => view(false); $("vR").onclick = () => { view(true); toast("Roofs lean away from their walls in satellite pictures, more for every floor. This moves outlines and shops onto the roofs, for looking only. OSM and iD have them where “As in OSM” shows them.", 7000); };
+$("mv").onclick = () => { moveAll = !moveAll; $("mv").classList.toggle("on", moveAll); toast(moveAll ? "Drag any pin: the whole block moves with it" : "Pins move one at a time"); };
+function drawMap(fit) {
+  pins.clearLayers(); const list = inBlock();
+  list.forEach((s, i) => { const d = st(s); if (s.done || d.v === "no") return;
+    const m = L.marker(shown(d.ll), { draggable: d.v !== "up", zIndexOffset: s === sel ? 900 : 0, icon: L.divIcon({ className: "", html: `<div class="pin ${cls(s)}${s === sel ? " sel" : ""}">${i + 1}</div>`, iconSize: [0, 0] }) }).addTo(pins); let from = null;
+    m.on("click", () => select(s)); m.on("dragstart", () => (from = m.getLatLng()));
+    m.on("dragend", () => { const q = m.getLatLng(), dy = q.lat - from.lat, dx = q.lng - from.lng; for (const o of moveAll ? list : [s]) { const e = st(o); if (o.done || e.v === "up") continue; e.ll = [+(e.ll[0] + dy).toFixed(7), +(e.ll[1] + dx).toFixed(7)]; e.moved = true; } save(); drawMap(); }); });
+  const pts = list.map((s) => shown(st(s).ll)); if (fit && pts.length) map.fitBounds(L.latLngBounds(pts).pad(.12), { animate: false, maxZoom: 20.5 });
+}
+function drawPois() { dots.clearLayers(); for (const e of pois) L.circleMarker(shown([e.lat, e.lon]), OSMSHOP.dot(e.tags, 6)).bindTooltip(esc(e.tags.name || mainOf(e.tags)), { permanent: map.getZoom() >= 20, direction: "right", offset: [6, 0], className: "lab" }).on("click", () => link(e)).addTo(dots); }
+map.on("zoomend", () => pois.length && drawPois());
+function link(e) { // a dot was tapped: show what OSM really has there
+  const mine = shops.find((q) => String(inOsmId(q)) === String(e.id)), s = sel && !sel.done && st(sel).v !== "up" ? sel : null, extra = [];
+  if (!s && mine) { if (!inBlock().includes(mine)) go(G.blocks.findIndex((b) => mine.x >= b.a && mine.x < b.b)); if (inBlock().includes(mine)) select(mine); }
+  if (s && !e.way) extra.push([`It's the same shop as “${label(s)}”: update this point`, () => { st(s).node = e.id; st(s).seen = true; save(); draw(true); toast(`The upload will update “${OSMSHOP.name(e.tags)}” instead of adding a second point`, 5000); }]);
+  if (mine && !e.way) extra.push(["Change it here", () => edit(mine)]);
+  OSMSHOP.open(e, $("dlg"), extra); }
+const dist = (e, ll) => map.distance([e.lat, e.lon], ll);
+
+// ---------- names already in OSM ----------
+const norm = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "");
+function sim(a, b) { // 1 = same; one name inside the other also counts
+  a = norm(a); b = norm(b); if (!a || !b) return 0; if (a === b) return 1; if (Math.min(a.length, b.length) >= 4 && (a.includes(b) || b.includes(a))) return .9;
+  const m = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 0; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] !== b[j - 1]));
+  return 1 - m[a.length][b.length] / Math.max(a.length, b.length);
+}
+const names = (t) => ["name", "name:en", "name:ckb", "name:ku", "official_name", "alt_name"].map((k) => t[k]).filter(Boolean);
+const like = (d, t) => Math.max(0, ...[d.name, d.ku].filter(Boolean).flatMap((n) => names(t).map((m) => sim(n, m))));
+async function fetchPois() {
+  const p = .0006, la = shops.map((s) => st(s).ll[0]), lo = shops.map((s) => st(s).ll[1]);
+  const r = await fetch(`${CONFIG.API_URL}/api/0.6/map.json?bbox=${Math.min(...lo) - p},${Math.min(...la) - p},${Math.max(...lo) + p},${Math.max(...la) + p}`, { cache: "no-store" }); if (!r.ok) throw new Error("OSM answered " + r.status);
+  const E = (await r.json()).elements, N = new Map(E.filter((e) => e.type === "node").map((e) => [e.id, e])), box = (w) => w.nodes.map((n) => N.get(n)).filter(Boolean), live = [];
+  for (const w of E) if (w.type === "way" && w.tags && w.tags.building) live.push([box(w).map((n) => [n.lat, n.lon]), +w.tags["building:levels"] || 2, true]);
+  const mid = (q) => [q.slice(0, 4).reduce((a, p) => a + p[0], 0) / 4, q.slice(0, 4).reduce((a, p) => a + p[1], 0) / 4]; homes = [...live, ...(await loadDrafts()).filter((h) => !live.some((o) => MBX.inside(mid(h[0]), o[0])))]; drawHouses(); drawMap();
+  const onWay = E.filter((e) => e.type === "way" && e.tags && e.tags.building && mainOf(e.tags)).map((w) => { const b = box(w); return { id: "w" + w.id, way: w.id, tags: w.tags, lat: b.reduce((s, n) => s + n.lat, 0) / b.length, lon: b.reduce((s, n) => s + n.lon, 0) / b.length }; });   // shops tagged on a building outline
+  return [...E.filter((e) => e.type === "node" && e.tags && mainOf(e.tags)), ...onWay];
+}
+
+// Every shop OSM has on this side is shown, whoever mapped it and on whichever device. Names, types and floors of shops that are in OSM always come from OSM itself.
+const plain = (t) => names(t).length || t.shop || t.office || t.craft || t.healthcare;
+function along(ll) { let k = 0, d = 1e9; const c = Math.cos(ll[0] * Math.PI / 180); G.geo.forEach((g, i) => { const e = (g[0] - ll[0]) ** 2 + ((g[1] - ll[1]) * c) ** 2; if (e < d) { d = e; k = i; } }); const j = Math.min(G.geo.length - 2, Math.max(0, k)), a = G.geo[j], b = G.geo[j + 1], u = [(b[0] - a[0]) * 111195, (b[1] - a[1]) * 111195 * c], w = [(ll[0] - a[0]) * 111195, (ll[1] - a[1]) * 111195 * c], n = u[0] ** 2 + u[1] ** 2, f = (w[0] * u[0] + w[1] * u[1]) / n, q = [G.in[0] * 111195, G.in[1] * 111195 * c], m = Math.hypot(...q); return [Math.round((j + f) * 100), (w[0] * q[0] + w[1] * q[1]) / m]; }   // where a place is on the street picture, and how many metres behind the fronts
+function sync() {
+  byId = new Map(pois.map((e) => [String(e.id), e])); const taken = new Set(shops.filter((s) => !s.only).flatMap((s) => [s.done, s.node, (D[s.id] || {}).node]).filter(Boolean).map(String));
+  for (const s of shops) if (!s.done && !s.two && !(D[s.id] || {}).v) {   // uploaded on another device: the point in OSM carries this shop's name and a last-seen date
+    const d = st(s), own = s.node && byId.get(String(s.node)), e = s.node ? (own && own.tags.check_date && s.cd && own.tags.check_date >= s.cd ? own : null) : pois.find((e) => !e.way && e.tags.check_date && !taken.has(String(e.id)) && ((a, n) => (a < 8 && n >= .72) || (a < 25 && n >= .9))(dist(e, d.ll), like(d, e.tags))); if (e) { s.done = e.id; taken.add(String(e.id)); } }
+  const old = new Map(shops.filter((s) => s.only).map((s) => [s.id, s])), extra = [];
+  for (const e of pois) { if (taken.has(String(e.id)) || !plain(e.tags)) continue; const [x, m] = along([e.lat, e.lon]); if (m < -10 || m > 22 || x < 0 || x > G.w) continue; const id = "O" + e.id;
+    extra.push(Object.assign(old.get(id) || { id, only: true, name: "", tags: {}, level: "", photos: [], ck: 0, new: 0, ku: 0, phone: "", node: null, note: e.way ? "" : "This one is in OSM but wasn't on this page's list." }, { x, y: +(e.tags.level || 0) > 0 ? 330 : 470, ll: [e.lat, e.lon], done: e.id, way: e.way })); }
+  shops = [...shops.filter((s) => !s.only), ...extra].sort((a, b) => a.x - b.x); if (sel && !shops.includes(sel)) sel = null; draw(true); drawPois();
+}
+async function refresh() { const p = await fetchPois(); pois = p; readAt = Date.now(); if (!$("ed").open && !DP) sync(); else { byId = new Map(p.map((e) => [String(e.id), e])); drawPois(); } }
+
+// ---------- list ----------
+const WHY = { look: "Needs a look", type: "Needs a type", name: "Needs its Kurdish name" };
+function drawList() {
+  const L_ = $("list"), top = L_.scrollTop; L_.innerHTML = "";
+  inBlock().forEach((s, i) => { const d = st(s), c = cls(s), li = document.createElement("li"); li.className = `${c}${s === sel ? " sel" : ""}`;
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = s.done || d.v === "q" || d.v === "up"; cb.disabled = !!s.done || d.v === "up"; cb.setAttribute("aria-label", "Upload " + label(s));
+    cb.onchange = () => { const w = needs(s); if (cb.checked && (w === "type" || w === "name")) { cb.checked = false; return edit(s); } d.v = cb.checked ? "q" : ""; if (cb.checked) d.seen = true; save(); draw(true); };
+    const b = document.createElement("button"), t = document.createElement("small"); b.append(s.done ? label(s) : `${i + 1}. ${label(s)}`); if (!s.done && !live(s) && d.name && d.ku) { const k = document.createElement("bdi"); k.lang = "ckb"; k.textContent = d.ku; b.append(" · ", k); } const lv = live(s); t.textContent = gone(s) ? "Not in OSM any more" : s.done && d.v === "q" ? "In OSM. Your change is waiting for upload" : s.done || (d.v === "up" && lv) ? `In OSM${lv ? ": " + typeName(kindOf(lv.tags)) : ""}${lv && lv.tags.check_date ? ", last seen " + lv.tags.check_date : ""}${s.only ? ". Not from this list" : ""}` : d.v === "up" ? "Uploaded" : d.v === "no" ? "Left out" : (needs(s) ? WHY[needs(s)] + ". " : "") + typeName(d.tags) + (s.new ? ". Opened after this picture" : "") + (d.node ? ". Updates the OSM point" : "") + (d.why ? ". " + d.why : ""); b.append(t); b.onclick = () => edit(s);
+    const e = document.createElement("em"); const fl = lv ? lv.tags.level || "" : d.level; e.textContent = fl === "" || (s.done && !lv) ? "" : "floor " + fl; li.append(cb, b, e); L_.append(li); });
+  const good = shops.filter((s) => !s.done && !st(s).v && !needs(s)), here = good.filter((s) => inBlock().includes(s)).length;
+  if (good.length > here) { const li = document.createElement("li"), b = document.createElement("button"); b.id = "bAll"; b.className = "b"; li.style.cssText = "display:block;padding:10px;border:0"; b.style.cssText = "width:100%;text-align:center;background:var(--ok);color:#fff;border:0;padding:12px"; b.textContent = `Tick all ${good.length} ready shops on this side`; b.onclick = () => { good.forEach((s) => (st(s).v = "q")); save(); draw(true); const k = shops.filter((s) => !s.done && !st(s).v).length; toast(`${good.length} ticked for upload` + (k ? `, ${k} still to look at` : "")); }; li.append(b); L_.append(li); }
+  const cb = G.blocks[bi], shutHere = (G.closed || []).filter((c) => c[1] >= cb.a && c[1] < cb.b); if (shutHere.length) { const li = document.createElement("li"), t = document.createElement("small"); li.id = "shut"; li.style.cssText = "display:block;padding:10px;border:0"; t.append("In the street picture, but closed since: "); shutHere.forEach((c, i) => { const b = document.createElement("bdi"); b.textContent = c[0]; t.append(i ? "; " : "", b, ` (${c[2]})`); }); li.append(t); L_.append(li); }
+  if (readAt) { const li = document.createElement("li"), t = document.createElement("small"), b = document.createElement("button"); li.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;border:0"; t.textContent = `OSM read at ${new Date(readAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`; b.id = "bRead"; b.className = "b"; b.style.cssText = "width:auto;flex:none"; b.textContent = "Read OSM again"; b.onclick = async () => { b.disabled = true; try { await refresh(); toast("This is what OSM has now"); } catch (e) { toast("Couldn't read OSM. Try again.", 5000); b.disabled = false; } }; t.textContent += ". On the map, green dots are completed shops and grey dots are older OSM points not checked yet. Tap one to see its OSM data. Blue outlines are buildings in OSM, white dashed ones still wait. "; li.append(t, b); L_.append(li); }
+  L_.scrollTop = top;
+}
+function count() {
+  const real = shops.filter((s) => !s.done), dec = real.filter((s) => st(s).v).length, q = shops.filter((s) => st(s).v === "q").length; $("prog").textContent = `${dec} of ${real.length} shops decided`; $("bUp").textContent = q ? `Upload ${q}` : "Upload"; $("bUp").disabled = !q || uploading;
+  const n = inBlock().filter((s) => !s.done && !st(s).v && !needs(s)).length, k = inBlock().filter((s) => !s.done && !st(s).v && needs(s)).length; $("bOk").textContent = n ? `Block is right: tick ${n}` : k ? `Next: ${k} to look at` : "Next block";
+  [...$("blk").options].forEach((o, i) => { const b = G.blocks[i], m = real.filter((s) => s.x >= b.a && s.x < b.b), left = m.filter((s) => !st(s).v).length; o.textContent = `Block ${i + 1} of ${G.blocks.length}: ${left ? left + " left" : "done"}`; });
+}
+function draw(keep) { drawStrip(keep); drawMap(!keep); drawList(); count(); }
+function go(i) { bi = Math.max(0, Math.min(G.blocks.length - 1, i)); sel = null; $("blk").value = bi; store(KEY + "_blk", bi); $("prev").disabled = !bi; $("next").disabled = bi === G.blocks.length - 1; $("strip").scrollLeft = 0; $("list").scrollTop = 0; draw(); if (DP) DP.toBlock(G.blocks[bi]); }
+function select(s) { sel = s; draw(true); if (DP) DP.toX(s.x); const b = G.blocks[bi]; $("strip").scrollTo({ left: (s.x - b.x0) * scale - $("strip").clientWidth / 2, behavior: "smooth" }); const li = $("list").querySelector(".sel"); if (li) li.scrollIntoView({ block: "nearest" }); }
+$("prev").onclick = () => go(bi - 1); $("next").onclick = () => go(bi + 1); $("blk").onchange = (e) => go(+e.target.value);
+$("bOk").onclick = () => { const m = inBlock().filter((s) => !s.done && !st(s).v), good = m.filter((s) => !needs(s));
+  if (good.length) { good.forEach((s) => (st(s).v = "q")); save(); draw(true); const k = m.length - good.length; toast(`${good.length} ticked for upload` + (k ? `, ${k} still to look at` : "")); } else if (m.length) edit(m[0]); else { const n = G.blocks.findIndex((b) => shops.some((s) => !s.done && s.x >= b.a && s.x < b.b && !st(s).v)); n >= 0 ? go(n) : toast("Every block on this side is done"); } };
+
+// ---------- playback of the drives ----------
+let DP = null, plays = null; const SPEEDS = [1, 2, 3, 5, 8, 14], HUES = ["#3f86f5", "#f0b429", "#1f9d55", "#d95050", "#a06bf0"];
+async function loadPlays() { if (plays) return plays; try { const j = await (await fetch(`${G.dir || ""}play/play.json`, { cache: "no-cache" })).json(); for (const p of j.plays) { let o = 0; p.v = j.v; p.o = p.f.map((f, i) => { if (i % p.pack === 0) o = 0; const a = o; o += f[6]; return a; }); } plays = j.plays; } catch (e) { toast("Couldn't load the playback. Try again.", 5000); } return plays; }
+const day = (s) => new Date(s * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }), clock = (s) => new Date(s * 1000).toISOString().slice(11, 16);
+class Player { // draws one photo after another, so slow, fast and step are exact. o: near = loop past one shop; x = where to start; on = called with every photo shown
+  constructor(host, list, o) {
+    Object.assign(this, { host, list, o, i: 0, run: false, fps: load("ssm_fps", 5), packs: new Map(), bmps: new Map(), tk: 0 });
+    host.innerHTML = `<div class="pl"><div class="scr"><canvas></canvas><div class="cap"></div>${o.near == null ? '<div class="ov"><button class="b" data-a="full" aria-label="Full screen">⤢</button><button class="b" data-a="x" aria-label="Back to the street picture">✕</button></div>' : ""}</div>${o.near == null ? '<div class="trk"><input type="range" min="0" value="0" aria-label="Place along the drive"><div class="ticks"></div></div>' : ""}<div class="bar"><button class="b" data-a="slow" aria-label="Slower">🐢</button><button class="b" data-a="back" aria-label="One photo back">‹</button><button class="b pp" data-a="play" aria-label="Play">▶</button><button class="b" data-a="fwd" aria-label="One photo on">›</button><button class="b" data-a="fast" aria-label="Faster">🐇</button><select aria-label="Drive">${list.map((p, i) => `<option value="${i}">${esc(p.n)}</option>`).join("")}</select></div></div>`;
+    this.cv = host.querySelector("canvas"); this.cx = this.cv.getContext("2d"); this.cap = host.querySelector(".cap"); this.rg = host.querySelector("[type=range]"); this.sl = host.querySelector("select");
+    host.onclick = (e) => { const b = e.target.closest("[data-a]"), a = b ? b.dataset.a : e.target === this.cv ? "play" : ""; if (a === "play") this.run ? this.pause() : this.play(); else if (a === "back" || a === "fwd") { this.pause(true); this.show(this.i + (a === "fwd" ? 1 : -1)); } else if (a === "slow" || a === "fast") this.speed(a === "fast" ? 1 : -1); else if (a === "full") host.classList.toggle("full"); else if (a === "x") closePlay(); };
+    if (this.rg) this.rg.oninput = () => { this.pause(true); this.show(+this.rg.value); };
+    this.sl.onchange = () => { const x = this.p.f[this.i][2], r = this.run; this.pause(true); this.use(+this.sl.value, o.near ?? x); if (r || o.near != null) this.play(); };
+    this.use(o.first || 0, o.near ?? o.x); this.play();
+  }
+  use(n, x) { this.p = this.list[n]; this.sl.value = n; this.packs.clear(); this.drop(); const F = this.p.f; this.a = 0; this.b = F.length - 1; if (this.o.near != null) { const k = this.at(x), R = 25 * G.px; this.a = k; while (this.a > 0 && Math.abs(F[this.a - 1][2] - x) < R) this.a--; this.b = k; while (this.b < F.length - 1 && Math.abs(F[this.b + 1][2] - x) < R) this.b++; this.i = this.a; } else { this.i = this.at(x); this.rg.max = this.b; this.marks(); if (this.ready && this.p.note) toast(this.p.note, 5000); else if (this.i > this.b - 30) this.i = 0; } this.ready = true; this.show(this.i); }
+  at(x) { const F = this.p.f; let m = 0; F.forEach((f, i) => { if (Math.abs(f[2] - x) < Math.abs(F[m][2] - x)) m = i; }); return m; }
+  marks() { const F = this.p.f, n = F.length - 1, T = this.host.querySelector(".ticks"), days = F.map((f) => day(f[1])), many = new Set(days).size > 1; let h = "", s = 0, c = 0; T.classList.toggle("two", many); // a colour for each date, then the block numbers
+    if (many) for (let i = 1; i <= F.length; i++) if (i === F.length || days[i] !== days[s]) { const w = (i - 1 - s) / n; h += `<b style="left:${(s / n) * 100}%;width:${w * 100}%;background:${HUES[c++ % HUES.length]}"></b>${w > .22 ? `<em style="left:${(s / n) * 100}%">${days[s].slice(0, -5)}</em>` : ""}`; s = i; }
+    G.blocks.forEach((b, k) => { const I = F.map((f, i) => [f[2], i]).filter(([x]) => x >= b.a && x < b.b).map((q) => q[1]); if (I.length > 3) h += `<span style="left:${((I[0] + I[I.length - 1]) / 2 / n) * 100}%">${k + 1}</span>`; }); T.innerHTML = h; }
+  toX(x) { this.pause(true); this.show(this.at(x)); }
+  toBlock(b) { const F = this.p.f, k = F.findIndex((f) => f[2] >= b.a && f[2] < b.b); if (k < 0) return toast("This drive doesn't pass that block. Try another date.", 4000); this.show(k); }
+  speed(d) { const k = Math.max(0, Math.min(SPEEDS.length - 1, SPEEDS.reduce((m, v, i) => (Math.abs(v - this.fps) < Math.abs(SPEEDS[m] - this.fps) ? i : m), 0) + d)); this.fps = SPEEDS[k]; store("ssm_fps", this.fps); this.text(); if (!this.run) this.play(); }
+  play() { if (this.run || this.dead) return; if (this.i >= this.b) this.i = this.a - 1; this.run = true; this.btn(); const go = async () => { if (!this.run) return; const t = performance.now(), n = this.i + 1; if (n > this.b) { if (this.o.near == null) return this.pause(); await new Promise((r) => setTimeout(r, 700)); if (!this.run) return; await this.show(this.a); } else await this.show(n); if (this.run) this.tm = setTimeout(go, Math.max(0, 1000 / this.fps - (performance.now() - t))); }; go(); }
+  pause(quiet) { this.run = false; clearTimeout(this.tm); this.btn(); if (!quiet) this.sharp(); }
+  btn() { const b = this.host.querySelector("[data-a=play]"); b.textContent = this.run ? "❚❚" : "▶"; b.setAttribute("aria-label", this.run ? "Pause" : "Play"); }
+  drop() { for (const q of this.bmps.values()) q.then((b) => b && b.close && b.close()).catch(() => {}); this.bmps.clear(); }
+  pack(n) { if (!this.packs.has(n)) { const p = this.p, get = async (k) => { try { const r = await fetch(`${G.dir || ""}play/${p.k}_${n}.bin?v=${p.v}`); if (!r.ok) throw 0; return await r.arrayBuffer(); } catch (e) { if (k) { await new Promise((q) => setTimeout(q, 800)); return get(k - 1); } this.packs.delete(n); throw e; } }; this.packs.set(n, get(3)); if (this.packs.size > 12) this.packs.delete(this.packs.keys().next().value); } return this.packs.get(n); }
+  bmp(i) { if (!this.bmps.has(i)) { const p = this.p; this.bmps.set(i, this.pack(Math.floor(i / p.pack)).then((b) => createImageBitmap(new Blob([new Uint8Array(b, p.o[i], p.f[i][6])], { type: "image/webp" })))); } return this.bmps.get(i); }
+  async show(i) { i = Math.max(this.a, Math.min(this.b, i)); const tk = ++this.tk, p = this.p; this.i = i; this.text(); let im; const slow = setTimeout(() => tk === this.tk && this.cap.insertAdjacentHTML("beforeend", "<small>Loading…</small>"), 500);
+    try { im = await this.bmp(i); } catch (e) { clearTimeout(slow); if (tk === this.tk) { this.pause(true); toast("The connection dropped. Press play to carry on.", 5000); } return; } clearTimeout(slow); if (tk !== this.tk || this.dead) return;
+    if (this.cv.width !== im.width || this.cv.height !== im.height) { this.cv.width = im.width; this.cv.height = im.height; } this.cx.drawImage(im, 0, 0); this.text();
+    for (let k = 1; k < 5; k++) if (i + k <= this.b) this.bmp(i + k).catch(() => {}); for (const [k, q] of this.bmps) if (k < i - 3 || k > i + 6) { this.bmps.delete(k); q.then((b) => b.close && b.close()).catch(() => {}); } if (this.o.near == null) { const n = Math.floor(i / p.pack) + 1; if (n * p.pack <= this.b) this.pack(n).catch(() => {}); }
+    if (this.o.on) this.o.on(p.f[i], this); if (!this.run) this.sharp(); }
+  sharp() { const tk = this.tk, f = this.p.f[this.i], h = G.drives.some((d) => d.p.some((q) => q[0] === f[0])); if (!h) return; const im = new Image(); im.onload = () => { if (tk !== this.tk || this.run || this.dead || !this.cv.width) return; const r = im.width / this.cv.width; if (r <= 1) return; const c = document.createElement("canvas"); c.width = this.cv.width; c.height = this.cv.height; c.getContext("2d").drawImage(this.cv, 0, 0); this.cv.width = im.width; this.cv.height = Math.round(c.height * r); this.cx.drawImage(c, 0, 0, this.cv.width, this.cv.height); this.cx.drawImage(im, 0, 0); }; im.src = `photos/${f[0]}.webp`; } // the full photo, when the page has it
+  text() { const f = this.p.f[this.i], m = this.o.near == null ? 0 : Math.round((this.o.near - f[2]) / G.px); if (this.rg) this.rg.value = this.i; this.cap.innerHTML = `${day(f[1])}, ${clock(f[1])}<small>${this.o.near == null ? `Block ${blockAt(f[2]) + 1}` : Math.abs(m) < 3 ? "The shop is mid-picture" : `Shop ${Math.abs(m)} m to the ${m < 0 ? "left" : "right"}`} · ${this.fps} photo${this.fps > 1 ? "s" : ""}/s</small>${this.p.low && f[2] > this.p.low[0] && f[2] < this.p.low[1] ? `<small style="color:var(--warn)">Camera tipped down here. Try ${this.p.low[2]}.</small>` : ""}`; }
+  close() { this.pause(true); this.dead = true; this.tk++; this.drop(); this.packs.clear(); }
+}
+const blockAt = (x) => { const k = G.blocks.findIndex((b) => x >= b.a && x < b.b); return k >= 0 ? k : x < G.blocks[0].a ? 0 : G.blocks.length - 1; };
+let camM = null, nearS = null;
+function follow(f, P) { // the map, block and list keep up with the drive
+  const n = blockAt(f[2]); if (n !== bi) { bi = n; sel = null; $("blk").value = bi; store(KEY + "_blk", bi); $("prev").disabled = !bi; $("next").disabled = bi === G.blocks.length - 1; drawMap(false); drawList(); count(); nearS = null; }
+  const ll = [f[3], f[4]]; if (!camM) camM = L.marker(ll, { interactive: false, zIndexOffset: 1200, icon: L.divIcon({ className: "", iconSize: [0, 0], html: '<div class="cam"><svg viewBox="-34 -34 68 68"><path d="M0 0L-15 -32A35 35 0 0 1 15 -32Z" fill="#ffe14d" fill-opacity=".45"/><circle r="8" fill="#ffe14d" stroke="#1b1400" stroke-width="2"/></svg></div>' }) }).addTo(map); camM.setLatLng(ll); const v = camM.getElement(); if (v) v.querySelector("svg").style.transform = `rotate(${f[5]}deg)`;
+  const c = map.latLngToContainerPoint(ll), z = map.getSize(); if (c.x < z.x * .25 || c.x > z.x * .75 || c.y < z.y * .25 || c.y > z.y * .75) map.panTo(ll, { animate: P.fps < 9, duration: .3 });
+  const L1 = inBlock().filter((s) => st(s).v !== "no"), s = L1.reduce((m, q) => (!m || Math.abs(q.x - f[2]) < Math.abs(m.x - f[2]) ? q : m), null), q = s && Math.abs(s.x - f[2]) < 8 * G.px ? s : null; if (q !== nearS) { nearS = q; const k = q ? inBlock().indexOf(q) : -1; [...$("list").children].forEach((e, i) => e.classList.toggle("near", i === k)); const li = $("list").children[k]; if (li && innerWidth > 760) $("list").scrollTop = li.offsetTop - $("list").offsetTop - $("list").clientHeight / 2; }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && DP && DP.run) DP.pause(true); });
+$("bPlay").onclick = async () => { if (DP) return; const P = await loadPlays(); if (!P || DP) return; adding = false; $("bAdd").classList.remove("on"); const b = G.blocks[bi], x = b.x0 + ($("strip").scrollLeft + $("strip").clientWidth / 2) / scale; DP = {}; $("app").classList.add("playing"); map.invalidateSize(); map.setZoom(Math.min(map.getZoom(), 19.5), { animate: false }); DP.toX = DP.toBlock = () => {}; const has = P.findIndex((p) => p.f.some((f) => Math.abs(f[2] - x) < 1500)); DP = new Player($("play"), P, { x, first: Math.max(0, has), on: follow }); };
+function closePlay() { const f = DP.p.f[DP.i]; DP.close(); DP = null; $("play").classList.remove("full"); $("play").innerHTML = ""; $("app").classList.remove("playing"); if (camM) camM.remove(); camM = null; nearS = null; map.invalidateSize(); draw(true); const b = G.blocks[bi]; $("strip").scrollLeft = (f[2] - b.x0) * scale - $("strip").clientWidth / 2; } // the street picture opens at the same place
+
+// ---------- editor ----------
+function edit(s) {
+  select(s); if (s.way) return toast(`“${label(s)}” is tagged on the building itself (way ${s.way}). Change it in iD.`, 6000); if (gone(s)) return toast(`The OSM point of “${label(s)}” was deleted, or it isn't a shop any more. To put it back, tap “+ Missed shop”.`, 7000); const inOsm = s.done || st(s).v === "up"; if (inOsm && st(s).v !== "q") { const f = fromOsm(s); if (!f) return toast("Still loading this shop from OSM. Try again in a moment."); D[s.id] = f; } const d = st(s), up = false; let c = JSON.parse(JSON.stringify(d));
+  const g = {}; types.forEach((t, i) => (g[t.g] = g[t.g] || []).push([i, t])); const ti = types.findIndex((t) => same(t.t, c.tags)), has = Object.keys(c.tags).length;
+  $("ed").innerHTML = `<div id="pic" tabindex="-1" autofocus></div><div class="row" id="ptabs"></div>${[s.note, d.why].filter(Boolean).map((n) => `<div class="note">${esc(n)}</div>`).join("")}
+   <div id="two"><div><label class="f"><span>Name</span><input id="fName" autocomplete="off" spellcheck="false" placeholder="Latin name, as on the sign"></label><label class="f"><span>Kurdish</span><input id="fKu" dir="auto" lang="ckb" autocomplete="off" spellcheck="false" placeholder="${s.ku ? "It's on the sign: type it here" : "only if it's on the sign"}"></label>
+   <label class="f" id="mRow"><span>name=</span><select id="fMain"><option value="ku">Kurdish name</option><option value="en">Latin name</option></select></label><label class="f"><span>Type</span><select id="fType"><option value="">Choose a type…</option>${Object.entries(g).map(([k, v]) => `<optgroup label="${esc(k)}">${v.map(([i, t]) => `<option value="${i}">${esc(t.l)}</option>`).join("")}</optgroup>`).join("")}<option value="x">Other tag…</option></select></label><label class="f" id="oRow"><span></span><input id="fOther" autocapitalize="off" spellcheck="false" placeholder="key=value"></label></div>
+   <div><div class="f"><span>Floor</span><div id="lv"></div></div><label class="f"><span>Phone</span><input id="fPhone" type="tel" placeholder="+964 …"></label><label class="f"><span>Last seen</span><input id="fSeen" type="date" min="2015-01-01"></label><label class="f"><span>Photo</span><input id="fPic" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste a Mapillary link"></label><label class="f"><span>More tags</span><textarea id="fMore" rows="1" autocapitalize="off" spellcheck="false" placeholder="one key=value per line"></textarea></label><pre id="pre"></pre></div></div>
+   <div class="row"><button class="b" id="eX">Close</button><button class="b" id="eNo">${d.v === "no" ? "Put back" : "Leave out"}</button><button class="b ok" id="eOk">${inOsm ? "Save change for upload" : "Save and tick"}</button></div>`;
+  const pre = () => { $("mRow").style.display = c.ku.trim() ? "" : "none"; $("pre").textContent = (c.node ? `updates OSM point ${c.node}, keeping its other tags\n` : "") + Object.entries(tagsOf(c)).map(([k, v]) => k + "=" + v).join("\n"); };
+  const lv = () => { $("lv").innerHTML = ""; for (const v of ["", "-1", "0", "1", "2", "3"]) { const b = document.createElement("button"); b.textContent = v === "" ? "?" : v; b.className = c.level === v ? "on" : ""; b.onclick = () => { c.level = v; lv(); pre(); }; $("lv").append(b); } };
+  // photo viewer: Leaflet for dragging and zooming, arrows step along the street within a drive, tabs change the date
+  const A = s.a ?? s.x / G.px + G.k, best = (d) => d.p.reduce((m, q, j) => (Math.abs(q[1] - A - d.off) < Math.abs(d.p[m][1] - A - d.off) ? j : m), 0), near = (d) => Math.abs(d.p[best(d)][1] - A - d.off) < 14, find = (id) => { for (const [i, d] of G.drives.entries()) { const j = d.p.findIndex((q) => q[0] === id); if (j >= 0) return [i, j]; } };
+  const tabsD = G.drives.map((d, i) => i).filter((i) => near(G.drives[i])); let [di, ii] = find(c.photo) || [tabsD[0] ?? 0, best(G.drives[tabsD[0] ?? 0])], vm = null, ov = null, ring = null, look = false;
+  if (!tabsD.includes(di)) tabsD.push(di);
+  const fit = () => { if (!vm || !ov) return; vm.invalidateSize({ animate: false }); vm.stop(); vm.setMaxBounds(null); vm.options.minZoom = -8; const bd = ov.getBounds(), z = vm.getBoundsZoom(bd); vm.setMaxZoom(z + 4.5); vm.setView(bd.getCenter(), z, { animate: false }); vm.setMaxBounds(bd.pad(.3)); vm.options.minZoom = z - .05; };
+  let ext = !!c.photo && !find(c.photo); const embed = (id) => `https://www.mapillary.com/embed?image_key=${id}&style=photo`;   // ext: showing a photo he linked himself, one that is not among the drives here
+  let clip = null; const stopClip = () => { if (clip) { clip.close(); clip.host.remove(); clip = null; } };
+  const pic = () => { stopClip(); const dr = G.drives[di], [id, al, w, h] = dr.p[ii], P = $("pic"), m = Math.round(al - A), mk = s.mk && s.mk[id];
+    if (!vm) { P.innerHTML = `<div id="pv"></div><button class="pn s" id="pL" aria-label="Step left along the street">‹</button><button class="pn s" id="pR" aria-label="Step right along the street">›</button><button class="pn" id="pF">Full screen</button><div id="pCap"></div>`;
+      vm = L.map("pv", { crs: L.CRS.Simple, zoomSnap: 0, zoomDelta: .7, attributionControl: false, wheelPxPerZoomLevel: 90, maxBoundsViscosity: .8, zoomAnimation: true }); vm.zoomControl.setPosition("topleft");
+      $("pL").onclick = () => { ii = Math.max(0, ii - 1); pic(); }; $("pR").onclick = () => { ii = Math.min(G.drives[di].p.length - 1, ii + 1); pic(); }; $("pF").onclick = () => { $("pF").textContent = P.classList.toggle("full") ? "Done" : "Full screen"; fit(); }; }
+    const fr = P.querySelector("iframe"); if (fr) fr.remove(); if (look || ext) { const f = document.createElement("iframe"); f.src = embed(ext ? c.photo : id); f.allow = "fullscreen"; f.title = "Mapillary viewer"; f.style.zIndex = 999; P.append(f); } for (const x of ["pL", "pR", "pCap"]) $(x).style.display = look || ext ? "none" : "";
+    if (ov) ov.remove(); if (ring) ring.remove(); ring = null; ov = L.imageOverlay(`photos/${id}.webp`, [[0, 0], [h, w]], { alt: `Street photo, ${dr.n}` }).addTo(vm); if (mk) ring = L.marker([h * (1 - mk[1]), w * mk[0]], { interactive: false, icon: L.divIcon({ className: "", html: '<div class="mk"></div>', iconSize: [0, 0] }) }).addTo(vm); fit();
+    for (const j of [ii - 1, ii + 1]) if (dr.p[j]) new Image().src = `photos/${dr.p[j][0]}.webp`;
+    $("pL").disabled = !ii; $("pR").disabled = ii === dr.p.length - 1; $("pCap").textContent = `${dr.n}${Math.abs(m) < 2 ? "" : `, taken ${Math.abs(m)} m to the ${m < 0 ? "left" : "right"}`}${id === c.photo ? " · linked ✓" : ""}`;
+    const T = $("ptabs"); T.innerHTML = ""; const add = (txt, on, f) => { const b = document.createElement("button"); b.className = "b" + (on ? " on" : ""); b.textContent = txt; b.onclick = f; T.append(b); return b; };
+    for (const i of tabsD) add(G.drives[i].n, !ext && i === di, () => { ext = false; di = i; ii = best(G.drives[i]); pic(); }); if (c.photo && !find(c.photo)) add("Linked photo ✓", ext, () => { ext = true; look = false; pic(); });
+    if (!ext && id !== c.photo) add("Link this photo", false, () => { linked(id); $("fPic").value = ""; pic(); pre(); }); if (!ext) add(look ? "Back to photos" : "Look around", look, () => { look = !look; pic(); });
+    if (plays !== false) { const b = add("▶ Drive past", false, async () => { if (clip) return pic(); look = ext = false; pic(); const L = await loadPlays(); if (!L || !$("ed").open) return; const has = L.filter((p) => p.f.some((f) => Math.abs(f[2] - s.x) < 1000)); if (!has.length) return toast("No drive passes this shop");
+        const e = document.createElement("div"); e.style.cssText = "position:absolute;inset:0;z-index:1001"; $("pic").append(e); const dn = G.drives[di].n, here = (p) => p.f.filter((f) => Math.abs(f[2] - s.x) < 1000).map((f) => day(f[1])), one = has.findIndex((p) => here(p).some((q) => dn.startsWith(q))); clip = new Player(e, has, { near: s.x, first: one >= 0 ? one : Math.max(0, has.findIndex((p) => here(p).some((q) => q.slice(-4) === dn.slice(-4) || dn.includes(q.slice(-4))))) }); $("ptabs").querySelector("[data-clip]").textContent = "Back to photos"; $("ptabs").querySelector("[data-clip]").classList.add("on"); }); b.dataset.clip = 1; }
+    const a = document.createElement("a"); a.className = "b"; a.href = `https://www.mapillary.com/app/?pKey=${ext ? c.photo : id}&focus=photo`; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Mapillary ↗"; a.style.cssText = "text-decoration:none;color:inherit"; T.append(a); };
+  $("ed").onclose = () => { stopClip(); if (vm) { vm.remove(); vm = null; ov = null; } };
+  $("fName").value = c.name; $("fKu").value = c.ku; $("fMain").value = c.main; $("fPhone").value = c.phone; $("fMore").value = c.more; $("fSeen").value = c.cd || ""; $("fPic").value = ext ? c.photo : ""; $("fType").value = ti >= 0 ? ti : has ? "x" : ""; $("fOther").value = ti < 0 && has ? Object.entries(c.tags).map(([k, v]) => k + "=" + v).join("; ") : "";
+  const oth = () => ($("oRow").style.display = $("fType").value === "x" ? "" : "none"); oth(); lv(); pre();
+  $("fName").oninput = (e) => { c.name = e.target.value; pre(); }; $("fKu").oninput = (e) => { c.ku = e.target.value; c.kl = ""; c.kued = true; pre(); }; $("fMain").onchange = (e) => { c.main = e.target.value; pre(); }; $("fPhone").oninput = (e) => { c.phone = e.target.value; c.phoned = true; pre(); }; $("fSeen").oninput = (e) => { c.cd = e.target.value; pre(); }; const linked = (id) => { c.photo = id; c.cd = newer(c.cd, takenOn(id)); $("fSeen").value = c.cd; }; $("fPic").oninput = (e) => { const v = e.target.value.trim(), id = (v.match(/(?:pKey|image_key)=(\d{10,})/) || v.match(/^(\d{10,})$/) || [])[1], old = c.photo; if (v && !id) return v.length > 12 && toast("That isn't a link to a Mapillary photo"); linked(id || (s.photos[0] ? s.photos[0].id : "")); if (c.photo === old) return; const f = find(c.photo); ext = !!c.photo && !f; look = false; if (f) [di, ii] = f; pic(); pre(); if (id) toast("Photo linked"); }; $("fMore").oninput = (e) => { c.more = e.target.value; pre(); };
+  $("fType").onchange = (e) => { const v = e.target.value; c.typed = true; c.tags = v === "" || v === "x" ? {} : { ...types[v].t }; oth(); pre(); }; $("fOther").oninput = (e) => { c.typed = true; c.tags = parse(e.target.value.replace(/;/g, "\n")).o; pre(); };
+  $("eX").onclick = () => $("ed").close(); $("eOk").disabled = up; $("eNo").disabled = !!inOsm;
+  $("eNo").onclick = () => { d.v = d.v === "no" ? "" : "no"; save(); $("ed").close(); draw(true); };
+  $("eOk").onclick = () => { const { bad } = parse(c.more); if (bad.length) return toast(`“${bad[0]}” isn't key=value`); if (!mainOf(c.tags)) return toast("Choose a type first");
+    if (c.phone.trim() && !c.phone.split(";").every((p) => /^\+\d[\d ]{7,}$/.test(p.trim()))) return toast("Phone needs the country code, like +964 770 123 4567"); if (s.ku && !c.name.trim() && !c.ku.trim()) return toast("Type the Kurdish name, or leave the shop out");
+    delete c.why; D[s.id] = { ...c, ll: d.ll, v: "q", seen: true }; save(); $("ed").close(); draw(true); };
+  $("ed").showModal(); $("ed").scrollTop = 0; pic();
+}
+function dialog(html, ok) { const d = $("dlg"); d.innerHTML = html; const h = d.querySelector("h2"); h.tabIndex = -1; h.autofocus = true; h.style.outline = "none"; d.showModal(); d.scrollTop = 0; d.querySelectorAll("[data-x]").forEach((b) => (b.onclick = () => d.close())); const o = d.querySelector("[data-ok]"); if (o) o.onclick = () => { d.close(); ok(); }; }
+
+// ---------- login and upload ----------
+async function who() { readToken(); if (token) { const r = await fetch(`${CONFIG.API_URL}/api/0.6/permissions.json`, { headers: { Authorization: `Bearer ${token}` } }); if (r.ok ? !((await r.json()).permissions || []).includes("allow_write_api") : r.status === 401) token = null; } $("login").textContent = token ? "Logged in ✓" : "Log in to OSM"; }
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function login() { // OAuth 2 with PKCE: no client secret, only the "modify the map" permission
+  if (!CONFIG.OSM_CLIENT_ID) return toast("This page doesn't have its own OSM app yet, so logging in and uploading are off. Your ticks are saved.", 7000);
+  const verifier = b64(crypto.getRandomValues(new Uint8Array(32))), state = b64(crypto.getRandomValues(new Uint8Array(12))), challenge = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  sessionStorage.setItem("ssm_pkce", JSON.stringify({ verifier, state })); sessionStorage.setItem("ssm_back", "road.html");
+  location.href = `${CONFIG.OSM_URL}/oauth2/authorize?${new URLSearchParams({ client_id: CONFIG.OSM_CLIENT_ID, redirect_uri: CONFIG.REDIRECT_URI, response_type: "code", scope: "write_api", code_challenge: challenge, code_challenge_method: "S256", state })}`;
+}
+async function finishLogin() {
+  const q = new URLSearchParams(location.search); if (!q.get("code") && !q.get("error")) return;
+  let pk = null; try { pk = JSON.parse(sessionStorage.getItem("ssm_pkce")); } catch (e) {} sessionStorage.removeItem("ssm_pkce"); history.replaceState({}, "", location.pathname);
+  const back = sessionStorage.getItem("ssm_back"); sessionStorage.removeItem("ssm_back"); const home = () => { if (back === "buildings.html" || /^(section|shops)\.html\?s=s\d{3}$/.test(back || "")) location.replace(back); };   // the buildings and section pages log in through this one
+  if (q.get("error")) { home(); return toast("OSM login was cancelled", 4000); } if (!pk || pk.state !== q.get("state")) return toast("OSM login didn't match this page. Try again.", 5000);
+  const r = await fetch(`${CONFIG.OSM_URL}/oauth2/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: CONFIG.REDIRECT_URI, client_id: CONFIG.OSM_CLIENT_ID, code_verifier: pk.verifier }) }), j = await r.json().catch(() => ({}));
+  if (!j.access_token) return toast("OSM login failed: " + (j.error_description || r.status), 6000); store(CONFIG.TOKEN_KEY, j.access_token); toast("Logged in to OSM"); home();
+}
+$("login").onclick = async () => { await who().catch(() => {}); token ? toast("You're logged in to OSM") : login(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; who().catch(() => {}); if (readAt && Date.now() - readAt > 60000 && !uploading) refresh().catch(() => {}); });   // back from iD: read OSM again
+async function api(method, path, body) { const r = await fetch(`${CONFIG.API_URL}/api/0.6/${path}`, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "text/xml" }, body }); if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`); return r.text(); }
+const TIED = "This OSM point is part of a line, such as a neighbourhood boundary, so moving it would bend the line. In iD, select the point and choose Extract, then try again.";
+async function tied(ids) { const on = await Promise.all(ids.map(async (i) => { const r = await fetch(`${CONFIG.API_URL}/api/0.6/node/${i}/ways.json`, { cache: "no-store" }); if (!r.ok) throw new Error("couldn't read the existing points"); return (await r.json()).elements.length ? i : 0; })); return new Set(on.filter(Boolean)); }   // points that are also a corner of a line or outline
+async function check(list) { // read OSM again right before uploading; hold back anything that now looks mapped
+  pois = await fetchPois(); drawPois(); const ok = [], ids = new Map(list.filter((s) => st(s).node).map((s) => [st(s).node, null]));
+  if (ids.size) { const r = await fetch(`${CONFIG.API_URL}/api/0.6/nodes.json?nodes=${[...ids.keys()].join(",")}`, { cache: "no-store" }); if (!r.ok) throw new Error("couldn't read the existing points"); for (const e of (await r.json()).elements) ids.set(e.id, e); }
+  const line = await tied([...ids.keys()]);
+  for (const s of list) { const d = st(s), hold = (w) => { d.v = ""; d.why = w; };
+    if (d.node) { const e = ids.get(d.node); if (!e || e.visible === false) { d.node = null; hold("Its OSM point was deleted. Tick it again to add a new one."); }
+      else { const m = away([e.lat, e.lon], d.ll), stay = !d.moved && m < 8; if (!stay && line.has(d.node)) { hold(TIED); continue; } if (stay) d.ll = [e.lat, e.lon]; ok.push({ s, d, was: e, by: stay ? 0 : m }); } continue; }   // someone put that point there: it only moves if it was dragged, or is clearly in the wrong place
+    const hit = pois.find((e) => dist(e, d.ll) < 60 && like(d, e.tags) >= .72); if (hit && !d.distinct && !s.two) { d.distinct = true; hold(`OSM already has “${hit.tags.name}” ${Math.round(dist(hit, d.ll))} m away. ${hit.way ? `It's tagged on the building itself (way ${hit.way}). Leave this one out, or take the shop tags off the building in iD first` : "Tap its dot on the map to update it"}, or tick again if it's a different shop.`); continue; }
+    ok.push({ s, d }); }
+  save(); return ok;
+}
+function change(ok, cs) { const tg = (t) => Object.entries(t).map(([k, v]) => `<tag k="${esc(k)}" v="${esc(v)}"/>`).join(""), add = [], mod = [];
+  ok.forEach(({ d, was }, i) => was ? mod.push(`<node id="${was.id}" version="${was.version}" changeset="${cs}" lat="${d.ll[0]}" lon="${d.ll[1]}">${tg(merged(was.tags || {}, d))}</node>`) : add.push(`<node id="${-(i + 1)}" changeset="${cs}" lat="${d.ll[0]}" lon="${d.ll[1]}">${tg(tagsOf(d))}</node>`));
+  return `<osmChange version="0.6" generator="Slemani Shop Mapper">${add.length ? `<create>${add.join("")}</create>` : ""}${mod.length ? `<modify>${mod.join("")}</modify>` : ""}</osmChange>`; }
+$("bUp").onclick = async () => { await who().catch(() => {}); if (!token) return $("login").click(); const list = shops.filter((s) => st(s).v === "q").slice(0, CONFIG.BATCH_MAX); if (!list.length || uploading) return; let ok; toast("Checking OSM for changes…", 15000);
+  try { ok = await check(list); } catch (e) { return toast("Couldn't check OSM, so nothing was uploaded: " + e.message, 7000); } $("toast").style.display = "none"; draw(true); const held = list.length - ok.length, rest = shops.filter((s) => st(s).v === "q").length - ok.length; if (!ok.length) return toast("Nothing uploaded: these shops need another look", 5000);
+  const nu = ok.filter((x) => x.was).length, na = ok.length - nu, what = [na && `Add ${na} shop${na > 1 ? "s" : ""}`, nu && `${na ? "update" : "Update"} ${nu}`].filter(Boolean).join(" and ");
+  dialog(`<h2>${what} in OSM?</h2><p>One changeset under your OSM account.${rest > 0 ? ` That's the first part: ${CONFIG.BATCH_MAX} go at a time. Press Upload again afterwards for the other ${rest}.` : ""}${held ? ` ${held} held back for another look.` : ""}</p><ul id="sum">${ok.map(({ d, was, by }) => `<li>${esc(d.name || d.ku || "No name")}${was ? (by >= 1 ? ` (update, moves ${Math.round(by)} m)` : " (update, stays where it is)") : ""}<small>${esc(Object.entries(was ? merged(was.tags || {}, d) : tagsOf(d)).map(([k, v]) => k + "=" + v).join(", "))}</small></li>`).join("")}</ul><label>Changeset comment<input id="fCom" value="${esc(`${what} on ${ROAD.on}, Slemani, checked on street-level photos`)}"></label><p class="row"><button class="b" data-x>Cancel</button><button class="b ok" data-ok>Upload to OSM</button></p>`, () => send(ok, $("fCom").value.trim() || what)); };
+async function send(ok, comment) { uploading = true; count(); toast("Uploading…", 30000); let cs = "", sent = false, sending = false;
+  try { const t = { created_by: "Slemani Shop Mapper", comment, source: "Mapillary", imagery_used: `${IMAGERY[curLayer]};Mapillary Images`, hashtags: "#SlemaniShopMapper" };
+    cs = (await api("PUT", "changeset/create", `<osm><changeset>${Object.entries(t).map(([k, v]) => `<tag k="${k}" v="${esc(v)}"/>`).join("")}</changeset></osm>`)).trim(); sending = true;
+    const res = new DOMParser().parseFromString(await api("POST", `changeset/${cs}/upload`, change(ok, cs)), "text/xml"); sent = true;
+    ok.forEach(({ d, was }, i) => { const n = res.querySelector(`node[old_id="${was ? was.id : -(i + 1)}"]`); d.v = "up"; d.cs = cs; d.node = n ? +n.getAttribute("new_id") : d.node; delete d.distinct; delete d.why; }); save(); toast(`Uploaded ${ok.length}. Changeset ${cs}.`, 8000);
+  } catch (e) { toast(sent ? `Uploaded in changeset ${cs}, but the page couldn't record it: ${e.message}` : sending && !/^\d/.test(e.message) ? `The connection dropped during changeset ${cs}. Look at your OSM history before uploading again.` : "Upload failed, nothing was changed in OSM: " + e.message, 12000); }
+  finally { if (cs) api("PUT", `changeset/${cs}/close`, "").catch(() => {}); uploading = false; draw(true); refresh().catch(() => {}); } }
+
+// ---------- corrections to shops that are already in OSM ----------
+const parts = (f) => f.items || [{ t: "node", id: f.node, v: f.v, ll: f.ll, shift: f.shift, set: f.set, copy: f.copy, arabic: f.arabic, gone: f.gone }];   // one correction can cover several shops and buildings
+const fixKey = (f) => f.items ? f.name + f.items.map((p) => p.id + "v" + (p.v || 0)).join() + (f.items[0].any ? JSON.stringify(f.items[0].set) : "") : `${f.node}v${f.v}`, fixesLeft = () => (G.fixes || []).filter((f) => !load(KEY + "_fixed", []).includes(fixKey(f)));
+function fixBtn() { const n = fixesLeft().length; $("bFix").style.display = n ? "" : "none"; $("bFix").textContent = `Corrections ${n}`; }
+$("bFix").onclick = async () => { await who().catch(() => {}); if (!token) return $("login").click(); let L = fixesLeft(); const live = new Map(), id = (p) => p.t + p.id;
+  try { for (const t of ["node", "way"]) { const ids = [...new Set(L.flatMap(parts).filter((p) => p.t === t).map((p) => p.id))]; if (!ids.length) continue; const r = await fetch(`${CONFIG.API_URL}/api/0.6/${t}s.json?${t}s=${ids.join(",")}`, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); for (const e of (await r.json()).elements) live.set(t + e.id, e); }
+    const line = await tied([...new Set(L.flatMap(parts).filter((p) => p.t === "node" && (p.ll || p.shift || p.gone) && live.has(id(p))).map((p) => p.id))]); for (const f of L) f.tied = parts(f).some((p) => p.t === "node" && line.has(p.id)); } catch (e) { return toast("Couldn't read these from OSM. Try again.", 5000); }
+  for (const f of L) f.now = parts(f).filter((p) => { const e = live.get(id(p)); return e && e.visible !== false && (p.any ? Object.entries(p.set).some(([k, v]) => (e.tags || {})[k] !== (v === null ? undefined : v)) : e.version === p.v); });   // leave out whatever changed in OSM since; an address goes on whatever version is there
+  const stale = L.filter((f) => !f.now.length); if (stale.length) { store(KEY + "_fixed", [...load(KEY + "_fixed", []), ...stale.map(fixKey)]); fixBtn(); } L = L.filter((f) => f.now.length); if (!L.length) return toast("These have already been changed in OSM", 5000);
+  dialog(`<h2>${L.length} change${L.length > 1 ? "s" : ""} to shops and buildings already in OSM</h2><p>Untick any you don't agree with. They go up as one changeset under your account.${L.some((f) => !f.on) ? " Those that start unticked are for you to decide." : ""}</p><ul id="sum">${L.map((f, i) => `<li><label class="fx"><input type="checkbox" data-f="${i}" ${f.tied ? "disabled" : f.on ? "checked" : ""}><span><b>${esc(f.name)}</b><small>${esc(f.tied ? TIED : f.why)}</small></span></label>${f.pic ? `<a class="fxp" target="_blank" rel="noopener" href="https://www.mapillary.com/app/?pKey=${f.pic}&focus=photo">Photo</a>` : ""}</li>`).join("")}</ul><p class="row"><button class="b" data-x>Cancel</button><button class="b ok" data-ok>Upload corrections</button></p>`, async () => {
+    const pick = L.filter((f, i) => on[i]); if (!pick.length) return toast("Nothing ticked"); const all = new Map(); for (const p of pick.flatMap((f) => f.now)) { const q = all.get(id(p)) || {}; all.set(id(p), { ...q, ...p, set: { ...q.set, ...p.set }, gone: q.gone || p.gone }); }   // two corrections to the same thing go up as one change
+    const shut = [...all.values()].filter((p) => p.gone), mend = [...all.values()].filter((p) => !p.gone), kind = (l, t, w) => { const n = l.filter((p) => p.t === t && !p.road).length; return n && `${n} ${w}${n > 1 ? "s" : ""}`; }, many = (l) => [kind(l, "node", "shop"), kind(l, "way", "building"), l.some((p) => p.road) && "the road"].filter(Boolean).join(" and "); uploading = true; let cs = "", sent = false; toast("Uploading…", 30000);
+    const xml = (p) => { const e = live.get(id(p)), t = { ...e.tags, ...(p.set || {}) }; for (const [k, v] of Object.entries(p.copy || {})) if (e.tags[v] && !e.tags[k]) t[k] = e.tags[v]; for (const k of Object.keys(t)) if (t[k] === null) delete t[k]; if (p.arabic) t.name = t["name:ar"] = t.name.replace(/\u06a9/g, "\u0643"); const tags = Object.entries(t).map(([k, v]) => `<tag k="${esc(k)}" v="${esc(v)}"/>`).join("");
+      if (p.t === "way") return `<way id="${e.id}" version="${e.version}" changeset="${cs}">${e.nodes.map((n) => `<nd ref="${n}"/>`).join("")}${tags}</way>`;
+      const ll = p.ll || (p.shift ? [e.lat + G.in[0] * p.shift, e.lon + G.in[1] * p.shift] : [e.lat, e.lon]); return `<node id="${e.id}" version="${e.version}" changeset="${cs}" lat="${(+ll[0]).toFixed(7)}" lon="${(+ll[1]).toFixed(7)}">${tags}</node>`; };
+    try { const tg = { created_by: "Slemani Shop Mapper", comment: `${[mend.length && `Correct ${many(mend)}`, shut.length && `remove ${many(shut)} that closed`, mend.some((p) => p.set && p.set["addr:street"]) && "add the address to the shops"].filter(Boolean).join(", ").replace(/^r/, "R")} on ${ROAD.on}, Slemani`, source: "Mapillary", hashtags: "#SlemaniShopMapper" };
+      cs = (await api("PUT", "changeset/create", `<osm><changeset>${Object.entries(tg).map(([k, v]) => `<tag k="${k}" v="${esc(v)}"/>`).join("")}</changeset></osm>`)).trim(); await api("POST", `changeset/${cs}/upload`, `<osmChange version="0.6" generator="Slemani Shop Mapper">${mend.length ? `<modify>${mend.map(xml).join("")}</modify>` : ""}${shut.length ? `<delete>${shut.map((p) => `<node id="${p.id}" version="${live.get(id(p)).version}" changeset="${cs}"/>`).join("")}</delete>` : ""}</osmChange>`); sent = true;
+      store(KEY + "_fixed", [...load(KEY + "_fixed", []), ...pick.map(fixKey)]); toast(`${[mend.length && `Corrected ${many(mend)}`, shut.length && `Removed ${many(shut)}`].filter(Boolean).join(". ")}. Changeset ${cs}.`, 8000);
+    } catch (e) { toast(sent ? `Corrected in changeset ${cs}` : /^\d/.test(e.message) ? "Upload failed, nothing was changed in OSM: " + e.message : "The connection dropped. Look at your OSM history before trying again.", 12000); }
+    finally { if (cs) api("PUT", `changeset/${cs}/close`, "").catch(() => {}); uploading = false; fixBtn(); refresh().catch(() => {}); } });
+  const on = L.map((f) => !!f.on && !f.tied); $("dlg").querySelectorAll("[data-f]").forEach((c) => (c.onchange = () => { on[+c.dataset.f] = c.checked; })); };
+
+// ---------- start ----------
+{ const q = new URLSearchParams(location.search); if (q.has("side")) { store("ssm_side", q.get("side") === "south" ? "south" : ""); q.delete("side"); history.replaceState({}, "", location.pathname + (q.size ? "?" + q : "")); } }   // a link can choose the side
+const SIDE = load("ssm_side", "") === "south" ? "south" : "";   // each side of the road has its own picture, list and saved ticks
+[...$("sideSel").options].forEach((o, i) => { o.textContent = ROAD.sides[i]; }); roadMenu($("sideSel"), () => uploading && (toast("Wait for the upload to finish"), true)); $("sideSel").value = SIDE; $("sideSel").onchange = (e) => { if (uploading) { e.target.value = SIDE; return toast("Wait for the upload to finish"); } store("ssm_side", e.target.value); location.reload(); };
+(async () => {
+  setLayer(MBX.key() && load("ssm_layer2", "Mapbox") === "Mapbox" ? "Mapbox" : load("ssm_layer2", "Bing") === "Esri" ? "Esri" : "Bing"); finishLogin().catch(() => toast("OSM login failed. Try again.", 5000)).then(who).catch(() => {});
+  try { G = await (await fetch(ROAD.dir + (SIDE ? SIDE + "/" : "") + "data.json", { cache: "no-cache" })).json(); } catch (e) { return toast("Couldn't load the shop list. Reload the page.", 9000); }
+  KEY = "ssm2_" + G.key; D = load(KEY, {}); types = G.types; const seen = new Set(G.shops.map((s) => s.id)), own = load(KEY + "_own", []).filter((s) => mine(s) && !seen.has(s.id) && seen.add(s.id));
+  for (const s of own) if (s.v !== G.v) { let k = 0, d = 1e9; G.geo.forEach((g, i) => { const e = (g[0] - s.ll[0]) ** 2 + ((g[1] - s.ll[1]) * .81) ** 2; if (e < d) { d = e; k = i; } }); s.x = k * 100; s.y = Math.min(G.h - 40, Math.round(s.y * (s.v ? 1 : 1.4))); s.v = G.v; }   // the street picture was remade: find their place on it again
+  for (const s of [...G.shops, ...own]) { const d = D[s.id]; if (d && !s.done && d.v !== "up" && d.cd === undefined) d.cd = newer(s.cd, takenOn(d.photo)); }
+  for (const s of G.shops) { const d = D[s.id]; if (!d) continue; if (s.done ? d.v !== "q" : !d.v && !d.seen && !d.moved && !d.why) delete D[s.id]; else if (!s.done && (d.v === "" || d.v === "q")) { if (!d.moved) d.ll = s.ll; if (s.kn && !d.ku && !d.kued) { d.ku = s.kn; d.kl = s.kl || ""; if (!d.typed) d.tags = { ...s.tags }; if (!d.name) d.name = s.name; if (!d.phone && !d.phoned) d.phone = s.phone; } } }
+  shops = [...G.shops, ...own].sort((a, b) => a.x - b.x);
+  for (const w of G.ways) L.polyline(w.p, { color: "#ffe14d", weight: 2, opacity: .8, dashArray: "6 5", interactive: false }).addTo(ways);
+  fixBtn(); $("blk").innerHTML = G.blocks.map((b, i) => `<option value="${i}"></option>`).join(""); const openIn = (b) => shops.some((s) => !s.done && !st(s).v && s.x >= b.a && s.x < b.b), last = load(KEY + "_blk", 0), nextOpen = G.blocks.findIndex(openIn);   // start where there is still something to do
+  go(G.blocks[last] && openIn(G.blocks[last]) ? last : nextOpen >= 0 ? nextOpen : 0);
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => drawStrip(true), 150); });
+  view(roofs); try { await refresh(); } catch (e) { toast("Couldn't load what's already in OSM. Uploading will check again.", 5000); }
+})();
+</script>
+</body>
+</html>

@@ -32,7 +32,8 @@ Jamal Erfan Street (39) in OpenStreetMap on 27 December 2026: its buildings on b
 
 One long street picture per side of a road, made from a side-facing drive and pinned to the map with the side streets. COLMAP solves where each photo was taken, the photos are projected onto the building fronts, and max-flow seams (after Agarwala et al. 2006, "Photographing long scenes with multi-viewpoint panoramas") and OpenCV's multi-band blending join them, keeping signs whole. Every shop is labelled on it. Check a block, fix what is wrong, tick it, and upload the ticked shops to OpenStreetMap in one changeset under your own account.
 
-- `index.html`: the page (Leaflet, no build step, hosted on GitHub Pages).
+- `index.html`: the home page: everything that still has to be done, read from OSM each time, so finished things drop off. `sections/index.json` lists the sections, `sections/<section>/todo.json` and `todo.json` what has to be put right by hand.
+- `road.html`: Jamal Erfan Street (Leaflet, no build step, hosted on GitHub Pages).
 - `data.json` and `strip/`: the north side (shops, blocks, side streets, shop types, street picture). `south/`: the same for the south side. `photos/`: single photos from several drives, shared by both sides. The pictures are made from Mapillary photos by rawaz85, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), the single photos named by Mapillary ID.
 
 Before uploading, the page reads OSM again. A shop that already seems to be mapped is held back. Updating an existing point keeps its other tags, its Kurdish name and its type. Work in progress is kept in the browser on the device you use. The page has its own OSM app (OAuth 2 with PKCE, only the "modify the map" permission) and its own login; nothing is shared with other projects.
