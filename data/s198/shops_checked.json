@@ -342,7 +342,8 @@
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
   "sure": true,
-  "note": "Signs #21 (front, دبي كافي) and #25 (side, Dubai Café) merged as one floor-1 cafe"
+  "note": "Signs #21 (front, دبي كافي) and #25 (side, Dubai Café) merged as one floor-1 cafe",
+  "ask": "Are دبي كافي and Dubai Café one business?"
  },
  {
   "id": "s198_L16",
@@ -388,7 +389,8 @@
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
   "sure": false,
-  "note": "Claude: type unknown | Signs #27, #30, #86 merged; plain ر vs ڕ on sign; rooster logo (likely poultry/butcher, tag left empty)"
+  "note": "Claude: type unknown | Signs #27, #30, #86 merged; plain ر vs ڕ on sign; rooster logo (likely poultry/butcher, tag left empty)",
+  "ask": "Check one letter: رێبین or ڕێبین?"
  },
  {
   "id": "s198_L18",
@@ -549,7 +551,8 @@
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
   "sure": true,
-  "note": "Signs #56, #57 merged; first phone verified in fronts/right_01 30m, second number has glare"
+  "note": "Signs #56, #57 merged; first phone verified in fronts/right_01 30m, second number has glare",
+  "ask": "Check one letter: شاڕێی or شارێی?"
  },
  {
   "id": "s198_R02",

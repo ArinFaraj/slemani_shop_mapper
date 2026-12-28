@@ -44,6 +44,8 @@ The count can't see a camera that slipped, glare, banners, roadworks or a bus in
 - Autumn 2025 photos: some fronts are hidden by election banners. Use 2026 photos there.
 - **At the start, list the older OSM points on the road without `check_date`,** so the clean-up goes out together with the shops.
 
+**A numbered section of the claim map needs none of this by hand:** the job "Prepare a section" does it when the claim is approved (`HANDOVER.md`, "Sections prepared by others"). What follows is the way Road 39 was done.
+
 ## Start a road
 1. Add it to `roads.js` on `main`: id, name, folder `roads/<id>/`, the two sides and their words, its address tags, its box, its length. The road menu shows by itself.
 2. Its files: data in `data/<id>/` (`road.geojson`, `images.geojson`, and what the fetch below writes), lists in `walk/<id>_north.py` and `<id>_south.py` ("south" is just the name of the second side), pages in `roads/<id>/`.

@@ -14,7 +14,7 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 
 ## In and out
 - **In:** `data/s198/buildings_read.json` (which buildings, in which order, with floors), the photos in `data/s198/fronts/`, the links in `data/s198/satellite.md`.
-- **Out:** `data/s198/outline.json`. For section 198 it's already begun: front and back lines are in, one block is finished as an example (right 5 to 12), and `null` or an empty `points` is what you fill in. Change nothing else, except where you can see that a front or back line is wrong; then say so in `note`.
+- **Out:** `data/s198/outline.json`. `next_step.py` begins it (or `python3 outline_start.py s198`): the rows and the side streets are in, `null` and `[]` are what you fill in. `data/s198/outline.json` is a finished example. Check `street` and the words in `between`: they go into OSM as a note. Change nothing else, except where you can see that a front or back line is wrong; then say so in `note`.
 
 | Field | What it is |
 |---|---|
@@ -42,13 +42,10 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 - `TO DO`: not read yet. `WRONG`: must be repaired (overlaps, inside a street). `LOOK`: may be right, look again. Where the satellite picture disagrees with the list's metres, `LOOK` is expected.
 - Go on until the last line says "the outlines are complete". Don't move a wall just to silence a message; if you can't solve it, leave it and say so.
 
-**Hand in:** `outline.json`, with the script's output and the walls you guessed. That check can't see whether a wall is in the right place, so a person or another AI then lays `outlines_roofs.geojson` over the satellite picture (second link in `satellite.md`) and compares.
+**Save** as `next_step.py` says, and tell the person the script's output and the walls you guessed. That check can't see whether a wall is in the right place, so a person or another AI then lays `outlines_roofs.geojson` over the satellite picture (second link in `satellite.md`) and compares.
 
-## Put it on the site
-Copy `data/s198/outlines.geojson` to `sections/s198.geojson` on `main` (or put it in your pull request). The page is `section.html?s=s198`. No new code. After changes to `section.html`: `python3 tests/section_page.py`.
+## `lean`, once per section
+Find a tall building whose side wall shows as a strip beside its roof, measure the strip in metres east and north, divide by the floors. From the roof to the foot of the wall: `[0.42, 0.0]` means 0.42 m east per floor. It differs from place to place (Road 39: 1.6 m east; section 198: 0.4 m east). No such wall? Then `[0.5, 0.0]`, and say in `lean_note` that it's a guess.
 
-## For whoever prepares a section
-1. `data/s198/road.geojson` from `sections.json`, then `bash fetch.sh "osm shops and streets" "<box>" "s198"`.
-2. `python3 grid.py s198`, push. Links are in `satellite.md`. iD loads a grid only on a fresh page: when changing from grid to outlines, open the link in a new tab.
-3. Begin `outline.json`: blocks between side streets, front and back lines, one finished block as the example. An AI that did well before can do this too.
-4. Measure `lean`: find a tall building whose side wall shows as a strip, measure the strip, divide by the floors. It differs from place to place (Road 39: 1.6 m west; here 0.4 m west).
+## The links in `satellite.md`
+They come with the section. The links "outlines" show your drawing only once it's on GitHub. In a person's own copy, run `python3 grid.py s198` once: it writes `satellite_own.md`, with links to that copy. iD loads a new layer only on a fresh page: open the link in a new tab.

@@ -7,7 +7,8 @@ from shapely.geometry import LineString, Point, Polygon
 from section_geo import Line, lonlat, sec_id, xy
 sid = sec_id(sys.argv[1]); D = f"data/{sid}/"; G = Line(sid); O = json.load(open(D + "outline.json")); L = {(b["side"], b["order"]): b for b in json.load(open(D + "buildings_read.json"))}
 A = json.load(open(f"data/around_{sid}.json")); N = {n["id"]: xy(n["lon"], n["lat"]) for n in A if n["type"] == "node"}; W = [w for w in A if w["type"] == "way" and w.get("tags") and all(i in N for i in w["nodes"])]
-lean_map = O["lean"] if isinstance(O["lean"], dict) else {"Mapbox": O["lean"]}; E, NO = lean_map["Mapbox"]; bad, look, todo, out = [], [], [], []
+lean_map = O["lean"] if isinstance(O["lean"], dict) else {"Mapbox": O["lean"]}; E, NO = lean_map["Mapbox"] or (0, 0); bad, look, todo, out = [], [], [], []
+if lean_map["Mapbox"] is None: todo.append("lean: not measured yet")
 
 
 def at(line, s):                                           # c of a front or back line at s
@@ -31,6 +32,7 @@ for B in O["blocks"]:
     side, ids, walls = B["side"], B["buildings"], B["walls"]; name = f"{side} {ids[0]} to {ids[-1]}"
     if any((side, i) not in L or L[side, i]["what"] == "gap" for i in ids): bad.append(f"{name}: a number that isn't a building in buildings_read.json"); continue
     if len(walls) != len(ids) + 1: bad.append(f"{name}: {len(ids)} buildings need {len(ids) + 1} walls, there are {len(walls)}"); continue
+    if not B["front"] or not B["back"]: todo.append(f"{name}: front and back line not read yet"); continue
     if any(w is None for w in walls): todo.append(f"{name}: {sum(w is None for w in walls)} walls not read yet"); continue
     walls = [w if isinstance(w, list) else [w, w] for w in walls]
     inner = [abs(w[0] - L[side, i]["from_m"]) for w, i in zip(walls[1:-1], ids[1:])]
@@ -72,6 +74,7 @@ for n, q in enumerate(out):
     for r in out[n + 1:]:
         if q["p"].intersection(r["p"]).area > .5: bad.append(f"{t}: overlaps {r['side']} {r['order']} by {q['p'].intersection(r['p']).area:.0f} m2")
     for p, w in osm:
+        if w != b["osm_way"] and q["p"].intersection(p).area > .7 * q["p"].union(p).area: continue      # this outline itself, already uploaded
         if w != b["osm_way"] and q["p"].intersection(p).area > .5: bad.append(f"{t}: overlaps OSM building {w} by {q['p'].intersection(p).area:.0f} m2")
     for l, h, w in road:
         d = l.distance(q["p"]) - h

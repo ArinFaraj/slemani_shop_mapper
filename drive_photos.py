@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The side-facing photos of one road section with Mapillary's camera positions, for a picture of the whole street front (playbook/front-picture.md).
   python3 front_photos.py 198 drive [day ...]      runs as the job "front photos" with "198 drive"; needs MLY_TOKEN
-Writes photos/<id>.jpg (2048 px) and photos/views.json. The job saves them on the branch "photos". Without a day: for each side the day that shows most of it."""
+Writes photos/<id>.jpg (2048 px) and photos/views.json. The job saves them on the branch "photos". Without a day: for each side the day that shows most of it, and another one if that has a gap."""
 import collections, datetime as dt, json, os, sys, time, urllib.request
 import numpy as np
 from shapely.geometry import Point
@@ -25,7 +25,14 @@ C = collections.Counter();
 for side in ("left", "right"):
     for d in {v["day"] for v in V}: C[side, d] = len({int(v["s"] // 10) for v in V if v["side"] == side and v["day"] == d})
 print("10 m stretches seen, of", int(line.length // 10) + 1); [print("  ", k, n) for k, n in C.most_common(14)]
-take = {side: days_wanted or [max((n, d) for (s, d), n in C.items() if s == side)[1]] for side in ("left", "right")}; V = [v for v in V if v["day"] in take[v["side"]]]; print("taken:", take, len(V), "photos")
+def pick(side):                                            # the day that shows most, and up to two more if each fills at least 30 m that are still missing
+    seen, days, have = {}, [], set(); [seen.setdefault(v["day"], set()).add(int(v["s"] // 10)) for v in V if v["side"] == side and 0 <= v["s"] <= line.length]
+    while seen and len(days) < 3:
+        n, d = max((len(q - have), d) for d, q in seen.items())
+        if days and n < 3: break
+        days.append(d); have |= seen.pop(d)
+    return days
+take = {side: days_wanted or pick(side) for side in ("left", "right")}; V = [v for v in V if v["day"] in take[v["side"]]]; print("taken:", take, len(V), "photos")
 os.makedirs("photos", exist_ok=True)
 def one(v):
     for k in range(5):

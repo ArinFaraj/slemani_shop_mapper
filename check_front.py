@@ -26,7 +26,8 @@ for side in ("left", "right"):
         if f["properties"]["side"] != side: continue
         s = [G.sc(xy(*p))[1] for p in f["geometry"]["coordinates"][0]]; a, b = max(0, min(s)), min(G.L, max(s)); e = empty[int(a * J["px"]):int(b * J["px"])]
         if len(e) and e.mean() > .1: holes.append(f"{f['properties']['id']} ({e.mean():.0%})")
-    if holes: say("WRONG", side, "no photo in front of", ", ".join(holes))
+    told = open(D + "front_report.md", encoding="utf8").read() if os.path.exists(D + "front_report.md") else ""
+    for h in holes: say("LOOK" if re.search(r"\b" + h.split()[0] + r"\b", told) else "WRONG", side, "no photo in front of", h, "- no photo of that spot? Then name the building in front_report.md, under weak places")
     P = sorted(PIN.get(side, []), key=lambda p: p[1])
     if any(a[0] >= b[0] for a, b in zip(P, P[1:])): say("WRONG", side, "the pins cross each other")
     for a, b in zip(P, P[1:]):

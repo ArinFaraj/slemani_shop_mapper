@@ -8,3 +8,6 @@ strip/*.png
 strip/unlabelled*.jpg
 previews/
 *.state
+section_s*.zip
+front_s*.zip
+satellite_own.md

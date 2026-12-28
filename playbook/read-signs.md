@@ -18,7 +18,7 @@ Replace `198` with the number of your section everywhere.
 - Take one sheet at a time, zoom in on each cut-out, and save after every sheet.
 
 **Check:** `python3 check_reading.py s198` has to end with "the file is complete".
-**Hand in:** a branch `s198-signs` and a pull request into `tools`. If you can't push, give the file to the person you work for.
+**Save:** as `next_step.py` says.
 
 **Learned from the first section (Gemini, 26 Dec 2026):**
 - Also look at the picture around the sign. Neighbouring shops without a cut-out of their own were missed. List them at the end of your answer with the number of the picture.

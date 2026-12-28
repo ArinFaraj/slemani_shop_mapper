@@ -2,13 +2,21 @@
 
 This project maps the shops of Slemani (Sulaymaniyah) in OpenStreetMap from street photos. You prepare data. People check it and upload it.
 
+## "Prepare section 205: do the next step"
+If that is what you were asked, this is all you need:
+1. Get the branch `tools` of the person's copy (or of this repo) and run `bash setup.sh`, then `python3 next_step.py 205`. If the person attached `section_s205.zip` from an earlier chat: `python3 next_step.py 205 <that file>`.
+2. It names one step and one page. Read that page and do **only that step**, until its check passes. If you can't (no pictures, no browser, no Python), say which of them is missing and stop.
+3. Run `next_step.py` again and save the work the way it says under SAVE. A new chat knows only what was saved.
+4. Tell the person in two or three sentences what you did and what you weren't sure about, and that the next step needs **a new chat with the same sentence**. Then stop.
+
+## Any other task
 1. Read the page of the road you were given in `roads/`, do only the task you were asked for, then stop.
 2. The full method is in `.claude/skills/map-a-road/SKILL.md` and `playbook/`. It was written for Claude but holds for you too. Read only the page for your step.
 
 ## Never
 - Never upload to OpenStreetMap or log in there.
 - Never ask for a token or password, never write one into a file, and never print one.
-- Never push to `main` or `tools`. Make your own branch and open a pull request into the branch you started from. If you can't open one, push the branch and say its name.
+- Never push to `main` or `tools` of `rawazrauf/slemani_shop_mapper`. In a person's own copy (fork), its branch `tools` is the place to save. Without a copy, make your own branch and open a pull request into the branch you started from. If you can't open one, push the branch and say its name.
 - Never change `.github/`, `*.html`, `*.js`, or files of another road. Only a page in `tasks/` can ask for a new file of that kind, and it names the file.
 - Never invent anything. A name, letter or digit you can't read stays empty and is marked as not sure. A gap is fine, a wrong name is not.
 - Never copy from Google Maps or any other map or website, and don't search the web for the shops. Use only the pictures in this repo. One exception: for `playbook/draw-buildings.md` you read the satellite picture in OpenStreetMap's own editor, through the links in `satellite.md`.
