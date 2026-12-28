@@ -5,9 +5,11 @@ Gemini audited both branches (`main` 792df05, `tools` 69cbc59) as an outsider. C
 **Hand in** one patch per batch: `git diff > batch1.patch`, made against the newest `main` (batch 2 also touches `tools`: a second patch for that), plus the output of the tests. A person or another AI reads every line before it goes live, because these pages hold people's OpenStreetMap logins. So keep patches small, change nothing that isn't listed, and don't reformat.
 
 ## Batch 1: before other mappers use the site (`main`)
+**Written by Gemini and checked on 28 December: pull request 4.** The tests are on the branch `batch1-tests` until it is merged.
+
 1. **`claim.html` says nobody can start** (audit 3). Split `OPEN` into preparing (stays closed) and mapping (open). A section marked "To map" gets its "Map it" button. New note on closed ones: "Preparing opens when Galawezh, the second street, is done." On "To map" and "Done", link to `section.html?s=s<id>` if `sections/s<id>.geojson` exists. Red and amber sections also invite street photographers: `CONTRIBUTING.md#1-street-photographers`.
 2. **`section.html` sends people to "the Road 39 page" to log in** (audit 9). Give it its own login: same client id, the login still returns to `index.html`, which finishes it and goes back. `ssm_back` in `index.html` may only accept `buildings.html` or `^section\.html\?s=s\d{3}$`, nothing else, or the login could be sent to a foreign page. The header link becomes "Sections" (`claim.html`).
-3. **The changeset always names Mapbox** (audit 6). `source` and `imagery_used` in `section.html` name the satellite pictures that were really shown while the mapper worked, Mapbox, Bing or both.
+3. **The changeset always names Mapbox** (audit 6). `imagery_used` in `section.html` names the satellite pictures that were really shown while the mapper worked, Mapbox, Bing or both. `source` always keeps Mapbox, because the outlines were read off it. (This page first asked for the same change in both; that was Claude's mistake.)
 4. **Tests:** extend `tests/section_page.py` (tools) for 2 and 3. `tests/claim.py` can't run, it needs a file that isn't in the repo; write a small one that stands alone, with pretended GitHub answers for a free, a prepared and a finished section.
 
 ## Batch 2: before preparers start

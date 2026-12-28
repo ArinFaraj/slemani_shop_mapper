@@ -32,7 +32,7 @@ class Osm:
         return r.fulfill(body="")
 ok = lambda n, c, d="": (print("ok  " if c else "FAIL", n, d), bad.append(n) if not c else None); bad = []; outside = set()
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome") or None, args=["--no-sandbox"])
     def page(osm, token=True, size=(1180, 820), mobile=False):
         c = b.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True, is_mobile=mobile)
         def route(r):
@@ -81,16 +81,78 @@ with sync_playwright() as p:
     o = Osm(); g = page(o); ready(g, ["R5"]); g.click("#bUp"); g.wait_for_selector("#dlg[open]"); o.add(F["R5"]["geometry"]["coordinates"][0][:-1], {"building": "yes"}); g.click("[data-ok]"); g.wait_for_timeout(500); ok("mapped by somebody else meanwhile: nothing sent", not any(m != "GET" for m, _ in o.log), g.inner_text("#toast")[:60]); g.context.close()
     # bad shapes
     o = Osm(); g = page(o); g.evaluate("(()=>{const b=B.find(b=>b.id==='L18');[b.pts[1],b.pts[2]]=[b.pts[2],b.pts[1]];const c=B.find(b=>b.id==='L13');c.pts=c.pts.map(()=>c.pts[0])})()"); ready(g, ["L18", "L13"]); g.click("#bUp"); g.wait_for_selector("#dlg[open]"); t = g.inner_text("#dlg"); ok("crossed and tiny outlines are stopped", "crosses itself" in t and "tiny" in t and not any(m != "GET" for m, _ in o.log)); g.context.close()
-    for mode, words in (("401", "Log in on the Road 39 page first"), ("drop", "Look at your OSM history first")):
+    for mode, words in (("401", "Log in to OpenStreetMap"), ("drop", "Look at your OSM history first")):
         o = Osm(); o.mode = mode; g = page(o); ready(g, ["R5"]); send(g); ok(f"{mode}", words in g.inner_text("body") and g.evaluate("B.find(b=>b.id==='R5').st") == "q"); g.context.close()
-    o = Osm(); g = page(o, token=False); ready(g, ["R5"]); k = len(o.log); g.click("#bUp"); g.wait_for_timeout(200); ok("no token: no request", len(o.log) == k and "Log in on the Road 39 page first" in g.inner_text("#dlg")); g.context.close()
+    o = Osm(); g = page(o, token=False); ready(g, ["R5"]); k = len(o.log); g.click("#bUp"); g.wait_for_timeout(200); ok("no token: no request", len(o.log) == k and "Log in to OpenStreetMap" in g.inner_text("#dlg")); g.context.close()
     # a corrected file replaces what the browser kept, except for buildings that are in OSM
     o = Osm(); g = page(o); g.evaluate("(()=>{const k='ssm_section_'+sid,s=()=>{save();const d=JSON.parse(localStorage[k]);d.b.L4.src='old';d.b.L4.st='q';d.b.L5.src='old';d.b.L5.st='up';localStorage[k]=JSON.stringify(d)};s()})()"); g.reload(); g.wait_for_function("B.length>0"); ok("corrected outlines come through", g.evaluate("[B.find(b=>b.id==='L4').st,B.find(b=>b.id==='L5').st].join()") == ",up")
     g.evaluate("select(B.find(b=>b.id==='R20'))"); g.wait_for_timeout(500); g.click("[data-pi='1']"); ok("the photo shown is the one for OSM", g.evaluate("B.find(b=>b.id==='R20').ph") == F["R20"]["properties"]["photos"][1]); g.click('#turn [data-s="left"]'); g.wait_for_timeout(300); ok("the other side", g.evaluate("fside") == "left" and g.evaluate("[...document.querySelectorAll('#long img')].length") >= 7); g.evaluate("document.querySelector('#roll').scrollLeft=fx(145)-300"); g.wait_for_timeout(600); g.click(".fb[aria-label='Building L6']"); g.wait_for_timeout(900); ok("tapping a front selects the building", g.evaluate("sel.id") == "L6" and g.evaluate("[...document.querySelectorAll('#long img')].filter(i=>i.naturalWidth).length") >= 2); e1 = g.errs; g.screenshot(path="/tmp/s198/page_ipad.png"); g.context.close()
     o = Osm(); g = page(o, size=(390, 844)); ok("the first view shows them all", g.evaluate("B.every(b=>displayRing(b).every(p=>map.getBounds().contains(p)))")); w = g.evaluate("document.documentElement.scrollWidth"); g.evaluate("select(B.find(b=>b.id==='R20'))"); g.wait_for_timeout(600); m = g.query_selector("#map").bounding_box(); ok("phone width", w <= 390 and g.evaluate("document.documentElement.scrollWidth") <= 390 and m["height"] > 150, f"map {m['height']:.0f} px high"); g.screenshot(path="/tmp/s198/page_phone.png"); ok("no errors on the page", not (e1 + g.errs), str((e1 + g.errs)[:2]))
+    # Batch 1: header link, section.html OAuth login, index.html ssm_back guard, and changeset imagery tags
+    PNG1 = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82"
+    cs_tags = lambda xml: {e.get("k"): e.get("v") for e in ET.fromstring(xml)[0].findall("tag")}
+    # 1) Header link -> claim.html ("Sections") and login button starts OAuth PKCE with ssm_back=section.html?s=s198
+    o = Osm(); g = page(o, token=False); nav = []
+    ok("header links to Sections (claim.html)", g.locator("header a.b").get_attribute("href") == "claim.html" and g.locator("header a.b").inner_text().strip() == "Sections")
+    g.context.route("https://www.openstreetmap.org/oauth2/authorize*", lambda r: (nav.append(r.request.url), r.fulfill(status=200, body="ok")))
+    g.evaluate("seenBg.add('Mapbox')"); g.click("#login"); g.wait_for_timeout(300)
+    ok("section.html starts OAuth PKCE login", bool(nav) and "client_id=bfCqNr48E8APgZhYCj-9O3NfYHIovJUkEqurj-LnWso" in nav[0] and "code_challenge_method=S256" in nav[0], nav[0][:80] if nav else "none")
+    g.goto(URL); g.wait_for_function("B.length>0")
+    back_set = g.evaluate("sessionStorage.getItem('ssm_back')")
+    pk_set = g.evaluate("sessionStorage.getItem('ssm_pkce')")
+    ok("what was seen before the login still counts", g.evaluate("seenBg.has('Mapbox')") and g.evaluate("sessionStorage.getItem('ssm_seen')") is None)
+    ok("ssm_back and ssm_pkce saved for section", back_set == f"section.html?s={SID}" and bool(pk_set), str(back_set))
+    # 2) index.html finishes login and returns to valid ssm_back, rejects foreign/bad ssm_back
+    c2 = b.new_context(viewport={"width": 1180, "height": 820})
+    def route_idx(r):
+        u = r.request.url; h = u.split("/")[2]
+        if h.startswith("127.0.0.1"): return r.continue_()
+        if "leaflet@1.9.4" in u: return r.fulfill(path="/tmp/leaf/package/dist/" + u.split("/dist/")[1])
+        if u == "https://www.openstreetmap.org/oauth2/token": return r.fulfill(json={"access_token": "tok_new"})
+        if h == "api.openstreetmap.org": return r.fulfill(json={"elements": [], "permissions": ["allow_write_api"]})
+        return r.abort()
+    c2.route("**/*", route_idx); g2 = c2.new_page()
+    g2.goto(f"http://127.0.0.1:{srv.server_port}/index.html"); g2.wait_for_timeout(200)
+    g2.evaluate(f"sessionStorage.setItem('ssm_pkce', JSON.stringify({{verifier:'v',state:'st1'}})); sessionStorage.setItem('ssm_back', 'section.html?s={SID}');")
+    g2.goto(f"http://127.0.0.1:{srv.server_port}/index.html?code=c1&state=st1"); g2.wait_for_url(f"**/section.html?s={SID}", timeout=5000)
+    ok("index.html returns to valid section ssm_back", g2.url.endswith(f"/section.html?s={SID}") and g2.evaluate("JSON.parse(localStorage.getItem('ssm_osm_token'))") == "tok_new")
+    bad_backs = ["https://evil.example/", "//evil.example/x", "section.html?s=s198&x=1", "section.html?s=../evil"]
+    bad_ok = True
+    for bb in bad_backs:
+        g2.goto(f"http://127.0.0.1:{srv.server_port}/index.html"); g2.wait_for_timeout(150)
+        g2.evaluate("([bb])=>{sessionStorage.setItem('ssm_pkce',JSON.stringify({verifier:'v',state:'st2'}));sessionStorage.setItem('ssm_back',bb)}", [bb])
+        g2.goto(f"http://127.0.0.1:{srv.server_port}/index.html?code=c2&state=st2"); g2.wait_for_timeout(300)
+        if not g2.url.endswith("/index.html"): bad_ok = False
+    ok("index.html rejects foreign or bad ssm_back", bad_ok)
+    c2.close(); g.context.close()
+    # 3) Changeset imagery tags: Bing only, Mapbox only, both, and Mapbox-fallback-to-Bing
+    o = Osm(); g = page(o); ready(g, ["R5"]); send(g); tg = cs_tags(o.cs)
+    ok("imagery tags: Bing only", tg["source"] == "Mapillary;Mapbox Satellite;Bing Maps Aerial" and tg["imagery_used"] == "Bing Maps Aerial;Mapillary Images", f"{tg['source']} | {tg['imagery_used']}")
+    g.context.close()
+    def page_mbx(osm, serve_tiles=True):
+        c = b.new_context(viewport={"width": 1180, "height": 820})
+        def route_m(r):
+            u = r.request.url; h = u.split("/")[2]
+            if h.startswith("127.0.0.1"): return r.continue_()
+            if h == "api.openstreetmap.org": return osm.handle(r)
+            if "leaflet@1.9.4" in u: return r.fulfill(path="/tmp/leaf/package/dist/" + u.split("/dist/")[1])
+            if h == "api.mapbox.com" and serve_tiles: return r.fulfill(status=200, content_type="image/png", body=PNG1)
+            return r.abort()
+        c.route("**/*", route_m); pg = c.new_page()
+        c.add_init_script('try{localStorage.setItem("ssm_osm_token",JSON.stringify("pretend"));localStorage.setItem("ssm_mapbox",JSON.stringify("pk.test.tok"));localStorage.setItem("ssm_bbg",JSON.stringify("Mapbox"))}catch(e){}')
+        pg.goto(URL); pg.wait_for_function("B.length>0"); pg.wait_for_timeout(400); return pg
+    o = Osm(); g = page_mbx(o, serve_tiles=True); ready(g, ["R5"]); send(g); tg = cs_tags(o.cs)
+    ok("imagery tags: Mapbox only", tg["source"] == "Mapillary;Mapbox Satellite" and tg["imagery_used"] == "Mapbox Satellite;Mapillary Images", f"{tg['source']} | {tg['imagery_used']}")
+    g.context.close()
+    o = Osm(); g = page_mbx(o, serve_tiles=True); g.click("#bB"); g.wait_for_timeout(200); ready(g, ["R5"]); send(g); tg = cs_tags(o.cs)
+    ok("imagery tags: Mapbox and Bing", tg["source"] == "Mapillary;Mapbox Satellite;Bing Maps Aerial" and tg["imagery_used"] == "Mapbox Satellite;Bing Maps Aerial;Mapillary Images", f"{tg['source']} | {tg['imagery_used']}")
+    g.context.close()
+    o = Osm(); g = page_mbx(o, serve_tiles=False); g.wait_for_timeout(500); ready(g, ["R5"]); send(g); tg = cs_tags(o.cs)
+    ok("imagery tags: Mapbox fallback credits Bing only", tg["source"] == "Mapillary;Mapbox Satellite;Bing Maps Aerial" and tg["imagery_used"] == "Bing Maps Aerial;Mapillary Images", f"{tg['source']} | {tg['imagery_used']}")
+    g.context.close()
     b.close()
     # boxes and picture to the same scale, also where a scrollbar takes room (desktop); phones and tablets lay it over the picture
     SC = "(()=>{const F=FR[fside],i=document.querySelectorAll('#long img')[3];return [$('roll').offsetHeight-$('roll').clientHeight,(parseFloat(i.style.left)/(3*F.tile*fscale())-1)*F.w/F.px]})()"
     for name, kw, size, mob in (("desktop", {"ignore_default_args": ["--hide-scrollbars"]}, (1180, 820), False), ("iPad size", {}, (1180, 820), True), ("iPhone size", {}, (390, 844), True)):
-        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"], **kw); g = page(Osm(), size=size, mobile=mob); bar, off = g.evaluate(SC); ok(f"boxes on their fronts, {name}", abs(off) < .5, f"scrollbar {bar:.0f} px, {off:.1f} m off at the far end"); g.screenshot(path=f"/tmp/s198/front_{name[:4]}.png"); b.close()
+        b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome") or None, args=["--no-sandbox"], **kw); g = page(Osm(), size=size, mobile=mob); bar, off = g.evaluate(SC); ok(f"boxes on their fronts, {name}", abs(off) < .5, f"scrollbar {bar:.0f} px, {off:.1f} m off at the far end"); g.screenshot(path=f"/tmp/s198/front_{name[:4]}.png"); b.close()
 print("addresses asked besides OSM:", sorted(outside)); print("RESULT:", f"{len(bad)} failed: {bad}" if bad else "all good")
