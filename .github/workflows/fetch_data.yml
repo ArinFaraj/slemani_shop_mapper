@@ -65,16 +65,17 @@ jobs:
             "front photos") pip install -q mapbox-vector-tile pillow numpy scipy shapely && python3 front_photos.py $SEQ ;;
             "sign crops") pip install -q pillow && python3 sign_crops.py ;;
             "street signs") pip install -q mapbox-vector-tile pillow && python3 street_signs.py ${SEQ:+along $SEQ} $BOX ;;
-            "whole city") pip install -q mapbox-vector-tile numpy scipy && python3 city_scan.py && python3 plan_roads.py | tee data/roads_ranked.txt && python3 side_gaps.py ;;
+            "whole city") pip install -q mapbox-vector-tile numpy scipy && python3 city_scan.py && python3 plan_roads.py | tee data/roads_ranked.txt && python3 side_gaps.py && mkdir -p city-images && gzip -c /tmp/city_images.json > city-images/city_images.json.gz ;;
           esac
       - name: What came out
-        run: git add -A -n . | head -20; git diff --stat | tail -8; du -sh photos playback 2>/dev/null || true
+        run: git add -A -n . | head -20; git diff --stat | tail -8; du -sh photos playback city-images 2>/dev/null || true
       - name: Save
         if: ${{ inputs.save }}
         run: |
           for b in photos playback previews signs; do
             if [ -d $b ]; then cd $b; git init -q -b $b; git add .; git commit -qm "Photos (Mapillary, CC BY-SA)"; git push -qf "$REPO" $b; exit 0; fi
           done
+          if [ -d city-images ]; then (cd city-images; git init -q -b city-images; git add .; git commit -qm "City photos list (Mapillary, CC BY-SA)"; git push -qf "$REPO" city-images); fi
           git add data
           git diff --cached --quiet && { echo "Nothing new"; exit 0; }
           git commit -qm "Fetched: $TASK"; git pull -q --rebase; git push -q origin HEAD:tools

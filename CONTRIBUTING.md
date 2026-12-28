@@ -44,7 +44,7 @@ Every shop street is cut into numbered sections: both sides of the street, 500 m
 3. **Add your own free Mapillary token** to your copy: Settings, Secrets and variables, Actions, New repository secret, name `MLY_TOKEN`. Never put it in a file, an issue or a chat.
 4. **Give it to your AI:** "In my copy of slemani_shop_mapper, read `AGENTS.md` on the `tools` branch and prepare section *(number)*."
 5. **Look at the result yourself.** Compare the outlines and names with the photos, and have mistakes corrected. Mark what you're not sure about, so the mapper looks there first.
-6. **Send two pull requests,** one to `main` (the road's pages) and one to `tools` (its data and lists). For `main`, change only `roads.js`, your folder `roads/<id>/` and new files in `photos/`. A check runs by itself.
+6. **Send two pull requests,** one to `main` (the road's pages) and one to `tools` (its data and lists). For `main`, buildings and the street picture go into `sections/<id>.geojson` and `sections/<id>/` (opened in `section.html`), and shops go into `roads.js`, `roads/<id>/` (with the section id as road id, e.g. `s198`) and new files in `photos/`. Don't touch `sections.json` or any code. A check runs by itself.
 
 ## 3. Mappers
 You get a section where the outlines, names, types and floors are already filled in, next to the photos and the satellite picture.
