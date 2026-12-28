@@ -412,14 +412,14 @@
   "from": "west"
  },
  "remarks": {
-  "L5": "7-floor tower not on the satellite picture yet; footprint estimated from left 4 and the gap before side street 142-82.",
+  "L5": "7-floor tower not on the satellite picture yet; footprint estimated from L4 and the gap before side street 142-82.",
   "L8": "6-floor building shell under construction; empty ground on the satellite picture, so east wall and depth are estimated."
  },
  "open": [
-  "OSM way 1564081818 (Zirak Decor, drawn on 1 Oct 2026 by another mapper) lies at -5 to 3 m, on right 1 and 2. The satellite picture and the photos show Zirak Decor at about 8 to 28 m (right 3). Move it there in iD before uploading right 1 to 3; then right 3 isn't needed as a new building.",
-  "OSM way 895224010 (left 4) has 7 floors in OSM. The photos show 3; the 7-floor tower is left 5, which OSM doesn't have.",
-  "OSM side streets 142-80 (way 302959884) and 142-78 (way 302959886) are drawn ~4-5 m east of their actual positions on the Mapbox satellite picture, so they cut through left 10 (Linz Hotel) and left 14.",
-  "OSM side street 126-58 (way 455747373) runs along the wall of right 9, about 3 m east of the middle of its asphalt."
+  "OSM way 1564081818 (Zirak Decor, drawn on 1 Oct 2026 by another mapper) lies at -5 to 3 m, on R1 and R2. The satellite picture and the photos show Zirak Decor at about 8 to 28 m (R3). Move it there in iD before uploading R1 to R3; then R3 isn't needed as a new building.",
+  "OSM way 895224010 (L4) has 7 floors in OSM. The photos show 3; the 7-floor tower is L5, which OSM doesn't have.",
+  "OSM side streets 142-80 (way 302959884) and 142-78 (way 302959886) are drawn ~4-5 m east of their actual positions on the Mapbox satellite picture, so they cut through L10 (Linz Hotel) and L14.",
+  "OSM side street 126-58 (way 455747373) runs along the wall of R9, about 3 m east of the middle of its asphalt."
  ],
  "wrong_osm": [
   1564081818,

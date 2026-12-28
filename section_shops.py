@@ -25,9 +25,9 @@ def draft():
     def place(b, along):                                   # the same share of the way along the front as in the list, 2 m inside; the next one on the same spot goes further in
         home = DRAWN.get(f"{b['side'][0].upper()}{b['order']}") or OSM.get(b["osm_way"]); f = min(.92, max(.08, (along - b["from_m"]) / (b["to_m"] - b["from_m"])))
         if home:
-            c = [G.sc(p) for p in home[0].exterior.coords]; a, z = min(q[1] for q in c), max(q[1] for q in c)
+            c = [G.sc(p)[1:] for p in list(home[0].exterior.coords)[:-1]]; front = min(((p, q) for p, q in zip(c, c[1:] + c[:1]) if abs(p[0] - q[0]) > 3), key=lambda e: e[0][1] + e[1][1], default=(min(c), max(c))); a, z = sorted((front[0][0], front[1][0]))      # its edge at the road: a slanting building reaches further along at the back
             if a < 0 or z > G.L: a, z = max(a, b["from_m"] - 5), min(z, b["to_m"] + 5)           # a long building that goes on past the section
-            s = a + f * (z - a) if z > a else (min(q[1] for q in c) + max(q[1] for q in c)) / 2; inside = [q / 2 for q in range(0, 240) if home[0].contains(Point(G.out(b["side"], s, q / 2)))]
+            s = a + f * (z - a) if z > a else (front[0][0] + front[1][0]) / 2; inside = [q / 2 for q in range(0, 240) if home[0].contains(Point(G.out(b["side"], s, q / 2)))]
             p = [G.out(b["side"], s, q) for q in inside if q >= inside[0] + 2 and home[0].buffer(-.5).contains(Point(G.out(b["side"], s, q)))]
             p = next((q for q in p if all(math.dist(q, t) > 1.8 for t in taken)), None) or home[0].representative_point().coords[0]
         else: p = G.out(b["side"], along, 25)
@@ -79,6 +79,9 @@ def check():
         for q in filter(None, (q.strip() for q in s["phone"].split(";"))):
             if not re.fullmatch(r"0\d{3} \d{3} \d{4}|0\d{2} \d{3} \d{4}|\d{4}", q): l(f"unusual phone number {q}")
         if s["existing_node"] and not any(o["id"] == s["existing_node"] for o in POI): l(f"the older point {s['existing_node']} isn't in OSM any more")
+        for w in E:                                        # shops that OSM has on a building outline
+            u = w.get("tags", {})
+            if w["type"] == "way" and w["id"] in OSM and any(k in u for k in MAIN) and str(w["id"]) not in s.get("ask", "") and OSM[w["id"]][0].distance(Point(p)) < 25 and (OSM[w["id"]][0].contains(Point(p)) or alike(u, s)): b(f"OSM has {u.get('name', 'a place')} ({' '.join(k + '=' + u[k] for k in MAIN if k in u)}) on the outline way {w['id']}. The same place? Ask the mapper in ask, with that number")
         near = [o for o in POI if o["id"] != s["existing_node"] and not any(q.get("existing_node") == o["id"] for q in S) and math.dist(o["xy"], p) < 25 and (math.dist(o["xy"], p) < 8 or alike(o["t"], s))]
         for o in near: l(f"OSM has {o['t'].get('name') or o['t'].get('name:en') or 'a place without a name'} ({' '.join(k + '=' + o['t'][k] for k in MAIN if k in o['t'])}, point {o['id']}) {math.dist(o['xy'], p):.0f} m away. The same place? Then put its number in existing_node")
     V = [s for s in S if s.get("id") in P]

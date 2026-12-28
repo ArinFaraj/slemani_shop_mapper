@@ -34,3 +34,5 @@ The check lists points close by. Only if it's plainly the same place, put its nu
 
 ## Check
 `python3 section_shops.py check s198` has to end with "the list is complete". Every `LOOK` line needs a look, not always a change.
+
+**Learned from section 291 (Gemini, 29 Dec 2026):** the missed-shop search, the phone numbers and the dates were right. Look twice at words such as ئاپارتمانی (apartments) and کۆمپانیای (company): the end looks the same on a blurred sign, and one is the motel's own board, the other a shop. A type is never guessed from such a word alone.
