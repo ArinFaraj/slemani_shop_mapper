@@ -30,6 +30,13 @@ Jobs "osm shops and streets", "shop signs", "front photos" (also with `198 drive
 4. Outlines: done for section 198, `data/s198/outlines.geojson` (`playbook/draw-buildings.md`). Steps 1, 3 and 4 are finished; 2 and 5 are next.
 5. The page to check and upload them: **live**, `section.html?s=s198`, for every section. Written by Gemini, read, extended and tested by Claude on 27 Dec 2026. The picture of both street fronts is made (`data/s198/front/`, `playbook/front-picture.md`). Gemini made its own on the branch `gemini-fronts` without seeing ours. Judged on 27 Dec: about as good as Claude's; the version in use is Gemini's with corrections (`pins.json`, `front_report.md`). It's on the live page since 27 Dec, 11:35. The boxes also line up in desktop browsers since 14:40. It moved one wall, right 20|21 to 307.8 m. (Left 15|16 was moved too, by mistake, and put back.) Then it's the mapper's turn; after the upload, compare what's in OSM with `outlines.geojson`.
 
+## Sections prepared by others (28 Dec 2026)
+- **One sentence** for the preparer: "Prepare section 291: do the next step." `next_step.py` looks at the files, runs the checks and names one step and one page. Five steps, a new chat for each.
+- **The label `approved` on a claim** starts the job "Prepare a section" (`.github/workflows/prepare_section.yml` on `main`): signs, front photos, OSM and grid in about 5 minutes, then a comment with the sentence; then the drive photos (branch `photos-s291`) and the camera positions. By hand: Actions, Prepare a section, the number. `data/<id>/job.json` says whether the camera positions worked.
+- **Handed in:** a pull request into `tools` with files of one section only (`check_road.py` refuses anything else), or a zip on the claim: `python3 next_step.py 291 section_s291.zip`. Read `stuck.md`, `front_report.md` and `shops_report.md` first. After merging: `python3 publish_section.py s291`, commit `sections/` on `main`, label `prepared`. When the section is finished, delete the branch `photos-<id>`; it's big.
+- The outlines and points overlap nothing only as long as OSM hasn't changed. Fetch OSM again before a mapper uploads.
+- **Tried on section 291** (212 m) with made-up readings, not with an AI doing the reading. Its right side has no photos from 140 to 200 m on 15 October; since then the job adds a second day.
+
 ## Traps we fell into
 - Mapillary gives two camera directions. `compass_angle` is the car's and wrong for side windows; use `computed_compass_angle`.
 - Signs within 6 m share one cut-out number, but only the largest was read. The others are the thin white boxes in the front photos, and some of them are shops of their own.
