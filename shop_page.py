@@ -18,11 +18,8 @@ def nums(note):
             found += range(int(a), int(b or a) + 1)
     return [n for n in dict.fromkeys(found) if n in signs]
 
-# what is still open for Rawaz to decide (START-HERE.md, 28 Dec)
-ASK = {"s198_R01": "Check one letter: شاڕێی or شارێی?", "s198_L17": "Check one letter: رێبین or ڕێبین?",
-       "s198_L15": "Are دبي كافي and Dubai Café one business?"}
 for s in shops:
-    s["signs"] = nums(s.get("note", ""))
+    s["signs"] = [n for n in s["signs"] if n in signs] if "signs" in s else nums(s.get("note", ""))
     for n in s["signs"]:
         p = f"{out}/signs/{n}.webp"
         if not os.path.exists(p):
@@ -31,11 +28,11 @@ for s in shops:
             x, y = (j % 4) * (W + 6), (j // 4) * (H + 6)
             sh.crop((x, y + 26, x + W, y + H)).save(p, quality=72)
     why = []
-    if s["id"] in ASK: why.append(ASK[s["id"]])
+    if s.get("ask"): why.append(s["ask"])          # a question for the mapper, from shops_checked.json
     if s["tag"] == "shop=yes": why.append("The kind of shop isn't known. Choose it if you know it.")
     if not s["sure"]: why.append("Marked as not certain. Compare with the photo.")
     if not s["name"]: why.append("No name on the sign; it goes up without one.")
-    s["why"] = " ".join(why)
+    s["why"] = " ".join(why); s.pop("ask", None)
     s["note"] = s.get("note", "").replace("Claude: ", "")
 json.dump(shops, open(f"{out}/shops.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(len(shops), "shops,", sum(bool(s["signs"]) for s in shops), "with cut-outs,", len(os.listdir(f"{out}/signs")), "cut-outs,", sum(bool(s["why"]) for s in shops), "to look at")

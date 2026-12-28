@@ -12,7 +12,7 @@ One long picture per side, to scale, 30 pixels per metre, lined up with the map.
 | `data/s198/cameras.json` | where each photo was taken and which way it looks (COLMAP) |
 | `data/s198/outlines.geojson` | the buildings, read off the satellite picture |
 | `data/s198/buildings_read.json` | names, floors and colours of the buildings, to recognise them |
-| branch `photos` | 340 photos; the script fetches them itself, 143 MB |
+| branch `photos-<section>` (section 198: `photos`) | 340 photos; the script fetches them itself, 143 MB |
 
 If `cameras.json` or the photos are missing, see "Before that" at the end.
 
@@ -88,10 +88,8 @@ Gemini and Claude each made this picture without seeing the other's. By Claude's
 - Gemini found a wall that really was wrong, and noticed that one hotel was shown twice at a join, which Claude had missed.
 - A pin also shifts everything beyond it: a building without a yellow box ended up 5 m off. That's why the white boxes are there now.
 
-## Before that: photos and cameras (GitHub jobs, only the owner of the repo can start them)
-On github.com: Actions, Fetch data, Run workflow, task "front photos", and in the last box:
-1. `198 drive 2026-10-15`: the side-facing photos of that day go to the branch `photos`, which holds one section at a time. Name the day: the newest one on which both sides were driven in the lane **far** from the buildings. From the near lane tall buildings are cut off.
-2. `198 solve` (about 25 minutes): works out the camera positions and saves `data/s198/cameras.json`. Solving again cuts the pieces differently, so old pins are then void.
+## Before that: photos and cameras
+The job "Prepare a section" fetches the photos (branch `photos-s205`) and works out the camera positions (`cameras.json`, 25 minutes or more) by itself when a claim is approved. It takes, for each side, the day that shows most of it. If tall buildings are cut off, another day may be better, one driven in the lane **far** from the buildings: the owner of the repo can start "Fetch data", task "front photos", with `205 drive 2026-10-15`, then `205 solve`. Solving again cuts the pieces differently, so old pins are then void.
 
 ## After that
-Copy `data/s198/front/*` to `sections/s198/` on `main`, in a pull request. The page finds the picture by itself.
+Nothing: `publish_section.py` puts it on the site once the section is handed in.

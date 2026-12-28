@@ -29,4 +29,4 @@ Replace `198` with the number of your section everywhere. You don't draw anythin
 Take one sheet at a time and save after each. Then walk each side once more from 0 m and look for buildings you skipped or listed twice.
 
 **Check:** `python3 check_buildings.py s198` has to end with "the list is complete".
-**Hand in:** the file, or a branch `s198-buildings` with a pull request into `tools`.
+**Save:** as `next_step.py` says.
