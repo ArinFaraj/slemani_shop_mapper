@@ -1,0 +1,119 @@
+name: Prepare a section
+# Fetches everything a preparer needs for one section, so nobody but the owner needs a Mapillary token.
+# Starts by itself when a claim gets the label "approved" (only people with rights in this repo can set labels), or by hand with a number.
+# It runs the tools of the branch "tools" and saves to data/s<number>/ there and to the branch photos-s<number>. Each section has its own queue.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      section: {description: "Number of the section on the claim map, such as 205", required: true}
+      again: {description: "Fetch again, even if it's there. Old sign numbers and work on them are then void", type: boolean, default: false}
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: prepare-${{ inputs.section || format('{0}-{1}', github.event.issue.number, github.event.label.name) }}
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch' || (github.event.label.name == 'approved' && startsWith(github.event.issue.title, 'Section '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      REPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      SAVE_TO: tools
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: tools}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Which section?
+        id: s
+        env:            # what people write goes in as text only, never into a command
+          TITLE: ${{ github.event.issue.title }}
+          INPUT: ${{ inputs.section }}
+          AGAIN: ${{ inputs.again }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, re, sys
+          m = re.fullmatch(r"\s*[sS]?(\d{1,3})\s*", os.environ["INPUT"]) or re.match(r"Section (\d{3})\b", os.environ["TITLE"])
+          if not m: sys.exit("No section number")
+          no = m[1].zfill(3); print("no=" + no)
+          print("todo=" + ("no" if os.path.exists(f"data/s{no}/job.json") and os.environ["AGAIN"] != "true" else "yes"))
+          PY
+      - name: Helpers
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          cat > /tmp/save.sh <<'SH'
+          git add data; git diff --cached --quiet && exit 0
+          git commit -qm "$1"
+          for i in 1 2 3 4 5 6; do git pull -q --rebase origin "$SAVE_TO" && git push -q origin "HEAD:$SAVE_TO" && exit 0; sleep $((i * 5)); done; exit 1
+          SH
+      - name: Signs, photos of the fronts, OpenStreetMap, metre grid
+        if: steps.s.outputs.todo == 'yes'
+        env:
+          MLY_TOKEN: ${{ secrets.MLY_TOKEN }}
+          NO: ${{ steps.s.outputs.no }}
+        run: |
+          pip install -q mapbox-vector-tile pillow numpy scipy shapely
+          B=$(python3 start_section.py "$NO")
+          python3 shop_signs.py "$NO"
+          python3 front_photos.py "$NO"
+          MLY_TOKEN= BOX="$B" SEQ="s$NO" python3 fetch_osm.py
+          python3 grid.py "$NO"
+          test -s "data/s$NO/signs.json" && test -s "data/s$NO/fronts.json"
+          echo '{"picture": "working"}' > "data/s$NO/job.json"
+          bash /tmp/save.sh "Section $NO: signs, photos and map data"
+      - name: Tell the preparer
+        if: env.ISSUE != ''
+        env:
+          NO: ${{ steps.s.outputs.no }}
+          WHO: ${{ github.event.issue.user.login }}
+        run: |
+          cat > /tmp/say.md <<MD
+          Section $NO is yours, and its photos and signs are ready. You don't need a Mapillary account or a token.
+
+          1. **Make your copy** of this repo with [Fork](https://github.com/$GITHUB_REPOSITORY/fork), and untick "Copy the main branch only". You have one already? Open its branch \`tools\` and press "Sync fork".
+          2. **Start a new chat** with an AI assistant that can run code and look at pictures, and paste:
+
+          \`\`\`
+          Open https://github.com/$WHO/slemani_shop_mapper, branch tools, and read AGENTS.md. Prepare section $NO: do the next step.
+          \`\`\`
+
+          3. Look at what it made. Then **a new chat with the same sentence** for the next step, five in all. If the assistant gives you a file \`section_s$NO.zip\`, attach it to the next chat.
+
+          The last chat tells you how to hand it in. Stuck? Write it here. The camera positions for step 4 follow within about an hour.
+          MD
+          gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" -F /tmp/say.md
+      - name: The photos for the picture of the street fronts
+        id: drive
+        if: steps.s.outputs.todo == 'yes'
+        continue-on-error: true
+        env:
+          MLY_TOKEN: ${{ secrets.MLY_TOKEN }}
+          NO: ${{ steps.s.outputs.no }}
+        run: |
+          python3 front_photos.py "$NO" drive
+          rm -rf /tmp/photos /tmp/push; mv photos /tmp/photos; cp -r /tmp/photos /tmp/push; cd /tmp/push
+          git init -q -b p; git add .; git commit -qm "Photos of section $NO (Mapillary, CC BY-SA)"; git push -qf "$REPO" "p:photos-s$NO"
+      - name: Where each photo was taken
+        id: solve
+        if: steps.s.outputs.todo == 'yes' && steps.drive.outcome == 'success'
+        continue-on-error: true
+        env: {NO: "${{ steps.s.outputs.no }}"}
+        run: python3 front_photos.py "$NO" solve
+      - name: Save
+        if: steps.s.outputs.todo == 'yes'
+        env:
+          NO: ${{ steps.s.outputs.no }}
+          P: ${{ steps.solve.outcome == 'success' && 'ready' || 'failed' }}
+        run: |
+          [ "$P" = ready ] || rm -f "data/s$NO/cameras.json"
+          echo "{\"picture\": \"$P\"}" > "data/s$NO/job.json"; bash /tmp/save.sh "Section $NO: camera positions ($P)"
+          echo "Section $NO: the picture of the street fronts is $P" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Say so if it went wrong
+        if: failure() && env.ISSUE != ''
+        run: gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" -b "Fetching the photos of this section didn't work, so please wait before you start. @${GITHUB_REPOSITORY_OWNER} has to look at it."

@@ -2,7 +2,7 @@ name: Check a road
 # Runs the check of the main branch, never the one in the pull request, and only reads its files.
 on:
   pull_request_target:
-    branches: [main]
+    branches: [main, tools]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0, persist-credentials: false}
+        with: {ref: main, fetch-depth: 0, persist-credentials: false}
       - name: Read the pull request's files
-        env: {N: "${{ github.event.number }}", HEAD: "${{ github.event.pull_request.head.sha }}"}
-        run: git fetch -q origin "pull/$N/head" && python3 -I .github/check_road.py origin/main "$HEAD"
+        env: {N: "${{ github.event.number }}", HEAD: "${{ github.event.pull_request.head.sha }}", BASE: "${{ github.base_ref }}"}
+        run: git fetch -q origin "pull/$N/head" && python3 -I .github/check_road.py "origin/$BASE" "$HEAD"
