@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The numbered road sections people can claim: every shop street of the city, both sides together, cut at side streets, 500 m or less.
-  python3 sections.py <city_images.json> [today]   -> shop_mapper/sections.json
+  python3 sections.py [city_images.json[.gz]] [today]   -> shop_mapper/sections.json  (without a file, fetches the branch "city-images")
 The numbers must never change, because people claim by number. So when sections.json exists, its sections are kept and only their coverage is counted again;
 delete it only if nobody has claimed anything yet."""
 import os

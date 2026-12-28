@@ -7,9 +7,10 @@ import collections, datetime as dt, io, json, math, sys, time, urllib.request
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from shapely.geometry import LineString, Point, Polygon
+from section_geo import sec_id
 if sys.argv[2:3] in (["picture"], ["solve"]): exec(open("front_picture.py").read()); sys.exit()      # where each photo was taken, then the picture of the whole street front
 if sys.argv[2:3] == ["drive"]: exec(open("drive_photos.py").read()); sys.exit()      # the photos themselves, for a picture of the whole street front
-sys.argv = [sys.argv[0], sys.argv[1].lstrip("sS").zfill(3)]; src = open("shop_signs.py").read(); exec(src[:src.index("# 1. every store sign")])     # get, many, the section and its line
+sys.argv = [sys.argv[0], sec_id(sys.argv[1])]; src = open("shop_signs.py").read(); exec(src[:src.index("# 1. every store sign")])     # get, many, the section and its line
 exec("def outline" + src.split("def outline", 1)[1].split("many(outline", 1)[0])
 J = json.load(open(D + "/signs.json"))["fronts"]; S = [dict(id=s, no=f["no"]) for f in J for s in f["signs"]]; many(outline, S); MARK = collections.defaultdict(list)
 PH = {f["no"]: f["photo"] for f in J}; READ = {}                  # of the signs grouped under one number, only the largest in its cut-out was read

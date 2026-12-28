@@ -8,6 +8,7 @@ import mapbox_vector_tile as mvt, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.cluster.hierarchy import fcluster, linkage
 from shapely.geometry import LineString, Point
+from section_geo import sec_id
 T = os.environ["MLY_TOKEN"]; API = "https://graph.mapillary.com/"; K, M = 111320 * math.cos(math.radians(35.56)), 110950; SIDE, PER, W, H = 70, 12, 640, 560
 def get(path, **q):
     u = API + path + "?" + urllib.parse.urlencode(q); m = ""
@@ -21,9 +22,9 @@ def get(path, **q):
     return {"error": m}
 def many(f, L, n=24):
     with cf.ThreadPoolExecutor(n) as x: return list(x.map(f, L))
-no = sys.argv[1].lstrip("sS").zfill(3); subprocess.run("git fetch -q --depth 1 origin main", shell=True, check=True)
+sid = sec_id(sys.argv[1]); no = sid[1:]; subprocess.run("git fetch -q --depth 1 origin main", shell=True, check=True)
 sec = next(s for s in json.loads(subprocess.run("git show FETCH_HEAD:sections.json", shell=True, capture_output=True, check=True).stdout)["sections"] if s["id"] == no)
-line = LineString([(x * K, y * M) for y, x in sec["g"]]); D = f"data/s{no}"; os.makedirs(D + "/signs", exist_ok=True); print(f"Section {no}: {sec['en'] or sec['n'] or 'no name'}, {sec['m']} m, {sec['signs']} sign points on the claim map")
+line = LineString([(x * K, y * M) for y, x in sec["g"]]); D = f"data/{sid}"; os.makedirs(D + "/signs", exist_ok=True); print(f"Section {no}: {sec['en'] or sec['n'] or 'no name'}, {sec['m']} m, {sec['signs']} sign points on the claim map")
 # 1. every store sign on both sides
 F = {}
 for s in np.arange(0, line.length + 60, 60):

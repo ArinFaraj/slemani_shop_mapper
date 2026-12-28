@@ -4,7 +4,8 @@ import http.server, json, math, os, random, sys, threading, xml.etree.ElementTre
 from functools import partial
 from playwright.sync_api import sync_playwright
 from shapely.geometry import Polygon
-SITE = os.path.abspath("shop_mapper"); SID = sys.argv[1] if len(sys.argv) > 1 else "s198"
+sys.path.insert(0, os.path.abspath(".")); from section_geo import sec_id
+SITE = os.path.abspath("shop_mapper"); SID = sec_id(sys.argv[1]) if len(sys.argv) > 1 else "s198"
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Q, directory=SITE)); threading.Thread(target=srv.serve_forever, daemon=True).start(); URL = f"http://127.0.0.1:{srv.server_port}/section.html?s={SID}"
@@ -149,6 +150,15 @@ with sync_playwright() as p:
     g.context.close()
     o = Osm(); g = page_mbx(o, serve_tiles=False); g.wait_for_timeout(500); ready(g, ["R5"]); send(g); tg = cs_tags(o.cs)
     ok("imagery tags: Mapbox fallback credits Bing only", tg["source"] == "Mapillary;Mapbox Satellite;Bing Maps Aerial" and tg["imagery_used"] == "Bing Maps Aerial;Mapillary Images", f"{tg['source']} | {tg['imagery_used']}")
+    g.context.close()
+    # 4) Roof lean belongs to the section: Mapbox uses fc.lean; Bing has no value so draws on ground with a message
+    g = page_mbx(Osm(), serve_tiles=True)
+    m_lean = g.evaluate("({lean, hidden: $('leanNote').hidden, dis: $('vR').disabled, shift: floorShiftLL(35.579, 4, 'commercial')})")
+    dx_m = m_lean["shift"][1] * 111320 * math.cos(math.radians(35.579))
+    ok("roof lean: Mapbox uses section lean from geojson", m_lean["hidden"] and not m_lean["dis"] and abs(m_lean["shift"][0]) < 1e-9 and abs(dx_m + 4 * 0.42) < 1e-4, str(m_lean))
+    g.click("#bB"); g.wait_for_timeout(200)
+    b_lean = g.evaluate("({hidden: $('leanNote').hidden, note: $('leanNote').textContent, dis: $('vR').disabled, onG: $('vG').classList.contains('on'), same: JSON.stringify(displayRing(B[0])) === JSON.stringify(B[0].pts)})")
+    ok("roof lean: Bing without lean draws on ground and says so", (not b_lean["hidden"]) and "Bing" in b_lean["note"] and "ground" in b_lean["note"] and b_lean["dis"] and b_lean["onG"] and b_lean["same"], str(b_lean))
     g.context.close()
     b.close()
     # boxes and picture to the same scale, also where a scrollbar takes room (desktop); phones and tablets lay it over the picture

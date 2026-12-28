@@ -2,7 +2,8 @@
 """Checks the list of buildings of a section (playbook/describe-buildings.md). It can't see whether a building is described well, only whether the list is complete and fits together.
   python3 check_buildings.py s198"""
 import collections, json, re, sys
-d = "data/" + sys.argv[1]; F = json.load(open(d + "/fronts.json")); L = json.load(open(d + "/buildings_read.json")); R = {r["no"]: r for r in json.load(open(d + "/read.json"))}; along = {f["no"]: (f["side"], f["along"]) for f in json.load(open(d + "/signs.json"))["fronts"]}; bad, look = [], []
+from section_geo import sec_id
+d = "data/" + sec_id(sys.argv[1]); F = json.load(open(d + "/fronts.json")); L = json.load(open(d + "/buildings_read.json")); R = {r["no"]: r for r in json.load(open(d + "/read.json"))}; along = {f["no"]: (f["side"], f["along"]) for f in json.load(open(d + "/signs.json"))["fronts"]}; bad, look = [], []
 KEYS = {"side", "order", "what", "from_m", "to_m", "name", "kind", "floors", "floors_sure", "colour", "osm_way", "shops", "extra", "photos", "sure", "note"}; KIND = {"commercial", "retail", "hotel", "apartments", "residential", "house", "office", "roof", "construction", "yes"}
 ways = {o["way"]: o for o in F["in_osm"] if o["what"] == "building"}; sheets = {r["sheet"] for r in F["rows"]}; seen = collections.Counter()
 for side in ("left", "right"):

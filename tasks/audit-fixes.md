@@ -13,6 +13,8 @@ Gemini audited both branches (`main` 792df05, `tools` 69cbc59) as an outsider. C
 4. **Tests:** extend `tests/section_page.py` (tools) for 2 and 3. `tests/claim.py` can't run, it needs a file that isn't in the repo; write a small one that stands alone, with pretended GitHub answers for a free, a prepared and a finished section.
 
 ## Batch 2: before preparers start
+**Written by Gemini and checked on 28 December: pull request 5**, with the branch `batch2-tools`. Still to do after the merge: run the job "whole city" once, then `python3 sections.py`, and put the new `sections.json` on `main`.
+
 1. **Which layout?** (audit 1 and 5) Decision: buildings and the street picture live in `sections/` and `section.html`. Shops stay on `roads.js`, `roads/<id>/` and the Shops page, with the section id as road id (`s198`). Both are in use, so nothing there is dead. Say this in `SKILL.md`, `playbook/4-pages.md` and `CONTRIBUTING.md`.
 2. **`.github/check_road.py` refuses `sections/`** (audit 1). Allow exactly `sections/s\d{3}\.geojson` and `sections/s\d{3}/(left|right)(\.json|_\d{1,2}\.webp)`, only new files, with the checks the other files get: real WebP, valid JSON, no HTML in texts, places inside Slemani, size. `sections.json` stays forbidden. Don't loosen anything else.
 3. **The roof lean belongs to the section** (audit 2). `draw_outlines.py` writes it into `outlines.geojson`, by satellite picture: `"lean": {"Mapbox": [east, north]}` in metres per floor. `section.html` reads it. If a picture has no value, draw the outlines on the ground and say so on the page; never borrow Road 39's numbers. Leave `mapbox.js`, `buildings.html` and `sheet.html` as they are, they belong to Road 39.

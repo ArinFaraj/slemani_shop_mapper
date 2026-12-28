@@ -5,7 +5,8 @@ Writes photos/<id>.jpg (2048 px) and photos/views.json. The job saves them on th
 import collections, datetime as dt, json, os, sys, time, urllib.request
 import numpy as np
 from shapely.geometry import Point
-days_wanted = sys.argv[3:]; sys.argv = [sys.argv[0], sys.argv[1].lstrip("sS").zfill(3)]; src = open("shop_signs.py").read(); exec(src[:src.index("# 1. every store sign")])     # get, many, the section and its line
+from section_geo import sec_id
+days_wanted = sys.argv[3:]; sys.argv = [sys.argv[0], sec_id(sys.argv[1])]; src = open("shop_signs.py").read(); exec(src[:src.index("# 1. every store sign")])     # get, many, the section and its line
 src = open("front_photos.py").read(); exec("def at" + src.split("def at", 1)[1].split("SL = ", 1)[0])
 FIELDS = "id,captured_at,sequence,compass_angle,computed_compass_angle,geometry,computed_geometry,computed_altitude,computed_rotation,camera_parameters,camera_type,width,height,quality_score,atomic_scale,merge_cc,sfm_cluster,exif_orientation"
 P = {}

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Which streets are filmed well enough on Mapillary to be mapped? The rule of qualify_road.py, run over every road of the city.
-  python3 eligibility_map.py <city_images.json> [today]   -> data/eligibility.json, then eligibility_draw.py makes the picture
+  python3 eligibility_map.py [city_images.json[.gz]] [today]   -> data/eligibility.json, then eligibility_draw.py makes the picture
+Without a file, reads /tmp/city_images.json or fetches city_images.json.gz from the branch "city-images" (made by the job "whole city").
 Stricter than qualify_road.py in two ways, because side streets and parallel streets are close together: a photo counts for a road only if the
 car was driving along it, and only from as far away as the road is wide. A side that faces another carriageway of the same road needs no photo."""
-import collections, datetime as dt, json, math, sys
+import collections, datetime as dt, gzip, json, math, os, subprocess, sys
 import numpy as np
 from scipy.spatial import cKDTree
 from shapely.geometry import LineString, MultiLineString
@@ -34,7 +35,9 @@ need = np.ones((len(sp), 2), bool); T1 = cKDTree(sp[one]); O = np.nonzero(one)[0
 for i, near in zip(O, T1.query_ball_point(sp[O], 46)):
     j = O[near]; v = sp[j] - sp[i]; al, la = v @ u[i], v[:, 0] * u[i][1] - v[:, 1] * u[i][0]; par = abs(((br[j] - br[i] + 90) % 180) - 90) < 25; w = par & (abs(al) < 15)
     need[i] = [not np.any(w & (la < -5)), not np.any(w & (la > 5))]
-I = json.load(open(sys.argv[1])); X = np.array([[r[0] * K, r[1] * M] for r in I]); t = np.array([r[3] or 0 for r in I], float); look = np.array([r[4] if r[4] is not None else np.nan for r in I], float); sq = np.unique([r[5] or "" for r in I], return_inverse=True)[1]
+src = sys.argv[1] if len(sys.argv) > 1 else ("/tmp/city_images.json" if os.path.exists("/tmp/city_images.json") else "/tmp/city-images/city_images.json.gz")
+if src == "/tmp/city-images/city_images.json.gz" and not os.path.exists(src): subprocess.run('rm -rf /tmp/city-images; git clone -q --depth 1 -b city-images "$(git remote get-url origin)" /tmp/city-images', shell=True, check=True)
+I = json.load(gzip.open(src, "rt") if src.endswith(".gz") else open(src)); X = np.array([[r[0] * K, r[1] * M] for r in I]); t = np.array([r[3] or 0 for r in I], float); look = np.array([r[4] if r[4] is not None else np.nan for r in I], float); sq = np.unique([r[5] or "" for r in I], return_inverse=True)[1]
 o = np.lexsort((t, sq)); Xo, so = X[o], sq[o]; a, b = np.arange(len(o)) - 2, np.arange(len(o)) + 2
 def far(k, step):                                                  # a neighbour in the same drive
     k = np.clip(k, 0, len(o) - 1); bad = so[k] != so; k[bad] = np.arange(len(o))[bad]; return k

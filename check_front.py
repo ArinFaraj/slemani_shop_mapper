@@ -5,8 +5,8 @@
 It can't see whether the fronts fill their boxes. That takes eyes: /tmp/f_<section>/look/."""
 import collections, glob, json, os, re, sys, zipfile
 import cv2, numpy as np
-from section_geo import Line, xy
-sid = "s" + sys.argv[1].lstrip("sS").zfill(3); D = f"data/{sid}/"; G = Line(sid); bad = 0
+from section_geo import Line, sec_id, xy
+sid = sec_id(sys.argv[1]); D = f"data/{sid}/"; G = Line(sid); bad = 0
 def say(k, *t):
     global bad; bad += k == "WRONG"; print(f"{k:6}", *t)
 def load(folder, side):

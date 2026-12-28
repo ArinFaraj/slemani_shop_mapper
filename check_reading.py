@@ -2,7 +2,8 @@
 """Checks the file with the names read off the signs of a section. It can't see whether a name is right, only whether the file is complete and sensible.
   python3 check_reading.py s198        reads data/s198/signs.json and data/s198/read.json"""
 import collections, json, re, sys
-d = "data/" + sys.argv[1]; want = [f["no"] for f in json.load(open(d + "/signs.json"))["fronts"]]; R = json.load(open(d + "/read.json")); bad = []; look = []
+from section_geo import sec_id
+d = "data/" + sec_id(sys.argv[1]); want = [f["no"] for f in json.load(open(d + "/signs.json"))["fronts"]]; R = json.load(open(d + "/read.json")); bad = []; look = []
 KEYS = {"no", "shop", "name", "ku", "ar", "en", "tag", "floor", "phone", "sure", "same_as", "note"}; TAG = re.compile(r"(shop|amenity|office|craft|healthcare|leisure|tourism)=[a-z_]+")
 AR, LA = re.compile(r"[\u0600-\u06FF]"), re.compile(r"[A-Za-z]"); KU = re.compile("[ێۆەڕڵڤگچپژک]"); no = [r.get("no") for r in R]; by = {r.get("no"): r for r in R}
 bad += [f"{n}: missing" for n in want if n not in by] + [f"{n}: twice" for n, c in collections.Counter(no).items() if c > 1] + [f"{n}: no such cut-out" for n in no if n not in want]

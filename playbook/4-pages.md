@@ -1,5 +1,6 @@
 # 4. Build, test, publish
 
+- Layout: buildings and the street picture live in `sections/` and `section.html` (`sections/<id>.geojson`, `sections/<id>/(left|right).json` and `_(0..).webp`). Shops stay on `roads.js`, `roads/<id>/` and the Shops page, with the section id as road id (`s198`).
 - Build: `python3 build_strip.py <road>_<side> <strip>` then `PYTHONPATH=. python3 shops_into_buildings.py`. Road 39: `road39_north west3d`, `road39_south south3d`.
 - In `walk/<road>_<side>.py`: `S` shops, `READ` names read off signs, `GONE`, `OUT`, `DONE` (shop to OSM point), `FIXES` (corrections he uploads himself; `"gone": 1` removes a point).
 - Tests start their own server on port 8767 and never touch OSM. Working with Road 39 finished: `python3 tests/t300.py` (one shop, uploaded to a fake OSM), `t291.py` (north page), `t250.py` (buildings page). `t60`, `t240`, `t270` and `t290` hold the shared parts, but expect shops or corrections still waiting, so they stop on the finished road. Point them at the next road's data.

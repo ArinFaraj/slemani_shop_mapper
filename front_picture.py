@@ -4,9 +4,10 @@
   python3 front_picture.py s198 solve      works out where each photo was taken, data/s198/cameras.json. Heavy (COLMAP, torch), once per section; on GitHub: job "front photos" with "198 solve"
 Needs the photos of the section from the branch "photos"; fetches them to /tmp/photos if they aren't there."""
 import collections, glob, json, os, subprocess, sys, time
-sid = "s" + sys.argv[1].lstrip("sS").zfill(3); PH = "/tmp/photos"; W = f"/tmp/f_{sid}"; CJ = f"data/{sid}/cameras.json"; sh = lambda c: subprocess.run(c, shell=True, check=True); os.makedirs(W, exist_ok=True); py = sys.executable; t0 = time.time()
+from section_geo import sec_id
+sid = sec_id(sys.argv[1]); PH = "/tmp/photos"; W = f"/tmp/f_{sid}"; CJ = f"data/{sid}/cameras.json"; sh = lambda c: subprocess.run(c, shell=True, check=True); os.makedirs(W, exist_ok=True); py = sys.executable; t0 = time.time()
 if not os.path.exists(PH + "/views.json"): sh(f'rm -rf {PH}; git clone -q --depth 1 -b photos "$(git remote get-url origin)" {PH}')
-V = json.load(open(PH + "/views.json")); assert V["section"].lstrip("sS").zfill(3) == sid[1:], f"the branch photos holds section {V['section']} now: the photos of {sid} have to be fetched again (step 1)"
+V = json.load(open(PH + "/views.json")); assert sec_id(V["section"]) == sid, f"the branch photos holds section {V['section']} now: the photos of {sid} have to be fetched again (step 1)"
 
 def solve():
     try: import cv2, lightglue, pycolmap, torch, torchvision

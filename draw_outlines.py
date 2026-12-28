@@ -4,10 +4,10 @@
 Reads data/s198/outline.json (the readings) and buildings_read.json (floors, colours). Writes outlines.geojson (on the ground, for OSM) and outlines_roofs.geojson (on the roofs, to lay over the satellite picture)."""
 import json, math, statistics, sys
 from shapely.geometry import LineString, Point, Polygon
-from section_geo import Line, lonlat, xy
-sid = sys.argv[1]; D = f"data/{sid}/"; G = Line(sid); O = json.load(open(D + "outline.json")); L = {(b["side"], b["order"]): b for b in json.load(open(D + "buildings_read.json"))}
+from section_geo import Line, lonlat, sec_id, xy
+sid = sec_id(sys.argv[1]); D = f"data/{sid}/"; G = Line(sid); O = json.load(open(D + "outline.json")); L = {(b["side"], b["order"]): b for b in json.load(open(D + "buildings_read.json"))}
 A = json.load(open(f"data/around_{sid}.json")); N = {n["id"]: xy(n["lon"], n["lat"]) for n in A if n["type"] == "node"}; W = [w for w in A if w["type"] == "way" and w.get("tags") and all(i in N for i in w["nodes"])]
-E, NO = O["lean"]; bad, look, todo, out = [], [], [], []
+lean_map = O["lean"] if isinstance(O["lean"], dict) else {"Mapbox": O["lean"]}; E, NO = lean_map["Mapbox"]; bad, look, todo, out = [], [], [], []
 
 
 def at(line, s):                                           # c of a front or back line at s
@@ -86,7 +86,7 @@ def where(q):                                              # note=: where it is,
     return f"Building {g['buildings'].index(q['order']) + 1} {g['text']}, {w[q['side']]} of {O['street']}, counted from the {w['from']}" if g and w else ""
 def save(name, key):
     F = [{"type": "Feature", "properties": {"id": f"{q['side'][0].upper()}{q['order']}", "side": q["side"], "order": q["order"], "guess": q["order"] in O.get("guess", {}).get(q["side"], []), "photos": photo(q), "note": where(q), "board": q["b"]["name"], "building": q["b"]["kind"], "building:levels": q["b"]["floors"], "levels_sure": q["b"]["floors_sure"], "building:colour": q["b"]["colour"], "remark": O.get("remarks", {}).get(f"{q['side'][0].upper()}{q['order']}", "")}, "geometry": {"type": "Polygon", "coordinates": [[lonlat(*p) for p in q[key].exterior.coords]]}} for q in out]
-    json.dump({"type": "FeatureCollection", "street": O.get("street", ""), "open": O.get("open", []), "sides": {k: v[0].upper() + v[1:] for k, v in O.get("words", {}).items() if k != "from"}, "features": F}, open(D + name, "w"), ensure_ascii=False)
+    json.dump({"type": "FeatureCollection", "street": O.get("street", ""), "lean": lean_map, "open": O.get("open", []), "sides": {k: v[0].upper() + v[1:] for k, v in O.get("words", {}).items() if k != "from"}, "features": F}, open(D + name, "w"), ensure_ascii=False)
 save("outlines.geojson", "p")
 R = [{"type": "Feature", "properties": {}, "geometry": {"type": "LineString", "coordinates": [lonlat(*p) for p in q["r"].exterior.coords]}} for q in out]      # lines, not areas: iD would shade areas and hide the roof edges
 R += [{"type": "Feature", "properties": {"name": f"{q['side'][0].upper()}{q['order']}"}, "geometry": {"type": "Point", "coordinates": lonlat(q["r"].centroid.x, q["r"].centroid.y)}} for q in out]

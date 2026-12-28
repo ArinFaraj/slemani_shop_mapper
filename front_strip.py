@@ -9,8 +9,8 @@ Use few pins, 30 m or more apart: a wall you didn't pin that still fits is a rea
 import glob, json, math, os, sys
 import cv2, numpy as np
 from scipy.ndimage import gaussian_filter1d
-from section_geo import Line, lonlat, xy
-sid, side, PH = sys.argv[1:4]; WD = f"/tmp/f_{sid}/"; os.makedirs(WD + "look", exist_ok=True); CAMS = json.load(open(f"data/{sid}/cameras.json")); D = f"data/{sid}/"; G = Line(sid); PX, TOP, LOW = 30, 27., -2.6                 # pixels per metre; metres above and below the camera
+from section_geo import Line, lonlat, sec_id, xy
+sid, side, PH = sec_id(sys.argv[1]), sys.argv[2], sys.argv[3]; WD = f"/tmp/f_{sid}/"; os.makedirs(WD + "look", exist_ok=True); CAMS = json.load(open(f"data/{sid}/cameras.json")); D = f"data/{sid}/"; G = Line(sid); PX, TOP, LOW = 30, 27., -2.6                 # pixels per metre; metres above and below the camera
 UPC = np.array([.002, -.998, .062]); VIEW = {v["id"]: v for v in json.load(open(PH + "/views.json"))["photos"]}; PIN = json.load(open(D + "pins.json")) if os.path.exists(D + "pins.json") else {}
 S = np.arange(0, G.L, 1 / PX); H = np.arange(TOP, LOW, -1 / PX)
 F = [f for f in json.load(open(D + "outlines.geojson"))["features"] if f["properties"]["side"] == side]

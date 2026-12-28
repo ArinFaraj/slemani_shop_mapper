@@ -1,14 +1,16 @@
 """Metres of a section <-> longitude/latitude. s: metres along the section's line (as in buildings_read.json), c: metres away from that line. Both sides count c from 0 upwards; side is "left" or "right"."""
 import json, math
-from shapely.geometry import LineString, Point
+try: from shapely.geometry import LineString, Point
+except ImportError: LineString = Point = None
 KX, KY = 111320 * math.cos(math.radians(35.57)), 110950
 xy = lambda lon, lat: ((lon - 45.4) * KX, (lat - 35.57) * KY)
 lonlat = lambda x, y: (round(x / KX + 45.4, 7), round(y / KY + 35.57, 7))
+def sec_id(s): return "s" + str(s).strip().lstrip("sS").zfill(3)
 
 
 class Line:
     def __init__(self, sid):
-        self.R = LineString([xy(*p) for p in json.load(open(f"data/{sid}/road.geojson"))["features"][0]["geometry"]["coordinates"]]); self.L = self.R.length
+        sid = sec_id(sid); self.R = LineString([xy(*p) for p in json.load(open(f"data/{sid}/road.geojson"))["features"][0]["geometry"]["coordinates"]]); self.L = self.R.length
         # the line bends a little at every point: smooth its direction over 30 m, or neighbours on the inside of a bend would overlap
 
     def _at(self, s):

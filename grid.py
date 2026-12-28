@@ -1,8 +1,8 @@
 """A metre grid to lay over the satellite picture in iD: python3 grid.py s198 -> data/s198/grid.geojson, and data/s198/satellite.md with the links to open. Push both first: iD reads the grid from GitHub.
 Lines across the road every 10 m of the section (s), lines along it every 10 m away from its line (c). The labels say side, s and c."""
 import json, math, subprocess, sys
-from section_geo import Line, lonlat
-sid = sys.argv[1]; G = Line(sid); f = []; end = math.ceil(G.L / 10) * 10
+from section_geo import Line, lonlat, sec_id
+sid = sec_id(sys.argv[1]); G = Line(sid); f = []; end = math.ceil(G.L / 10) * 10
 def line(pts, name): f.append({"type": "Feature", "properties": {"name": name} if name else {}, "geometry": {"type": "LineString", "coordinates": [lonlat(*p) for p in pts]}})
 def dot(p, name): f.append({"type": "Feature", "properties": {"name": name}, "geometry": {"type": "Point", "coordinates": lonlat(*p)}})
 for side in ("left", "right"):

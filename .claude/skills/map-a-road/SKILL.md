@@ -8,7 +8,7 @@ description: Map the shops of a street in Slemani into OpenStreetMap from Mapill
 
 Repo `rawazrauf/slemani_shop_mapper`: `main` is the live site, `tools` is everything that builds it. Clone both, then in the tools copy: `ln -s ../slemani_shop_mapper shop_mapper`. Read this page and only the playbook page for the step you are on. Then read the road's own page, `roads/<id>.md`: it says what is done and what is next. Working on the scripts themselves? `HANDOVER.md` too.
 
-Every road has an entry in `roads.js` on `main`. Run the tools with `ROAD=<id>` in front (`ROAD=s198 python3 build_strip.py s198_north <strip>`); without it they work on Road 39.
+Buildings and the street picture live in `sections/` and `section.html`. Shops stay on `roads.js`, `roads/<id>/` and the Shops page, with the section id as road id (`s198`). Run the shop tools with `ROAD=<id>` in front (`ROAD=s198 python3 build_strip.py s198_north <strip>`); without it they work on Road 39.
 
 | Step | Page | Who |
 |---|---|---|
