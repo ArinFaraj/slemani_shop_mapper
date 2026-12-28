@@ -7,7 +7,7 @@ UP = "https://github.com/rawazrauf/slemani_shop_mapper"
 no = sys.argv[1].strip().lstrip("sS").zfill(3) if len(sys.argv) > 1 else ""
 if not re.fullmatch(r"\d{3}", no): sys.exit(__doc__)
 sid = "s" + no; D = f"data/{sid}/"; Z = f"section_{sid}.zip"; os.chdir(os.path.dirname(os.path.abspath(__file__))); have = lambda *n: all(os.path.exists(D + x) for x in n)
-MINE = re.compile(r"(read|buildings_read|outline|pins|shops_checked)\.json|outlines(_roofs)?\.geojson|(front|shops)_report\.md|front_(left|right)_check\.jpg|front/(left|right)(\.json|_\d+\.webp)")      # what a preparer makes; everything else comes from the job
+MINE = re.compile(r"(read|buildings_read|outline|pins|shops_checked)\.json|outlines(_roofs)?\.geojson|((front|shops)_report|stuck)\.md|front_(left|right)_check\.jpg|front/(left|right)(\.json|_\d+\.webp)")      # what a preparer makes; everything else comes from the job
 run = lambda *c: subprocess.run([sys.executable, *c], capture_output=True, text=True)
 
 if len(sys.argv) > 2:
@@ -46,8 +46,10 @@ for n, (what, page, files, check, good, todo) in enumerate(STEPS, 1):
     if n == 5 and not have("shops_checked.json"): print("   ", run("section_shops.py", "draft", sid).stdout.strip())
     r = run(*check) if have(*files) else None
     if r and ok(r, good): print(f" ok {n} {what}"); continue
+    why = re.search(rf"(?mi)^\W*step {n}\W+(.{{25,}})$", open(D + "stuck.md", encoding="utf-8").read()) if r and have("stuck.md") else None
+    if why: print(f" !! {n} {what}: handed on unfinished. {why[1]}"); continue
     print(f" >> {n} {what}" + (": begun, not finished. The check says:\n" + tail(r) if r else ""))
-    print(f"\nNEXT, step {n} of 5: {what}.\n(Did you just finish another step in this chat? Then save, and STOP: this one needs a new chat with the same sentence.)\n1. Read {page}. Where it says s198 or 198, use {sid} or {no}.\n2. {todo}\n3. Do only this step. Then run: python3 next_step.py {no}\n4. Save the work, or the next chat can't see it (see SAVE).")
+    print(f"\nNEXT, step {n} of 5: {what}.\n(Did you just finish another step in this chat? Then save, and STOP: this one needs a new chat with the same sentence.)\n1. Read {page}. Where it says s198 or 198, use {sid} or {no}.\n2. {todo}\n3. Do only this step. Then run: python3 next_step.py {no}\n4. Save the work, or the next chat can't see it (see SAVE).\nThe check still says WRONG after an honest try, and the pictures show you're right? Then write one line into {D}stuck.md, \"step {n}: what is wrong and what you saw\", and the mapper decides. Never to skip work.")
     break
 else:
     n = 6
