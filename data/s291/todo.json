@@ -1,0 +1,41 @@
+{
+ "title": "Ring Road at Motel Melad",
+ "first": [
+  {
+   "way": 302959884,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Move side street 142-80 onto its asphalt",
+   "more": "It's 4 to 5 m too far east and cuts through LINZ HOTEL."
+  },
+  {
+   "way": 302959886,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Move side street 142-78 onto its asphalt",
+   "more": "It's 4 to 5 m too far east and cuts through the POWERFUL ENERGY building."
+  },
+  {
+   "way": 455747373,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Move side street 126-58 onto its asphalt",
+   "more": "It's about 3 m too far east, along the wall of the first house."
+  },
+  {
+   "way": 1564081818,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Move Zirak Decor's outline onto its own building",
+   "more": "It's about 15 m too far west, on two neighbours. Then leave out R3 and the shop ZIRAK DECOR."
+  },
+  {
+   "way": 895224010,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Correct the floors: 3, not 7",
+   "more": "The building with کۆمپانیای عەلی سعید. The 7-floor tower is the next one, L5."
+  },
+  {
+   "way": 895224009,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "گۆڵدن دۆلار: hotel or currency exchange?",
+   "more": "OSM says hotel, from your edit in July. The sign says currency exchange."
+  }
+ ]
+}

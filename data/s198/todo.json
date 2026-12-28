@@ -1,0 +1,35 @@
+{
+ "title": "Ring Road at Galawezh",
+ "last": [
+  {
+   "node": 5323331622,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Remove the old point “Car shop (geely and MG)”",
+   "more": "Dunya Decor is there now."
+  },
+  {
+   "node": 8144006017,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Remove the old point “star skai 1”",
+   "more": "It's HOTEL STARSKY a second time, across the road."
+  },
+  {
+   "node": 6610742320,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Remove the old point “ناسا موتيل”",
+   "more": "MOTEL NASA has another point, which the upload updates."
+  },
+  {
+   "way": 777694483,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "Remove the old outline “farsh&kumbarBinayi”",
+   "more": "The carpet shop stands about 50 m further on, and it's tagged as a funeral director."
+  },
+  {
+   "way": 777695119,
+   "since": "2026-12-28T18:30:00Z",
+   "text": "فندق الاناقة: take the hotel tags off the outline",
+   "more": "The upload adds the hotel as its own point, so it would be there twice."
+  }
+ ]
+}

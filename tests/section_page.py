@@ -94,7 +94,7 @@ with sync_playwright() as p:
     cs_tags = lambda xml: {e.get("k"): e.get("v") for e in ET.fromstring(xml)[0].findall("tag")}
     # 1) Header link -> claim.html ("Sections") and login button starts OAuth PKCE with ssm_back=section.html?s=s198
     o = Osm(); g = page(o, token=False); nav = []
-    ok("header links to Sections (claim.html)", g.locator("header a.b").get_attribute("href") == "claim.html" and g.locator("header a.b").inner_text().strip() == "Sections")
+    ok("header links to the home page", g.locator("header a.b").get_attribute("href") == "./" and g.locator("header a.b").inner_text().strip() == "Home")
     g.context.route("https://www.openstreetmap.org/oauth2/authorize*", lambda r: (nav.append(r.request.url), r.fulfill(status=200, body="ok")))
     g.evaluate("seenBg.add('Mapbox')"); g.click("#login"); g.wait_for_timeout(300)
     ok("section.html starts OAuth PKCE login", bool(nav) and "client_id=bfCqNr48E8APgZhYCj-9O3NfYHIovJUkEqurj-LnWso" in nav[0] and "code_challenge_method=S256" in nav[0], nav[0][:80] if nav else "none")
