@@ -30,3 +30,9 @@ Take one sheet at a time and save after each. Then walk each side once more from
 
 **Check:** `python3 check_buildings.py s198` has to end with "the list is complete".
 **Save:** as `next_step.py` says.
+
+**Learned from section 291 (Gemini, 28 Dec 2026):** the order and most floors were right.
+- **The metres of the signs can be 15 m off.** Before you give a building its `osm_way`, compare the neighbours, the gaps and the side streets too, not only the metres. The tall tower got the outline of the low building next to it.
+- **Two fronts of different height are two buildings,** also if both are small. A house behind a kiosk counts too.
+- **A building past the ends of the section** belongs in the list if one of our signs is on it. Give it metres below 0 (down to -30) or past the end, or its shops fall between two sections.
+- Count floors on the photo that shows the whole front, also an old one. In a building shell, count the openings between the slabs.

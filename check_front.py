@@ -24,7 +24,7 @@ for side in ("left", "right"):
     M = by_metre(J, im); low = M[int(M.shape[0] - 8 * J["px"]):int(M.shape[0] - 3 * J["px"])]; empty = np.repeat((low.max(2) < 40).mean(0) > .9, 1); holes = []
     for f in F:                                            # nothing but black where a building stands
         if f["properties"]["side"] != side: continue
-        s = [G.sc(xy(*p))[1] for p in f["geometry"]["coordinates"][0]]; a, b = max(0, min(s)), min(G.L, max(s)); e = empty[int(a * J["px"]):int(b * J["px"])]
+        s = [G.sc(xy(*p))[1] for p in f["geometry"]["coordinates"][0]]; a, b = max(0, min(s)), min(G.L, max(s)); e = empty[int(a * J["px"]):int(b * J["px"])] if b > a else empty[:0]          # a building past the ends of the section isn't in the picture
         if len(e) and e.mean() > .1: holes.append(f"{f['properties']['id']} ({e.mean():.0%})")
     told = open(D + "front_report.md", encoding="utf8").read() if os.path.exists(D + "front_report.md") else ""
     for h in holes: say("LOOK" if re.search(r"\b" + h.split()[0] + r"\b", told) else "WRONG", side, "no photo in front of", h, "- no photo of that spot? Then name the building in front_report.md, under weak places")

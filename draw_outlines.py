@@ -75,7 +75,7 @@ for n, q in enumerate(out):
         if q["p"].intersection(r["p"]).area > .5: bad.append(f"{t}: overlaps {r['side']} {r['order']} by {q['p'].intersection(r['p']).area:.0f} m2")
     for p, w in osm:
         if w != b["osm_way"] and q["p"].intersection(p).area > .7 * q["p"].union(p).area: continue      # this outline itself, already uploaded
-        if w != b["osm_way"] and q["p"].intersection(p).area > .5: bad.append(f"{t}: overlaps OSM building {w} by {q['p'].intersection(p).area:.0f} m2")
+        if w != b["osm_way"] and q["p"].intersection(p).area > .5: (look if w in O.get("wrong_osm", []) else bad).append(f"{t}: overlaps OSM building {w} by {q['p'].intersection(p).area:.0f} m2")
     for l, h, w in road:
         d = l.distance(q["p"]) - h
         if d < 0: (look if w["tags"]["highway"] == "service" or d > -1 else bad).append(f"{t}: {-d:.1f} m inside the street {w['tags'].get('name:en') or w['tags'].get('name') or w['id']}")

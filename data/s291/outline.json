@@ -1,0 +1,226 @@
+{
+ "read_by": "",
+ "lean": null,
+ "lean_note": "Metres east and north, per floor, from a roof down to its walls. Measure it: draw-buildings.md, last section",
+ "blocks": [
+  {
+   "side": "left",
+   "buildings": [
+    5
+   ],
+   "front": [],
+   "back": [],
+   "walls": [
+    null,
+    null
+   ],
+   "note": ""
+  },
+  {
+   "side": "left",
+   "buildings": [
+    7,
+    8
+   ],
+   "front": [],
+   "back": [],
+   "walls": [
+    null,
+    null,
+    null
+   ],
+   "note": ""
+  },
+  {
+   "side": "left",
+   "buildings": [
+    10,
+    11,
+    12
+   ],
+   "front": [],
+   "back": [],
+   "walls": [
+    null,
+    null,
+    null,
+    null
+   ],
+   "note": ""
+  },
+  {
+   "side": "left",
+   "buildings": [
+    14
+   ],
+   "front": [],
+   "back": [],
+   "walls": [
+    null,
+    null
+   ],
+   "note": ""
+  },
+  {
+   "side": "right",
+   "buildings": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "front": [],
+   "back": [],
+   "walls": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "note": ""
+  },
+  {
+   "side": "right",
+   "buildings": [
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "front": [],
+   "back": [],
+   "walls": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "note": ""
+  },
+  {
+   "side": "right",
+   "buildings": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "front": [],
+   "back": [],
+   "walls": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "note": ""
+  }
+ ],
+ "own": [],
+ "later": [],
+ "guess": {
+  "left": [],
+  "right": []
+ },
+ "street": "Malik Mahmud Ring Road",
+ "between": [
+  {
+   "side": "left",
+   "buildings": [
+    5
+   ],
+   "text": "before side street 142-82"
+  },
+  {
+   "side": "left",
+   "buildings": [
+    7,
+    8
+   ],
+   "text": "between side street 142-82 and side street 142-80"
+  },
+  {
+   "side": "left",
+   "buildings": [
+    10,
+    11,
+    12
+   ],
+   "text": "between side street 142-80 and side street 142-78"
+  },
+  {
+   "side": "left",
+   "buildings": [
+    14
+   ],
+   "text": "after side street 142-78"
+  },
+  {
+   "side": "right",
+   "buildings": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "text": "before side street 126-58"
+  },
+  {
+   "side": "right",
+   "buildings": [
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "text": "between side street 126-58 and side street 126-56"
+  },
+  {
+   "side": "right",
+   "buildings": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "text": "after side street 126-56"
+  }
+ ],
+ "words": {
+  "left": "north side",
+  "right": "south side",
+  "from": "west"
+ },
+ "remarks": {},
+ "open": [
+  "OSM way 1564081818 (Zirak Decor, drawn on 1 Oct 2026 by another mapper) lies at -5 to 3 m, on right 1 and 2. The satellite picture and the photos show Zirak Decor at about 8 to 28 m (right 3). Move it there in iD before uploading right 1 to 3; then right 3 isn't needed as a new building.",
+  "OSM way 895224010 (left 4) has 7 floors in OSM. The photos show 3; the 7-floor tower is left 5, which OSM doesn't have."
+ ],
+ "wrong_osm": [
+  1564081818
+ ]
+}

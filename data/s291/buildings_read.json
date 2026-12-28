@@ -1,0 +1,848 @@
+[
+ {
+  "side": "left",
+  "order": 1,
+  "what": "building",
+  "from_m": -23,
+  "to_m": -12,
+  "name": "",
+  "kind": "commercial",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#e5e2dc",
+  "osm_way": 895224009,
+  "shops": [
+   1
+  ],
+  "extra": [],
+  "photos": [
+   "left_01"
+  ],
+  "sure": true,
+  "note": "Claude: stands before the section, but its sign is in our list. In OSM since July 2026 with 5 floors, tagged as a hotel"
+ },
+ {
+  "side": "left",
+  "order": 2,
+  "what": "gap",
+  "from_m": -12,
+  "to_m": 9,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_01"
+  ],
+  "sure": true,
+  "note": "Claude: empty plot and parking"
+ },
+ {
+  "side": "left",
+  "order": 3,
+  "what": "building",
+  "from_m": 9,
+  "to_m": 30,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#5b6362",
+  "osm_way": 895224011,
+  "shops": [
+   4,
+   5
+  ],
+  "extra": [],
+  "photos": [
+   "left_01"
+  ],
+  "sure": true,
+  "note": "Claude: the satellite picture shows it at 9 to 30 m"
+ },
+ {
+  "side": "left",
+  "order": 4,
+  "what": "building",
+  "from_m": 30,
+  "to_m": 51,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#e8e6e1",
+  "osm_way": 895224010,
+  "shops": [
+   9
+  ],
+  "extra": [
+   {
+    "name": "کۆمپانیای سید گیلان",
+    "tag": "",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "left_01"
+  ],
+  "sure": true,
+  "note": "Claude: way 895224010 is this building (satellite: 30 to 51 m). OSM says 7 floors, which is the tower next to it; the photos show 3"
+ },
+ {
+  "side": "left",
+  "order": 5,
+  "what": "building",
+  "from_m": 51,
+  "to_m": 77,
+  "name": "",
+  "kind": "commercial",
+  "floors": 7,
+  "floors_sure": true,
+  "colour": "#6e7376",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_01",
+   "left_02"
+  ],
+  "sure": true,
+  "note": "Claude: the 7-floor tower. Not in OSM, and not on the satellite picture yet (empty ground at 51 to 76 m). In scaffolding in Nov 2025, finished in July 2026"
+ },
+ {
+  "side": "left",
+  "order": 6,
+  "what": "gap",
+  "from_m": 77,
+  "to_m": 90,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_02"
+  ],
+  "sure": true,
+  "note": "Side street 142-82."
+ },
+ {
+  "side": "left",
+  "order": 7,
+  "what": "building",
+  "from_m": 90,
+  "to_m": 114,
+  "name": "MOTEL MELAD",
+  "kind": "hotel",
+  "floors": 6,
+  "floors_sure": true,
+  "colour": "#c8bca6",
+  "osm_way": null,
+  "shops": [
+   12,
+   13,
+   14
+  ],
+  "extra": [],
+  "photos": [
+   "left_02"
+  ],
+  "sure": true,
+  "note": "Beige stone-clad 6-floor motel with ground-floor shops (iCenter, CASH TIME)."
+ },
+ {
+  "side": "left",
+  "order": 8,
+  "what": "building",
+  "from_m": 114,
+  "to_m": 134,
+  "name": "",
+  "kind": "construction",
+  "floors": 6,
+  "floors_sure": false,
+  "colour": "#8a8d8f",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_02",
+   "left_03"
+  ],
+  "sure": true,
+  "note": "Claude: building shell, 6 rows of openings in left_02 at 110 m (Nov 2025). The satellite picture shows empty ground here"
+ },
+ {
+  "side": "left",
+  "order": 9,
+  "what": "gap",
+  "from_m": 134,
+  "to_m": 146,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_03"
+  ],
+  "sure": true,
+  "note": "Side street 142-80."
+ },
+ {
+  "side": "left",
+  "order": 10,
+  "what": "building",
+  "from_m": 146,
+  "to_m": 158,
+  "name": "LINZ HOTEL",
+  "kind": "hotel",
+  "floors": 6,
+  "floors_sure": false,
+  "colour": "#e6e7e8",
+  "osm_way": null,
+  "shops": [
+   19
+  ],
+  "extra": [],
+  "photos": [
+   "left_03"
+  ],
+  "sure": true,
+  "note": "Claude: ground floor, dark glass, three rows of windows, then a blank strip: 5 or 6 floors"
+ },
+ {
+  "side": "left",
+  "order": 11,
+  "what": "building",
+  "from_m": 158,
+  "to_m": 176,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#89a8b8",
+  "osm_way": null,
+  "shops": [
+   21
+  ],
+  "extra": [
+   {
+    "name": "VENA HOME",
+    "tag": "shop=curtain",
+    "floor": "0",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "left_03",
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Blue-tinted glass curtain wall with orange trim and rooftop PERDE structure; matches 3-floor height of adjacent black building."
+ },
+ {
+  "side": "left",
+  "order": 12,
+  "what": "building",
+  "from_m": 176,
+  "to_m": 197,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#2e3134",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_03",
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Modern matte-black 3-floor commercial building with horizontal glass ribbons; vacant/no shop signs."
+ },
+ {
+  "side": "left",
+  "order": 13,
+  "what": "gap",
+  "from_m": 197,
+  "to_m": 206,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Side street 142-78."
+ },
+ {
+  "side": "left",
+  "order": 14,
+  "what": "building",
+  "from_m": 206,
+  "to_m": 235,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#c8c3ba",
+  "osm_way": null,
+  "shops": [
+   24,
+   25
+  ],
+  "extra": [
+   {
+    "name": "زانا غاز",
+    "tag": "",
+    "floor": "0",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Claude: the satellite picture shows it from about 212 m on, so it lies mostly past the end of the section. Curved glass tower at the corner"
+ },
+ {
+  "side": "right",
+  "order": 1,
+  "what": "building",
+  "from_m": -12,
+  "to_m": -2,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": false,
+  "colour": "#3b4b59",
+  "osm_way": null,
+  "shops": [
+   26
+  ],
+  "extra": [
+   {
+    "name": "فرۆشگای کاس",
+    "tag": "shop=alcohol",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_01"
+  ],
+  "sure": true,
+  "note": "Claude: glass front with a curved edge, before the section on the satellite picture (about -12 to -2 m)"
+ },
+ {
+  "side": "right",
+  "order": 2,
+  "what": "building",
+  "from_m": -2,
+  "to_m": 8,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": false,
+  "colour": "#c9352b",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "کۆمپانیای اسماعیل طیفور",
+    "tag": "shop=interior_decoration",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_01"
+  ],
+  "sure": true,
+  "note": "Claude: front of its own with the big red board, own roof on the satellite picture"
+ },
+ {
+  "side": "right",
+  "order": 3,
+  "what": "building",
+  "from_m": 8,
+  "to_m": 28,
+  "name": "ZIRAK",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#b8b6b0",
+  "osm_way": null,
+  "shops": [
+   27
+  ],
+  "extra": [],
+  "photos": [
+   "right_01"
+  ],
+  "sure": true,
+  "note": "Claude: way 1564081818 carries the name Zirak Decor, but lies at -5 to 3 m, on the neighbours. The satellite picture shows this roof at about 9 to 28 m. The mapper decides"
+ },
+ {
+  "side": "right",
+  "order": 4,
+  "what": "building",
+  "from_m": 28,
+  "to_m": 36,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#d46936",
+  "osm_way": null,
+  "shops": [
+   31
+  ],
+  "extra": [
+   {
+    "name": "کاشی لەرێ",
+    "tag": "shop=tiles",
+    "floor": "0",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_01"
+  ],
+  "sure": true,
+  "note": "Lower 2-floor building with large orange VOGA Decor upper facade."
+ },
+ {
+  "side": "right",
+  "order": 5,
+  "what": "building",
+  "from_m": 36,
+  "to_m": 50,
+  "name": "MOTEL JULYA",
+  "kind": "hotel",
+  "floors": 7,
+  "floors_sure": true,
+  "colour": "#4b5358",
+  "osm_way": null,
+  "shops": [
+   30,
+   33
+  ],
+  "extra": [],
+  "photos": [
+   "right_01",
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Tall narrow 7-floor dark-grey and brown-trimmed motel tower with TOVANA on ground floor."
+ },
+ {
+  "side": "right",
+  "order": 6,
+  "what": "building",
+  "from_m": 50,
+  "to_m": 62,
+  "name": "موتيل أناقة",
+  "kind": "hotel",
+  "floors": 4,
+  "floors_sure": true,
+  "colour": "#c7baa4",
+  "osm_way": null,
+  "shops": [
+   35
+  ],
+  "extra": [
+   {
+    "name": "موتيل أناقة",
+    "tag": "tourism=motel",
+    "floor": "1",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_01",
+   "right_02"
+  ],
+  "sure": true,
+  "note": "4-floor warm beige building with Motel Anaqa entrance and Mak Land shop on ground floor."
+ },
+ {
+  "side": "right",
+  "order": 7,
+  "what": "building",
+  "from_m": 62,
+  "to_m": 76,
+  "name": "",
+  "kind": "retail",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#474440",
+  "osm_way": null,
+  "shops": [
+   34
+  ],
+  "extra": [],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Single-story dark-brown tile showroom (Kashi Esfahan)."
+ },
+ {
+  "side": "right",
+  "order": 8,
+  "what": "gap",
+  "from_m": 76,
+  "to_m": 84,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Side street 126-58."
+ },
+ {
+  "side": "right",
+  "order": 9,
+  "what": "building",
+  "from_m": 84,
+  "to_m": 91,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": false,
+  "colour": "#a8a49c",
+  "osm_way": null,
+  "shops": [
+   39
+  ],
+  "extra": [],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Claude: grey house with a steel billboard frame, the low shop جیهانی stands in front of it. Own roof on the satellite picture"
+ },
+ {
+  "side": "right",
+  "order": 10,
+  "what": "building",
+  "from_m": 91,
+  "to_m": 99,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#3b4a46",
+  "osm_way": null,
+  "shops": [
+   38,
+   40
+  ],
+  "extra": [],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "2-floor dark teal-grey commercial building with GRAND HOUSE, Karsaz, and side-corner shop Jihani."
+ },
+ {
+  "side": "right",
+  "order": 11,
+  "what": "building",
+  "from_m": 99,
+  "to_m": 110,
+  "name": "",
+  "kind": "commercial",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#c4b59b",
+  "osm_way": null,
+  "shops": [
+   41
+  ],
+  "extra": [
+   {
+    "name": "Family Travel",
+    "tag": "shop=travel_agency",
+    "floor": "1",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Claude: 4 rows of glass above the ground floor in right_02 at 90 m; the tawny part is higher"
+ },
+ {
+  "side": "right",
+  "order": 12,
+  "what": "building",
+  "from_m": 110,
+  "to_m": 118,
+  "name": "",
+  "kind": "retail",
+  "floors": 1,
+  "floors_sure": true,
+  "colour": "#4a4e52",
+  "osm_way": null,
+  "shops": [
+   43
+  ],
+  "extra": [],
+  "photos": [
+   "right_02",
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Single-story dark-grey hardware showroom (Nazhad / Tytan)."
+ },
+ {
+  "side": "right",
+  "order": 13,
+  "what": "building",
+  "from_m": 118,
+  "to_m": 132,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#455054",
+  "osm_way": null,
+  "shops": [
+   44,
+   46
+  ],
+  "extra": [
+   {
+    "name": "SEBAR HOME",
+    "tag": "",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_02",
+   "right_03"
+  ],
+  "sure": true,
+  "note": "2-floor dark blue-grey glass corner building (Brick House, Sebar Home, Shangaberi)."
+ },
+ {
+  "side": "right",
+  "order": 14,
+  "what": "gap",
+  "from_m": 132,
+  "to_m": 144,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Side street 126-56."
+ },
+ {
+  "side": "right",
+  "order": 15,
+  "what": "building",
+  "from_m": 144,
+  "to_m": 153,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#474645",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "کافتریای ئۆلیۆ",
+    "tag": "amenity=cafe",
+    "floor": "1",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "2-floor dark-clad corner building with Olio Cafe on upper floor."
+ },
+ {
+  "side": "right",
+  "order": 16,
+  "what": "building",
+  "from_m": 153,
+  "to_m": 160,
+  "name": "",
+  "kind": "commercial",
+  "floors": 1,
+  "floors_sure": false,
+  "colour": "#6f6a66",
+  "osm_way": null,
+  "shops": [
+   50
+  ],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Claude: lower than ئەدەنە هاوس next to it, a prefab stands on its roof. Own roof on the satellite picture"
+ },
+ {
+  "side": "right",
+  "order": 17,
+  "what": "building",
+  "from_m": 160,
+  "to_m": 167,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": true,
+  "colour": "#c8bda8",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "ئەدەنە هاوس",
+    "tag": "shop=interior_decoration",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Claude: front with the big blue board"
+ },
+ {
+  "side": "right",
+  "order": 18,
+  "what": "building",
+  "from_m": 167,
+  "to_m": 176,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": false,
+  "colour": "#d8d5ce",
+  "osm_way": null,
+  "shops": [
+   52
+  ],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": false,
+  "note": "Narrow 3-floor off-white building (formerly BINA, now Kompaniay Darya); partially blocked by trees/truck in newer 2026 photos."
+ },
+ {
+  "side": "right",
+  "order": 19,
+  "what": "building",
+  "from_m": 176,
+  "to_m": 190,
+  "name": "",
+  "kind": "commercial",
+  "floors": 4,
+  "floors_sure": false,
+  "colour": "#343940",
+  "osm_way": null,
+  "shops": [
+   53
+  ],
+  "extra": [],
+  "photos": [
+   "right_03",
+   "right_04"
+  ],
+  "sure": false,
+  "note": "Dark-clad commercial building covered by large Kamal Store signs; floor count (~4) uncertain due to signage and trees."
+ },
+ {
+  "side": "right",
+  "order": 20,
+  "what": "building",
+  "from_m": 190,
+  "to_m": 204,
+  "name": "MOTEL SULI STAY",
+  "kind": "hotel",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#d8dce0",
+  "osm_way": null,
+  "shops": [
+   55
+  ],
+  "extra": [],
+  "photos": [
+   "right_04"
+  ],
+  "sure": false,
+  "note": "White and blue-glass motel with red accent strips; heavily obscured by trees in right_04 so floor count (~5) is not fully confirmed across two front sheets."
+ },
+ {
+  "side": "right",
+  "order": 21,
+  "what": "building",
+  "from_m": 204,
+  "to_m": 212,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": false,
+  "colour": "#c7c2b8",
+  "osm_way": null,
+  "shops": [
+   56
+  ],
+  "extra": [
+   {
+    "name": "ڕەوەند گرووپ",
+    "tag": "",
+    "floor": "1",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_04"
+  ],
+  "sure": false,
+  "note": "Light grey-beige commercial building at end of section; heavily obscured by trees in right_04."
+ }
+]

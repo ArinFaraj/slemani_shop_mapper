@@ -12,6 +12,10 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 ## The grid
 `R120/40` means: right side, 120 m along the section (**s**), 40 m away from the road's line (**c**). Lines are 10 m apart. Read to about 1 m by estimating between two lines. On a sloping edge read s and c at both ends.
 
+The grid starts 30 m before the section and ends 30 m after it: `L-20/40` is 20 m before its start.
+
+**A building that isn't on the satellite picture** (empty ground there, a building in the photos): the photos are newer. Take its walls from its neighbours and the photos, give it the depth of the row, and put its number in `guess`.
+
 ## In and out
 - **In:** `data/s198/buildings_read.json` (which buildings, in which order, with floors), the photos in `data/s198/fronts/`, the links in `data/s198/satellite.md`.
 - **Out:** `data/s198/outline.json`. `next_step.py` begins it (or `python3 outline_start.py s198`): the rows and the side streets are in, `null` and `[]` are what you fill in. `data/s198/outline.json` is a finished example. Check `street` and the words in `between`: they go into OSM as a note. Change nothing else, except where you can see that a front or back line is wrong; then say so in `note`.
@@ -26,6 +30,7 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 | `guess` | Per side, the numbers of buildings with a wall or depth you guessed. The mapper looks at those first |
 | `street`, `words`, `between` | The street's name in OSM, how its sides are called, and for each group of buildings which side streets it stands between, as OSM names them. The script writes the location note from it |
 | `remarks`, `open` | What the mapper should know, in plain words: per building (`L6`), and for the whole section |
+| `wrong_osm` | Numbers of OSM outlines that plainly lie in the wrong place (say why in `open`). They no longer count as an overlap; the mapper moves them first |
 | `later` | Buildings the mapper decides about, with the reason |
 | `lean` | Metres east and north, per floor, from a roof to its walls. The script uses it; you read roofs only |
 

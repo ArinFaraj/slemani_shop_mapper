@@ -6,10 +6,10 @@ sid = sec_id(sys.argv[1]); G = Line(sid); f = []; end = math.ceil(G.L / 10) * 10
 def line(pts, name): f.append({"type": "Feature", "properties": {"name": name} if name else {}, "geometry": {"type": "LineString", "coordinates": [lonlat(*p) for p in pts]}})
 def dot(p, name): f.append({"type": "Feature", "properties": {"name": name}, "geometry": {"type": "Point", "coordinates": lonlat(*p)}})
 for side in ("left", "right"):
-    for s in range(0, end + 1, 10):
+    for s in range(-30, end + 31, 10):
         line([G.out(side, s, 10), G.out(side, s, 70)], "")
         for c in (20, 40, 60): dot(G.out(side, s, c), f"{side[0].upper()}{s}/{c}") if s % 20 == 0 else None
-    for c in range(10, 71, 10): line([G.out(side, s, c) for s in range(0, end + 1, 5)], "")
+    for c in range(10, 71, 10): line([G.out(side, s, c) for s in range(-30, end + 31, 5)], "")
 json.dump({"type": "FeatureCollection", "features": f}, open(f"data/{sid}/grid.geojson", "w"))
 repo = "/".join(subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip().removesuffix(".git").split("/")[-2:])
 url = lambda side, s, name: (lambda p: f"https://ideditor-release.netlify.app/#background=Mapbox&map=20.5/{p[1]:.5f}/{p[0]:.5f}&disable_features=points,traffic_roads,service_roads,paths,buildings,building_parts,indoor,landuse,boundaries,water,rail,pistes,aerialways,power,past_future,others&gpx=https://raw.githubusercontent.com/{repo}/tools/data/{sid}/{name}")(lonlat(*G.out(side, s, 42)))
