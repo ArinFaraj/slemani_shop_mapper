@@ -151,6 +151,11 @@ with sync_playwright() as p:
     o = Osm(); g = page_mbx(o, serve_tiles=False); g.wait_for_timeout(500); ready(g, ["R5"]); send(g); tg = cs_tags(o.cs)
     ok("imagery tags: Mapbox fallback credits Bing only", tg["source"] == "Mapillary;Mapbox Satellite;Bing Maps Aerial" and tg["imagery_used"] == "Bing Maps Aerial;Mapillary Images", f"{tg['source']} | {tg['imagery_used']}")
     g.context.close()
+    # every building is filled with the colour of its front, the edge says what is left to do
+    g = page(Osm()); c = g.evaluate("Object.fromEntries(B.map(b=>[b.id,[polys.get(b).options.fillColor,polys.get(b).options.fillOpacity,polys.get(b).options.color===COL[cls(b)]]]))")
+    ok("filled with the colour of the front", all(c[i][0] == F[i]["properties"]["building:colour"] and c[i][1] > .4 and c[i][2] for i in F), str(c["L8"]))
+    g.evaluate("(()=>{const b=B.find(b=>b.id==='L8');b.c='brown';draw()})()"); w = g.evaluate("[polys.get(B.find(b=>b.id==='L8')).options.fillColor,COLOURS.brown||null]"); g.evaluate("(()=>{const b=B.find(b=>b.id==='L8');b.c='constructor';draw()})()")
+    ok("colour words too, nothing else", w[0] == (w[1] or "#5b9bff") and g.evaluate("paint(B.find(b=>b.id==='L8'))") == "" and not g.errs, str(w)); g.context.close()
     # 4) Roof lean belongs to the section: Mapbox uses fc.lean; Bing has no value so draws on ground with a message
     g = page_mbx(Osm(), serve_tiles=True)
     m_lean = g.evaluate("({lean, hidden: $('leanNote').hidden, dis: $('vR').disabled, shift: floorShiftLL(35.579, 4, 'commercial')})")
