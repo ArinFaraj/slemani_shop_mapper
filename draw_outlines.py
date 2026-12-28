@@ -42,9 +42,9 @@ for B in O["blocks"]:
     for k, w in enumerate(walls):                          # a shared wall is read on the roof of the taller neighbour, so it leans with that one
         f = max(fl[max(0, k - 1):k + 1]); cut[k] = (w, lean(side, w[0], f)[0], lean(side, w[0], mid)[1])
     for k, i in enumerate(ids):
-        back = B.get("backs", {}).get(str(i))
+        own_c = {"front": B.get("fronts", {}).get(str(i)), "back": B.get("backs", {}).get(str(i))}      # one number, or two: at its first wall and at its second
         def corner(j, end, moved):
-            w, ds, dc = cut[j]; cf, cb = at(B["front"], w[0]), at(B["back"], w[1]); c = cf if end == "front" else cb if back is None else back
+            w, ds, dc = cut[j]; cf, cb = at(B["front"], w[0]), at(B["back"], w[1]); c = own_c[end]; c = (cf if end == "front" else cb) if c is None else c[j - k] if isinstance(c, list) else c
             a, b = (G.out(side, s + ds * moved, q + dc * moved) for s, q in ((w[0], cf), (w[1], cb))); f = (c - cf) / (cb - cf); return a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])   # on one straight wall, however deep each neighbour is
         q = [(k, "front"), (k + 1, "front"), (k + 1, "back"), (k, "back")]; put(side, i, [corner(*c, False) for c in q], [corner(*c, True) for c in q], B.get("note", ""))
 for B in O["own"]:
@@ -78,12 +78,12 @@ for n, q in enumerate(out):
         if w != b["osm_way"] and q["p"].intersection(p).area > .5: (look if w in O.get("wrong_osm", []) else bad).append(f"{t}: overlaps OSM building {w} by {q['p'].intersection(p).area:.0f} m2")
     for l, h, w in road:
         d = l.distance(q["p"]) - h
-        if d < 0: (look if w["tags"]["highway"] == "service" or d > -1 else bad).append(f"{t}: {-d:.1f} m inside the street {w['tags'].get('name:en') or w['tags'].get('name') or w['id']}")
+        if d < 0: (look if w["tags"]["highway"] == "service" or d > -1 or w["id"] in O.get("wrong_osm", []) else bad).append(f"{t}: {-d:.1f} m inside the street {w['tags'].get('name:en') or w['tags'].get('name') or w['id']}")
     if abs(q["w"] - (b["to_m"] - b["from_m"])) > 6: look.append(f"{t}: {q['w']:.0f} m wide, the list says {b['to_m'] - b['from_m']} m")
     if abs(m - (b["to_m"] + b["from_m"]) / 2) > 12: look.append(f"{t}: at {m:.0f} m, the list says {(b['to_m'] + b['from_m']) / 2:.0f} m. Right building?")
 rows = json.load(open(D + "fronts.json"))["rows"]
 def photo(q):                                              # the wide and the nearer photo taken closest to the middle of the front
-    s = [G.sc(v)[1] for v in list(q["r"].exterior.coords)[:2]]; m = sum(s) / 2; r = min((r for r in rows if r["side"] == q["side"]), key=lambda r: abs(r["at"] - m)); return [f["id"] for f in r["photos"][:2]]
+    s = [G.sc(v)[1] for v in list(q["r"].exterior.coords)[:2]]; m = sum(s) / 2; r = min((r for r in rows if r["side"] == q["side"]), key=lambda r: abs(r["at"] - m)); return [f["id"] for f in r["photos"][:2] if f]
 def where(q):                                              # note=: where it is, for any mapper. Our own labels (L4, section 198) mean nothing in OSM
     g = next((g for g in O.get("between", []) if g["side"] == q["side"] and q["order"] in g["buildings"]), None); w = O.get("words")
     return f"Building {g['buildings'].index(q['order']) + 1} {g['text']}, {w[q['side']]} of {O['street']}, counted from the {w['from']}" if g and w else ""

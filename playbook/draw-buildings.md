@@ -25,12 +25,12 @@ The grid starts 30 m before the section and ends 30 m after it: `L-20/40` is 20 
 | `blocks` | A row of attached buildings. `buildings` are their `order` numbers |
 | `front`, `back` | The row's edge at the road and its edge behind, as `[s, c]` points on the roofs |
 | `walls` | One more than there are buildings: start, every shared wall, end. A number is s. For a slanting wall give `[s at the front, s at the back]` |
-| `backs` | Only for a building whose back isn't on the row's line: its number and its c |
+| `backs`, `fronts` | Only for a building whose back or front isn't on the row's line: its number and its c, or `[c at its first wall, c at its second]`. Neighbours of different depth make a step, never a slanting front |
 | `own` | A building that stands alone or at an angle: its corners as `[s, c]`, in order around it |
 | `guess` | Per side, the numbers of buildings with a wall or depth you guessed. The mapper looks at those first |
 | `street`, `words`, `between` | The street's name in OSM, how its sides are called, and for each group of buildings which side streets it stands between, as OSM names them. The script writes the location note from it |
 | `remarks`, `open` | What the mapper should know, in plain words: per building (`L6`), and for the whole section |
-| `wrong_osm` | Numbers of OSM outlines that plainly lie in the wrong place (say why in `open`). They no longer count as an overlap; the mapper moves them first |
+| `wrong_osm` | Numbers of OSM outlines or streets that plainly lie in the wrong place (say why in `open`). They no longer count as an overlap; the mapper moves them first |
 | `later` | Buildings the mapper decides about, with the reason |
 | `lean` | Metres east and north, per floor, from a roof to its walls. The script uses it; you read roofs only |
 
@@ -54,3 +54,5 @@ Find a tall building whose side wall shows as a strip beside its roof, measure t
 
 ## The links in `satellite.md`
 They come with the section. The links "outlines" show your drawing only once it's on GitHub. In a person's own copy, run `python3 grid.py s198` once: it writes `satellite_own.md`, with links to that copy. iD loads a new layer only on a fresh page: open the link in a new tab.
+
+**Learned from section 291 (Gemini, 28 Dec 2026):** 17 of 26 outlines needed no change, and it found two streets that OSM has 4 to 5 m beside their asphalt. What needed repair: in a row with slanting walls all three back edges ran across the neighbours' roofs, and the front was 2.5 m too far back. **Before you hand in, compare all four edges of every roof, not only the shared walls,** most of all where the walls slant.
