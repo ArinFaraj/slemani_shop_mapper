@@ -26,10 +26,10 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:calc(8px +
 <div id="card" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// People can claim only when this is true. Until then the buttons work with ?preview=1 only, so that Rawaz can try them.
-const OPEN = false;
+// Preparing and mapping open separately. Until preparing opens, its button works with ?preview=1 only.
+const OPEN_PREPARE = false, OPEN_MAP = true;
 const REPO = "rawazrauf/slemani_shop_mapper", SITE = "https://rawazrauf.github.io/slemani_shop_mapper/claim.html", GUIDE = `https://github.com/${REPO}/blob/main/CONTRIBUTING.md`;
-const Q = new URLSearchParams(location.search), $ = (i) => document.getElementById(i), can = OPEN || Q.has("preview"), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const Q = new URLSearchParams(location.search), $ = (i) => document.getElementById(i), canPrep = OPEN_PREPARE || Q.has("preview"), canMap = OPEN_MAP || Q.has("preview"), esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const K = { ready: ["Ready", "#1f6fd6", 6], usable: ["Usable", "#d99200", 6], taken: ["Claimed", "#7a3fc2", 7], check: ["To map", "#0b8a8a", 7], done: ["Done", "#3f4753", 5], film: ["Film first", "#d03b3b", 3] };
 let S = [], by = new Map(), lines = new Map(), sel = null, on = new Set(Object.keys(K)), live = "";
 const map = L.map("map", { preferCanvas: true, renderer: L.canvas({ tolerance: 12, padding: .3 }), zoomControl: false }).setView([35.566, 45.415], 13); L.control.zoom({ position: "topright" }).addTo(map);
@@ -41,19 +41,27 @@ function draw() { for (const s of S) lines.get(s.id).setStyle(style(s)); if (sel
   const n = {}; for (const s of S) n[kind(s)] = (n[kind(s)] || 0) + 1; $("chips").innerHTML = Object.entries(K).filter(([k]) => n[k]).map(([k, v]) => `<button data-k="${k}" aria-pressed="${on.has(k)}"><i style="background:${v[1]}"></i>${v[0]} ${n[k]}</button>`).join("");
   $("chips").querySelectorAll("button").forEach((b) => b.onclick = () => { on.has(b.dataset.k) ? on.delete(b.dataset.k) : on.add(b.dataset.k); draw(); }); }
 let halo = null;
+const hasPage = new Map();
+function checkPage(s) {
+  if (hasPage.has(s.id)) return;
+  hasPage.set(s.id, null);
+  fetch(`sections/s${s.id}.geojson`, { method: "HEAD", cache: "no-cache" }).then((r) => { hasPage.set(s.id, r.ok); if (sel === s) card(); }).catch(() => { hasPage.set(s.id, false); });
+}
 function form(s, t, what) { const p = new URLSearchParams({ template: t, title: `Section ${s.id}: ${name(s)} (${what})`, section: `${plain(s)}, ${SITE}?s=${s.id}` }); return `https://github.com/${REPO}/issues/new?${p}`; }
 function pick(s, fly) { sel = s; if (!halo) halo = L.polyline(s.g, { weight: 6, interactive: false }).addTo(map); draw(); card(); $("no").value = s.id; if (fly) map.fitBounds(L.latLngBounds(s.g).pad(1.2), { maxZoom: 17 }); try { history.replaceState(null, "", `?${Q.has("preview") ? "preview=1&" : ""}s=${s.id}`); } catch (e) {} }
 function card() {
-  const c = $("card"), shut = can ? "" : `<p class="note">Not open yet. The first trial street has to be finished before others can start.</p>`;
+  const c = $("card"), shut = canPrep ? "" : `<p class="note">Preparing opens when Galawezh, the second street, is done.</p>`;
   if (!sel) { c.innerHTML = `<h2>Tap a street</h2><p>Each line is one section: both sides of the street, up to 500 m. <b>Blue</b> and <b>amber</b> ones are free to take. Red ones have to be filmed first.</p>${shut}<p><a href="${GUIDE}">What you need and how it works</a></p>${live ? `<p>${esc(live)}</p>` : ""}`; return; }
   const s = sel, k = kind(s), who = s.who ? `<a href="${esc(s.url)}">@${esc(s.who)}</a>` : esc(s.by || ""); let h = `<h2>Section ${s.id}: ${bdi(name(s))}</h2>${s.en && s.n && s.en !== s.n ? `<p dir="auto" lang="ckb">${esc(s.n)}</p>` : ""}<p class="st"><i style="background:${K[k][1]}"></i>${K[k][0]}</p><p>${[ends(s), `${s.m} m`, `${s.signs} shop signs on Mapillary`].filter(Boolean).join(" · ")}</p>`;
-  if (k === "ready" || k === "usable") { if (k === "usable") h += `<p>Filmed on one day in places, so a few signs may be hidden.</p>`;
-    const go = (t, w, cls, b, d) => can ? `<a class="b ${cls}" target="_blank" rel="noopener" href="${esc(form(s, t, w))}"><b>${b}</b><small>${d}</small></a>` : `<button class="${cls}" disabled><b>${b}</b><small>${d}</small></button>`;
+  if (k === "ready" || k === "usable") { if (k === "usable") h += `<p>Filmed on one day in places, so a few signs may be hidden. <a href="${GUIDE}#1-street-photographers">Add a second day's photos</a>.</p>`;
+    const go = (t, w, cls, b, d) => canPrep ? `<a class="b ${cls}" target="_blank" rel="noopener" href="${esc(form(s, t, w))}"><b>${b}</b><small>${d}</small></a>` : `<button class="${cls}" disabled><b>${b}</b><small>${d}</small></button>`;
     h += shut + `<div class="go">${go("prepare.yml", "prepare", "main", "Prepare it", "You get it ready with an AI assistant. An experienced mapper checks it and uploads. Asks for GitHub and Mapillary.")}</div>`; }
-  else if (k === "film") h += `<p>${s.cov.filter((q) => q[1] < 95).map((q) => `<b>${q[0] === "front" ? "View ahead" : q[0][0].toUpperCase() + q[0].slice(1) + " side"}:</b> ${q[1]}% filmed`).join("<br>") || "Not filmed in the last six months."}</p><p><a href="${GUIDE}#how-to-film-a-street">How to film a street</a></p>`;
+  else if (k === "film") h += `<p>${s.cov.filter((q) => q[1] < 95).map((q) => `<b>${q[0] === "front" ? "View ahead" : q[0][0].toUpperCase() + q[0].slice(1) + " side"}:</b> ${q[1]}% filmed`).join("<br>") || "Not filmed in the last six months."}</p><p>Drive this street? <a href="${GUIDE}#1-street-photographers">Photograph it for Mapillary</a>.</p>`;
   else if (k === "taken") h += `<p>${s.ok === false ? "Asked for by" : s.who ? "Being prepared by" : "Reserved for"} ${who}.</p>`;
-  else if (k === "check") h += `<p>Prepared by ${who}. An experienced OpenStreetMap mapper can check it and upload it now.</p><div class="go">${can ? `<a class="b main" target="_blank" rel="noopener" href="${esc(s.url)}"><b>Map it</b><small>Say so in the comments of this claim.</small></a>` : ""}</div>${shut}`;
-  else h += `<p>Mapped by ${who}.</p><p>Do you have a phone? <a href="${GUIDE}#3-street-checkers">Check the shops there with Fotoshi</a>.</p>`;
+  else if (k === "check") { checkPage(s); const secLink = hasPage.get(s.id) ? `<a class="b" href="section.html?s=s${s.id}"><b>Open section page</b><small>Check the buildings and street picture.</small></a>` : "";
+    h += `<p>Prepared by ${who}. An experienced OpenStreetMap mapper can check it and upload it now.</p><div class="go">${canMap ? `<a class="b main" target="_blank" rel="noopener" href="${esc(s.url)}"><b>Map it</b><small>Say so in the comments of this claim.</small></a>` : ""}${secLink}</div>`; }
+  else { checkPage(s); const secLink = hasPage.get(s.id) ? `<p><a href="section.html?s=s${s.id}">Open section page</a></p>` : "";
+    h += `<p>Mapped by ${who}.</p>${secLink}<p>Do you have a phone? <a href="${GUIDE}#3-street-checkers">Check the shops there with Fotoshi</a>.</p>`; }
   c.innerHTML = h; c.scrollTop = 0;
 }
 async function claims() {   // GitHub issues called "Section 123: ...". Open: asked for, or being prepared once it has the label "approved"; "prepared": waiting for a mapper. Closed as completed: done. Closed as not planned: free again.

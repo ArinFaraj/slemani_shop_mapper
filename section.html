@@ -96,7 +96,7 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
   header #prev,header #next{order:-1}
   header .b,header select{padding:8px 10px}
   header .sp{display:none}
-  header #bUp,header a.b{flex:1 0 auto;text-align:center}
+  header #bUp,header #login,header a.b{flex:1 0 auto;text-align:center}
   #view .b,#low .b{padding:6px 10px;font-size:13px}
   #card{border-left:0;border-top:1px solid var(--line);max-height:38dvh;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));gap:7px}
 }
@@ -109,7 +109,8 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
     <select id="selBld" aria-label="Building in this section"></select>
     <button class="b" id="next" aria-label="Next building">›</button>
     <span class="sp"></span>
-    <a class="b" href="buildings.html">Road 39</a>
+    <a class="b" href="claim.html">Sections</a>
+    <button class="b" id="login">Log in to OSM</button>
     <button class="b pri" id="bUp" disabled>Upload</button>
   </header>
   <div id="front" hidden>
@@ -138,10 +139,12 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
 <script>
 "use strict";
 
-// Section building reviewer and uploader. Uses the OSM token stored by buildings.html (same origin).
+// Section building reviewer and uploader. Logs in via index.html (same origin).
 const CONFIG = {
   OSM_URL: "https://www.openstreetmap.org",
   API_URL: "https://api.openstreetmap.org",
+  OSM_CLIENT_ID: "bfCqNr48E8APgZhYCj-9O3NfYHIovJUkEqurj-LnWso",
+  REDIRECT_URI: "https://rawazrauf.github.io/slemani_shop_mapper/",
   TOKEN_KEY: "ssm_osm_token",
   MAX_PER_CS: 60,
   OVERLAP_M2: 0.5,
@@ -399,7 +402,10 @@ L.control.zoom({ position: "topright" }).addTo(map);
 const bing = L.tileLayer("", { maxZoom: 23, maxNativeZoom: 19, attribution: "Bing Maps Aerial, © OpenStreetMap contributors" });
 bing.getTileUrl = (c) => `https://ecn.t${(c.x + c.y) % 4}.tiles.virtualearth.net/tiles/a${quad(c.x, c.y, c.z)}.jpeg?g=1`;
 
-let mbx = null;
+const IMAGERY = { Mapbox: "Mapbox Satellite", Bing: "Bing Maps Aerial" };
+const seenBg = new Set();                                  // the satellite pictures really shown; kept through a login, which loads the page again
+try { for (const k of JSON.parse(sessionStorage.getItem("ssm_seen") || "[]")) if (IMAGERY[k]) seenBg.add(k); sessionStorage.removeItem("ssm_seen"); } catch (e) { /* nothing kept */ }
+let mbx = null, mbxOk = false;
 function setBg(n) {
   if (n === "Mapbox" && !MBX.key()) return MBX.setup(() => setBg("Mapbox"));
   if (n === bg) return;
@@ -407,12 +413,14 @@ function setBg(n) {
   if (mbx) mbx.remove();
   mbx = null;
   bg = n;
+  seenBg.add(n);
   store("ssm_bbg", n);
   if (n === "Mapbox") {
     mbx = MBX.layer(23, () => {
+      if (!mbxOk) seenBg.delete("Mapbox");
       toast("Mapbox isn't sending its picture just now, so this is Bing.", 8000);
       setBg("Bing");
-    }).addTo(map).bringToBack();
+    }).on("tileload", () => { mbxOk = true; seenBg.add("Mapbox"); }).addTo(map).bringToBack();
   } else {
     bing.addTo(map).bringToBack();
   }
@@ -783,12 +791,36 @@ function draw() {
   map.invalidateSize({ animate: false, pan: false });
 }
 
-// ---------- OSM API & upload (no login code; uses token from buildings.html) ----------
+// ---------- OSM login, API & upload ----------
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function showLogin() { $("login").textContent = load(CONFIG.TOKEN_KEY, null) ? "Logged in ✓" : "Log in to OSM"; }
+async function who() {
+  let t = load(CONFIG.TOKEN_KEY, null);
+  if (t) {
+    const r = await fetch(`${CONFIG.API_URL}/api/0.6/permissions.json`, { headers: { Authorization: `Bearer ${t}` } });
+    if (r.ok ? !((await r.json()).permissions || []).includes("allow_write_api") : r.status === 401) {
+      t = null;
+      try { localStorage.removeItem(CONFIG.TOKEN_KEY); } catch (e) {}
+    }
+  }
+  showLogin();
+  return t;
+}
+async function login() {
+  const verifier = b64(crypto.getRandomValues(new Uint8Array(32))), state = b64(crypto.getRandomValues(new Uint8Array(12))), challenge = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  sessionStorage.setItem("ssm_pkce", JSON.stringify({ verifier, state }));
+  sessionStorage.setItem("ssm_back", `section.html?s=${sid}`);
+  sessionStorage.setItem("ssm_seen", JSON.stringify([...seenBg]));
+  location.href = `${CONFIG.OSM_URL}/oauth2/authorize?${new URLSearchParams({ client_id: CONFIG.OSM_CLIENT_ID, redirect_uri: CONFIG.REDIRECT_URI, response_type: "code", scope: "write_api", code_challenge: challenge, code_challenge_method: "S256", state })}`;
+}
+$("login").onclick = async () => { const t = await who().catch(() => load(CONFIG.TOKEN_KEY, null)); t ? toast("You're logged in to OSM") : login(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) showLogin(); });
 function needLogin() {
   dialog(
-    `<h2>Log in on the Road 39 page first</h2>
-     <p>This page uses your OpenStreetMap login from the Road 39 page. Open it, log in there, then come back here to upload.</p>
-     <div class="row"><button class="b" data-x>Close</button><a class="b pri" href="buildings.html">Open Road 39 page</a></div>`
+    `<h2>Log in to OpenStreetMap</h2>
+     <p>Log in with your OpenStreetMap account to upload your checked buildings. You'll come straight back to this section.</p>
+     <div class="row"><button class="b" data-x>Close</button><button class="b pri" data-ok>Log in to OSM</button></div>`,
+    login
   );
 }
 
@@ -986,11 +1018,13 @@ async function send(ok, now, comment) {
     now = osm = await readOsm(ok);
     const { held } = checkOverlap(ok, now);
     if (held.length) { toast(`Nothing was uploaded. OSM has a building now where ${held.map((h) => h.b.id).join(", ")} should go.`, 9000); return; }
+    const used = ["Mapbox", "Bing"].filter((k) => seenBg.has(k));
+    const names = (used.length ? used : [bg]).map((k) => IMAGERY[k]).filter(Boolean);
     const csTags = {
       created_by: "Slemani Shop Mapper",
       comment,
-      source: "Mapillary;Mapbox Satellite",
-      imagery_used: "Mapbox Satellite;Mapillary Images",
+      source: ["Mapillary", ...new Set(["Mapbox Satellite", ...names])].join(";"),   // the outlines were read off Mapbox, whatever the mapper looks at
+      imagery_used: [...names, "Mapillary Images"].join(";"),
       hashtags: "#SlemaniShopMapper"
     };
     const csXml = `<osm><changeset>${Object.entries(csTags).map(([k, v]) => `<tag k="${esc(k)}" v="${esc(v)}"/>`).join("")}</changeset></osm>`;
@@ -1013,6 +1047,8 @@ async function send(ok, now, comment) {
   } catch (e) {
     if (e.status === 401) {
       $("toast").style.display = "none";
+      try { localStorage.removeItem(CONFIG.TOKEN_KEY); } catch (x) {}
+      showLogin();
       needLogin();
     } else if (sent) {
       toast(`Uploaded in changeset ${cs}, but the page couldn't record it: ${e.message}`, 12000);
@@ -1105,6 +1141,7 @@ async function send(ok, now, comment) {
   }
 
   await loadFront(fc.sides);
+  showLogin();
   setBg(MBX.key() && load("ssm_bbg", "Mapbox") === "Mapbox" ? "Mapbox" : "Bing");
   view(roofs);
   draw();                                                   // first the card, which takes room from the map, then fit the buildings into what's left
