@@ -23,7 +23,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;pad
 #map{height:300px;border-radius:10px;background:#0d0e11;margin-top:10px}
 .note{padding:7px 10px;border-left:3px solid var(--warn);background:var(--panel);margin:0 0 8px}.note.in{border-left-color:var(--ok)}
 .f{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:7px}.f>span{color:var(--mut);font-size:14px}
-input:not([type=checkbox]),.f select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px}
+input:not([type=checkbox]),textarea,.f select{font:inherit;color:inherit;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px}
 #acts{display:flex;gap:8px;margin:10px 0;position:sticky;bottom:0;background:var(--bg);padding:8px 0 max(8px,env(safe-area-inset-bottom));z-index:999}#acts .ok{flex:1}
 .mut{color:var(--mut);font-size:14px}pre{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mut)}
 .pin{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);border:2px solid #fff}
@@ -33,6 +33,7 @@ input:not([type=checkbox]),.f select{width:100%;background:var(--panel);border:1
 dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(560px,94vw);max-height:88dvh;overflow:auto}dialog::backdrop{background:#000a}
 #sum{list-style:none;padding:0}#sum li{border-top:1px solid var(--line);padding:6px 0}#sum small{display:block;color:var(--mut);overflow-wrap:anywhere}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+#lv{display:flex;gap:6px;flex-wrap:wrap}#lv button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 0;flex:1 1 38px;max-width:64px}#lv .on{border-color:var(--sel);color:var(--sel);font-weight:600}textarea{resize:vertical;display:block}
 </style>
 </head>
 <body>
@@ -56,18 +57,23 @@ const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSO
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("This browser isn't saving your work. Upload before closing the page.", 7000); } };
 function toast(m, ms = 4000) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = "none"), ms); }
 const sid = new URLSearchParams(location.search).get("s") || "s198", KEY = "ssm_shops_" + sid;
-const MAIN = ["shop", "amenity", "office", "tourism", "leisure", "healthcare", "craft"], FIELDS = ["name", "name:ckb", "name:ar", "name:en", "tag", "level", "phone"];
-let S = [], D = load(KEY, {}), i = 0, osm = { nodes: [], ways: [], N: new Map() }, uploading = false;
+const MAIN = ["shop", "amenity", "office", "tourism", "leisure", "healthcare", "craft"], FIELDS = ["name", "name:ckb", "name:ar", "name:en", "tag", "level", "phone", "more"];
+let TYPES = [], S = [], D = load(KEY, {}), i = 0, osm = { nodes: [], ways: [], N: new Map() }, uploading = false;
 
 // ---------- a shop: the checked list plus his changes ----------
-const cur = (s) => ({ ...Object.fromEntries(FIELDS.map((k) => [k, s[k] || ""])), lat: s.lat, lon: s.lon, v: "", ...D[s.id] });
+const cur = (s) => { const d = { ...Object.fromEntries(FIELDS.map((k) => [k, s[k] || ""])), lat: s.lat, lon: s.lon, v: "", ...D[s.id] };
+  if (d.tag === "shop=hairdresser" && !(D[s.id] || {}).tag && /barber|سەرتاش/i.test(d.name)) d.tag = "shop=hairdresser; hairdresser=barber";
+  if (/^amenity=(pharmacy|dentist|doctors|clinic)$/.test(d.tag)) d.tag += "; healthcare=" + d.tag.slice(8).replace("doctors", "doctor"); return d; };
+// a type is one tag or several: "amenity=fast_food; cuisine=kebab;pizza". types.json is the same list as on the Jamal Erfan page, plus what the sections needed
+const pairs = (x) => x.split(/[;\n]\s*(?=[\w:-]+\s*=)/).map((p) => { const n = p.indexOf("="); return n < 0 ? [p.trim(), ""] : [p.slice(0, n).trim(), p.slice(n + 1).trim()]; }).filter(([k, v]) => k || v), typeStr = (t) => Object.entries(t).map(([k, v]) => k + "=" + v).join("; ");
+const typeOf = (tag) => { const p = pairs(tag); return TYPES.findIndex((x) => Object.keys(x.t).length === p.length && p.every(([k, v]) => x.t[k] === v)); };
+const okTag = ([k, v]) => /^[a-z][\w:-]*$/.test(k) && v !== "", okType = (tag) => { const p = pairs(tag); return p.length > 0 && p.every(okTag) && p.some(([k]) => MAIN.includes(k)); };
 const set = (s, o) => { D[s.id] = { ...D[s.id], ...o }; store(KEY, D); };
 const phone = (p) => p.split(";").map((x) => x.trim()).filter(Boolean).map((x) => { const d = x.replace(/[^\d+]/g, ""); return /^07\d{9}$/.test(d) ? `+964 ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : x; }).join(";");
 function tagsOf(s) {
   const d = cur(s), t = {};
   for (const k of ["name", "name:ckb", "name:ar", "name:en"]) if (d[k].trim()) t[k] = d[k].trim();
-  const [k, v] = d.tag.split("=").map((x) => (x || "").trim()); if (k && v) t[k] = v;
-  if (t.shop === "hairdresser" && /barber|سەرتاش/i.test(d.name)) t.hairdresser = "barber";
+  for (const [k, v] of [...pairs(d.more).filter(okTag), ...pairs(d.tag)]) if (k && v) t[k] = v;
   if (d.level !== "") t.level = d.level; if (d.phone.trim()) t.phone = phone(d.phone);
   t.mapillary = s.mapillary; t.check_date = s.check_date;
   for (const x of ["addr:street", "addr:street:en", "addr:city", "addr:postcode"]) if (s[x]) t[x] = s[x];
@@ -119,7 +125,7 @@ function photos(s) {
   const a = document.createElement("a"); a.className = "b"; a.href = "https://www.mapillary.com/app/?pKey=" + encodeURIComponent(s.mapillary) + "&focus=photo"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Mapillary ↗"; row.append(a, `Photos: Mapillary, CC BY-SA`);
   P.append(row);
 }
-const LABEL = { name: "name=", "name:ckb": "Kurdish", "name:ar": "Arabic", "name:en": "English", tag: "Type", level: "Floor", phone: "Phone" };
+const LABEL = { name: "name=", "name:ckb": "Kurdish", "name:ar": "Arabic", "name:en": "English", tag: "Type", level: "Floor", phone: "Phone", more: "More tags" };
 function panel(s) {
   const d = cur(s), e = inOsm(s), up = state(s) === "up", was = s.existing_node && osm.N.get(s.existing_node);
   let h = "";
@@ -134,8 +140,16 @@ function panel(s) {
   }
   h += `<div class="mut" style="margin-bottom:8px">${esc(s.note)}<br>Seen ${esc(s.check_date)} · ${esc(s.side)} side</div>`;
   $("info").innerHTML = h;
-  $("form").innerHTML = FIELDS.map((k) => `<label class="f"><span>${LABEL[k]}</span><input data-k="${k}" dir="auto" autocomplete="off" spellcheck="false" value="${esc(d[k])}" ${up ? "disabled" : ""}></label>`).join("");
-  for (const x of $("form").querySelectorAll("input")) x.oninput = () => { set(s, { [x.dataset.k]: x.value, v: "" }); pre(s); count(); };
+  const dis = up ? "disabled" : "", ti = typeOf(d.tag), g = {}; TYPES.forEach((t, n) => (g[t.g] = g[t.g] || []).push([n, t]));
+  const input = (k, more = "") => `<input data-k="${k}" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(d[k])}" ${dis} ${more}>`;
+  const FIELD = { tag: () => `<label class="f"><span>Type</span><select id="fType" ${dis}><option value="">Choose a type…</option>${Object.entries(g).map(([k, v]) => `<optgroup label="${esc(k)}">${v.map(([n, t]) => `<option value="${n}">${esc(t.l)}</option>`).join("")}</optgroup>`).join("")}<option value="x">Other tag…</option></select></label><label class="f" id="oRow"><span></span>${input("tag", 'placeholder="key=value" aria-label="Other tag"')}</label>`,
+    level: () => `<div class="f"><span>Floor</span><div id="lv" role="group" aria-label="Floor"></div></div>`, more: () => `<label class="f"><span>${LABEL.more}</span><textarea data-k="more" rows="1" autocapitalize="off" spellcheck="false" placeholder="one key=value per line" ${dis}>${esc(d.more)}</textarea></label>` };
+  $("form").innerHTML = FIELDS.map((k) => (FIELD[k] ? FIELD[k]() : `<label class="f"><span>${LABEL[k]}</span>${input(k)}</label>`)).join("");
+  const put = (o) => { set(s, { ...o, v: "" }); $("bOk").textContent = "Right: tick, next"; pre(s); count(); }, other = (on) => ($("oRow").style.display = on ? "" : "none");
+  for (const x of $("form").querySelectorAll("[data-k]")) x.oninput = () => put({ [x.dataset.k]: x.value });
+  const T = $("fType"), O = $("oRow").querySelector("input"); T.value = ti >= 0 ? ti : d.tag ? "x" : ""; other(T.value === "x");
+  T.onchange = () => { const x = T.value === "x"; O.value = x || T.value === "" ? "" : typeStr(TYPES[T.value].t); other(x); put({ tag: O.value }); if (x) O.focus(); };
+  const lv = () => { const now = cur(s).level, L = ["", "-1", "0", "1", "2", "3"]; if (!L.includes(now)) L.push(now); $("lv").innerHTML = ""; for (const v of L) { const b = document.createElement("button"); b.textContent = v || "?"; b.setAttribute("aria-pressed", v === now); b.className = v === now ? "on" : ""; b.disabled = up; b.onclick = () => { put({ level: v }); lv(); }; $("lv").append(b); } }; lv();
   $("bOk").disabled = up; $("bNo").disabled = up; $("bNo").textContent = d.v === "no" ? "Put back" : "Leave out";
   $("bOk").textContent = d.v === "q" ? "Ticked ✓ next" : "Right: tick, next";
   pre(s);
@@ -150,7 +164,7 @@ function count() {
 function draw() { panel(S[i]); count(); drawMap(); }
 function go(n) { i = Math.max(0, Math.min(S.length - 1, n)); $("pick").value = i; store(KEY + "_at", i); photos(S[i]); draw(); map.setView([cur(S[i]).lat, cur(S[i]).lon], Math.max(map.getZoom(), 19.5), { animate: false }); scrollTo(0, 0); }
 $("prev").onclick = () => go(i - 1); $("next").onclick = () => go(i + 1); $("pick").onchange = (e) => go(+e.target.value);
-$("bOk").onclick = () => { const s = S[i]; if (!/^[a-z_]+=[a-z_]+$/.test(cur(s).tag.trim())) return toast("Type must look like shop=clothes"); set(s, { v: "q", held: "" }); go(i + 1); };
+$("bOk").onclick = () => { const s = S[i]; if (!okType(cur(s).tag)) return toast(cur(s).tag.trim() ? "The other tag must look like shop=clothes" : "Choose a type first"); if (!pairs(cur(s).more).every(okTag)) return toast("More tags: one key=value per line"); set(s, { v: "q", held: "" }); go(i + 1); };
 $("bNo").onclick = () => { const s = S[i]; set(s, { v: cur(s).v === "no" ? "" : "no" }); draw(); };
 
 // ---------- OSM ----------
@@ -230,6 +244,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { sh
   showLogin();
   if (!/^s\d{3}$/.test(sid)) return ($("info").textContent = "Unknown section.");
   $("bld").href = "section.html?s=" + sid;
+  try { TYPES = await (await fetch("types.json", { cache: "no-cache" })).json(); } catch (e) { toast("The list of types didn't load. Reload the page, or write the tag yourself.", 7000); }
   try { const r = await fetch(`sections/${sid}/shops.json`, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); S = await r.json(); } catch (e) { return ($("info").textContent = "Couldn't load the shops of this section."); }
   S.sort((a, b) => a.side.localeCompare(b.side) || a.lon - b.lon);
   S.forEach((s, n) => $("pick").add(new Option("", n)));
