@@ -78,7 +78,7 @@ async function section(id) {
   const la = all.map((p) => p[0]), lo = all.map((p) => p[1]), E = await osm(`map.json?bbox=${Math.min(...lo) - m},${Math.min(...la) - m},${Math.max(...lo) + m},${Math.max(...la) + m}`), N = new Map(E.filter((e) => e.type === "node").map((e) => [e.id, e]));
   const W = E.filter((e) => e.type === "way" && e.tags && e.tags.building).map((w) => w.nodes.map((n) => N.get(n)).filter(Boolean).map((n) => [n.lat, n.lon])), P = [...N.values()].filter((e) => e.tags && e.tags.check_date && MAIN.some((k) => e.tags[k]));
   const mb = (load("ssm_section_" + id, null) || {}).b || {}, ms = load("ssm_shops_" + id, {});   // his ticks on this device
-  const bl = D.filter((d) => (mb[d.id] || {}).st !== "no" && !covered(d.q, W)), sl = (S || []).filter((s) => { const d = { ...s, ...ms[s.id] }; return d.v !== "no" && !P.some((e) => e.id === d.node || (e.tags.mapillary === s.mapillary && e.tags.name === d.name) || (away(e, d) < 15 && alike(e.tags, d))); });
+  const bl = D.filter((d) => (mb[d.id] || {}).st !== "no" && !covered(d.q, W)), sl = (S || []).filter((s) => { const d = { ...s, ...ms[s.id] }; return d.v !== "no" && !P.some((e) => e.id === d.node || (e.tags.mapillary === d.mapillary && e.tags.name === d.name) || (away(e, d) < 15 && alike(e.tags, d))); });
   return { id, T: T || {}, b: [bl.length, D.length, bl.filter((d) => (mb[d.id] || {}).st === "q").length], s: [sl.length, (S || []).length, sl.filter((s) => (ms[s.id] || {}).v === "q").length] };
 }
 

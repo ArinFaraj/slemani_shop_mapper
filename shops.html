@@ -34,6 +34,7 @@ dialog{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-
 #sum{list-style:none;padding:0}#sum li{border-top:1px solid var(--line);padding:6px 0}#sum small{display:block;color:var(--mut);overflow-wrap:anywhere}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 #lv{display:flex;gap:6px;flex-wrap:wrap}#lv button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 0;flex:1 1 38px;max-width:64px}#lv .on{border-color:var(--sel);color:var(--sel);font-weight:600}textarea{resize:vertical;display:block}
+.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -57,8 +58,8 @@ const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSO
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("This browser isn't saving your work. Upload before closing the page.", 7000); } };
 function toast(m, ms = 4000) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = "none"), ms); }
 const sid = new URLSearchParams(location.search).get("s") || "s198", KEY = "ssm_shops_" + sid;
-const MAIN = ["shop", "amenity", "office", "tourism", "leisure", "healthcare", "craft"], FIELDS = ["name", "name:ckb", "name:ar", "name:en", "tag", "level", "phone", "more"];
-let TYPES = [], S = [], D = load(KEY, {}), i = 0, osm = { nodes: [], ways: [], N: new Map() }, uploading = false;
+const MAIN = ["shop", "amenity", "office", "tourism", "leisure", "healthcare", "craft"], FIELDS = ["name", "name:ckb", "name:ar", "name:en", "tag", "level", "phone", "check_date", "mapillary", "more"];
+let TYPES = [], VIEWS = null, S = [], D = load(KEY, {}), i = 0, osm = { nodes: [], ways: [], N: new Map() }, uploading = false;
 
 // ---------- a shop: the checked list plus his changes ----------
 const cur = (s) => { const d = { ...Object.fromEntries(FIELDS.map((k) => [k, s[k] || ""])), lat: s.lat, lon: s.lon, v: "", ...D[s.id] };
@@ -75,7 +76,7 @@ function tagsOf(s) {
   for (const k of ["name", "name:ckb", "name:ar", "name:en"]) if (d[k].trim()) t[k] = d[k].trim();
   for (const [k, v] of [...pairs(d.more).filter(okTag), ...pairs(d.tag)]) if (k && v) t[k] = v;
   if (d.level !== "") t.level = d.level; if (d.phone.trim()) t.phone = phone(d.phone);
-  t.mapillary = s.mapillary; t.check_date = s.check_date;
+  t.mapillary = d.mapillary; t.check_date = d.check_date;
   for (const x of ["addr:street", "addr:street:en", "addr:city", "addr:postcode"]) if (s[x]) t[x] = s[x];
   return t;
 }
@@ -95,7 +96,7 @@ const isShop = (t) => MAIN.some((k) => t[k]) && !["place_of_worship", "parking",
 // already in OSM: uploaded from here, or a point with this photo, or a checked point of the same name right there
 function inOsm(s) {
   const t = tagsOf(s), d = cur(s);
-  return osm.nodes.find((e) => e.id === d.node) || osm.nodes.find((e) => e.tags.check_date && isShop(e.tags) && ((e.tags.mapillary === s.mapillary && e.tags.name === t.name) || (away(e, d) < 15 && alike(e.tags, t))));
+  return osm.nodes.find((e) => e.id === d.node) || osm.nodes.find((e) => e.tags.check_date && isShop(e.tags) && ((e.tags.mapillary === d.mapillary && e.tags.name === t.name) || (away(e, d) < 15 && alike(e.tags, t))));
 }
 const state = (s) => (inOsm(s) || cur(s).v === "up" ? "up" : cur(s).v || (s.why ? "look" : ""));
 
@@ -115,17 +116,34 @@ function drawMap() {
 }
 
 // ---------- the shop on screen ----------
-function photos(s) {
-  const P = $("pics"); P.innerHTML = "";
-  const embed = () => { const f = document.createElement("iframe"); f.src = "https://www.mapillary.com/embed?image_key=" + encodeURIComponent(s.mapillary) + "&style=photo"; f.title = "Mapillary photo"; f.allow = "fullscreen"; return f; };
-  for (const n of s.signs.slice(0, 3)) { const im = new Image(); im.src = `sections/${sid}/signs/${n}.webp`; im.alt = "Sign cut out of a street photo"; P.append(im); }
-  if (!s.signs.length) P.append(embed());
-  const row = document.createElement("div"); row.className = "mut"; row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
-  if (s.signs.length) { const b = document.createElement("button"); b.className = "b"; b.textContent = "Full photo here"; b.onclick = () => { b.remove(); P.insertBefore(embed(), P.firstChild); }; row.append(b); }
-  const a = document.createElement("a"); a.className = "b"; a.href = "https://www.mapillary.com/app/?pKey=" + encodeURIComponent(s.mapillary) + "&focus=photo"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Mapillary ↗"; row.append(a, `Photos: Mapillary, CC BY-SA`);
-  P.append(row);
+// sections/<id>/views.json: every photo along the section, [id, lat, lon, looking to, day], oldest first
+const dayName = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), newer = (a, b) => ((a || "") > (b || "") ? a : b || ""), takenOn = (id) => ((VIEWS || []).find((q) => q[0] === id) || [])[4] || "";
+function views(d) {   // the days on which this spot was photographed, newest first; best: the photo that looks at it most directly
+  const by = new Map();
+  for (const [id, lat, lon, to, day] of VIEWS || []) { const x = (d.lon - lon) * 90400, y = (d.lat - lat) * 111195, m = Math.hypot(x, y); if (m > 40) continue; const f = Math.abs(((((Math.atan2(x, y) * 180) / Math.PI - to + 540) % 360) + 360) % 360 - 180); if (f > 75) continue;
+    const g = by.get(day) || { day, p: [], best: 0, score: 1e9 }, w = f + Math.abs(m - 14) * 1.5; if (w < g.score) { g.score = w; g.best = g.p.length; } g.p.push(id); by.set(day, g); }
+  return [...by.values()].filter((g) => g.score < 85 || g.p.includes(d.mapillary)).sort((a, b) => (a.day < b.day ? 1 : -1));
 }
-const LABEL = { name: "name=", "name:ckb": "Kurdish", "name:ar": "Arabic", "name:en": "English", tag: "Type", level: "Floor", phone: "Phone", more: "More tags" };
+const embed = (id) => { const f = document.createElement("iframe"); f.src = "https://www.mapillary.com/embed?image_key=" + encodeURIComponent(id) + "&style=photo"; f.title = "Mapillary photo"; f.allow = "fullscreen"; return f; };
+const button = (t, f, c = "") => { const b = document.createElement("button"); b.className = "b " + c; b.textContent = t; b.onclick = f; return b; };
+const mapillary = (id) => { const a = document.createElement("a"); a.className = "b"; a.href = "https://www.mapillary.com/app/?pKey=" + encodeURIComponent(id) + "&focus=photo"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Mapillary ↗"; return a; };
+const rowOf = () => { const r = document.createElement("div"); r.className = "mut prow"; return r; };
+function photos(s) {
+  const P = $("pics"), d = cur(s), own = d.mapillary !== s.mapillary; P.innerHTML = "";
+  if (own || !s.signs.length) P.append(embed(d.mapillary));
+  for (const n of s.signs.slice(0, 3)) { const im = new Image(); im.src = `sections/${sid}/signs/${n}.webp`; im.alt = "Sign cut out of a street photo"; P.append(im); }
+  const row = rowOf(); if (!own && s.signs.length) row.append(button("Full photo here", (e) => { e.target.remove(); P.insertBefore(embed(d.mapillary), P.firstChild); }));
+  row.append(button("Other photos", () => choose(s)), mapillary(d.mapillary), "Photos: Mapillary, CC BY-SA"); P.append(row);
+}
+function choose(s, at) {   // step through the photos of a day, change the day, take the one that shows the shop best
+  const d = cur(s), G = views(d), P = $("pics"); if (!VIEWS) return toast("The list of photos hasn't loaded yet. Try again in a moment."); if (!G.length) return toast("No other photos of this spot");
+  let [g, j] = at || [G.findIndex((x) => x.p.includes(d.mapillary)), 0]; if (!at) { if (g < 0) g = Math.max(0, G.findIndex((x) => x.score < 40)); j = G[g].p.includes(d.mapillary) ? G[g].p.indexOf(d.mapillary) : G[g].best; }
+  const q = G[g], id = q.p[j], up = state(s) === "up", sel = document.createElement("select"); sel.id = "vDay"; sel.setAttribute("aria-label", "Day of the photo"); G.forEach((x, n) => sel.add(new Option(dayName(x.day) + (x.score < 40 ? " · close" : ""), n, false, n === g))); sel.onchange = () => choose(s, [+sel.value, G[sel.value].best]);
+  const row = rowOf(), back = button("‹", () => choose(s, [g, j - 1])), on = button("›", () => choose(s, [g, j + 1])), use = button(id === d.mapillary ? "This one is used ✓" : "Use this photo", () => { link(s, id); photos(s); draw(); }, "ok"); use.id = "vUse"; use.disabled = up || id === d.mapillary; back.setAttribute("aria-label", "Photo before"); on.setAttribute("aria-label", "Next photo"); back.disabled = !j; on.disabled = j === q.p.length - 1;
+  const row2 = rowOf(); row.append(sel, back, `${j + 1} of ${q.p.length}`, on); row2.append(use, button("Close", () => photos(s)), mapillary(id)); P.innerHTML = ""; P.append(embed(id), row, row2);
+}
+function link(s, id) { const d = cur(s), day = takenOn(id); set(s, { mapillary: id, check_date: newer(d.check_date, day), v: "" }); toast(day ? `Photo of ${dayName(day)} linked` : "Photo linked. If it's newer than “Last seen”, change that date too.", 5000); }
+const LABEL = { name: "name=", "name:ckb": "Kurdish", "name:ar": "Arabic", "name:en": "English", tag: "Type", level: "Floor", phone: "Phone", more: "More tags", check_date: "Last seen", mapillary: "Photo" };
 function panel(s) {
   const d = cur(s), e = inOsm(s), up = state(s) === "up", was = s.existing_node && osm.N.get(s.existing_node);
   let h = "";
@@ -138,15 +156,18 @@ function panel(s) {
     const near = osm.nodes.filter((o) => isShop(o.tags) && !S.some((q) => q.existing_node === o.id) && away(o, d) < 15);
     if (near.length) h += `<div class="note">Already in OSM within 15 m (check it isn't the same place):<br>${near.slice(0, 4).map((o) => `<a href="${CONFIG.OSM_URL}/node/${o.id}" target="_blank" rel="noopener" style="color:var(--acc)"><bdi>${esc(o.tags.name || o.tags["name:en"] || "no name")}</bdi></a> · ${esc(MAIN.filter((k) => o.tags[k]).map((k) => k + "=" + o.tags[k]).join(" "))} · ${Math.round(away(o, d))} m`).join("<br>")}</div>`;
   }
-  h += `<div class="mut" style="margin-bottom:8px">${esc(s.note)}<br>Seen ${esc(s.check_date)} · ${esc(s.side)} side</div>`;
+  h += `<div class="mut" style="margin-bottom:8px">${esc(s.note)}<br>Seen ${esc(d.check_date)} · ${esc(s.side)} side</div>`;
   $("info").innerHTML = h;
   const dis = up ? "disabled" : "", ti = typeOf(d.tag), g = {}; TYPES.forEach((t, n) => (g[t.g] = g[t.g] || []).push([n, t]));
   const input = (k, more = "") => `<input data-k="${k}" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(d[k])}" ${dis} ${more}>`;
   const FIELD = { tag: () => `<label class="f"><span>Type</span><select id="fType" ${dis}><option value="">Choose a type…</option>${Object.entries(g).map(([k, v]) => `<optgroup label="${esc(k)}">${v.map(([n, t]) => `<option value="${n}">${esc(t.l)}</option>`).join("")}</optgroup>`).join("")}<option value="x">Other tag…</option></select></label><label class="f" id="oRow"><span></span>${input("tag", 'placeholder="key=value" aria-label="Other tag"')}</label>`,
+    check_date: () => `<label class="f"><span>${LABEL.check_date}</span><input type="date" id="fSeen" min="2015-01-01" value="${esc(d.check_date)}" ${dis}></label>`, mapillary: () => `<label class="f"><span>${LABEL.mapillary}</span><input id="fPic" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste a Mapillary link or number" value="${esc(d.mapillary)}" ${dis}></label>`,
     level: () => `<div class="f"><span>Floor</span><div id="lv" role="group" aria-label="Floor"></div></div>`, more: () => `<label class="f"><span>${LABEL.more}</span><textarea data-k="more" rows="1" autocapitalize="off" spellcheck="false" placeholder="one key=value per line" ${dis}>${esc(d.more)}</textarea></label>` };
   $("form").innerHTML = FIELDS.map((k) => (FIELD[k] ? FIELD[k]() : `<label class="f"><span>${LABEL[k]}</span>${input(k)}</label>`)).join("");
   const put = (o) => { set(s, { ...o, v: "" }); $("bOk").textContent = "Right: tick, next"; pre(s); count(); }, other = (on) => ($("oRow").style.display = on ? "" : "none");
   for (const x of $("form").querySelectorAll("[data-k]")) x.oninput = () => put({ [x.dataset.k]: x.value });
+  $("fSeen").onchange = (e) => put({ check_date: e.target.value || s.check_date });
+  $("fPic").onfocus = (e) => e.target.select(); $("fPic").onchange = (e) => { const v = e.target.value.trim(), id = v ? (v.match(/(?:pKey|image_key)=(\d{10,})/) || v.match(/^(\d{10,})$/) || [])[1] : s.mapillary; if (!id) { e.target.value = cur(s).mapillary; return toast("That isn't a link to a Mapillary photo"); } if (id !== cur(s).mapillary) { link(s, id); photos(s); draw(); } };
   const T = $("fType"), O = $("oRow").querySelector("input"); T.value = ti >= 0 ? ti : d.tag ? "x" : ""; other(T.value === "x");
   T.onchange = () => { const x = T.value === "x"; O.value = x || T.value === "" ? "" : typeStr(TYPES[T.value].t); other(x); put({ tag: O.value }); if (x) O.focus(); };
   const lv = () => { const now = cur(s).level, L = ["", "-1", "0", "1", "2", "3"]; if (!L.includes(now)) L.push(now); $("lv").innerHTML = ""; for (const v of L) { const b = document.createElement("button"); b.textContent = v || "?"; b.setAttribute("aria-pressed", v === now); b.className = v === now ? "on" : ""; b.disabled = up; b.onclick = () => { put({ level: v }); lv(); }; $("lv").append(b); } }; lv();
@@ -244,6 +265,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { sh
   showLogin();
   if (!/^s\d{3}$/.test(sid)) return ($("info").textContent = "Unknown section.");
   $("bld").href = "section.html?s=" + sid;
+  fetch(`sections/${sid}/views.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).then((v) => (VIEWS = v), () => (VIEWS = []));
   try { TYPES = await (await fetch("types.json", { cache: "no-cache" })).json(); } catch (e) { toast("The list of types didn't load. Reload the page, or write the tag yourself.", 7000); }
   try { const r = await fetch(`sections/${sid}/shops.json`, { cache: "no-cache" }); if (!r.ok) throw new Error(r.status); S = await r.json(); } catch (e) { return ($("info").textContent = "Couldn't load the shops of this section."); }
   S.sort((a, b) => a.side.localeCompare(b.side) || a.lon - b.lon);

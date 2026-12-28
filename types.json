@@ -63,6 +63,7 @@
 {"g": "Vehicles", "l": "Car dealer", "t": {"shop": "car"}},
 {"g": "Vehicles", "l": "Car parts", "t": {"shop": "car_parts"}},
 {"g": "Vehicles", "l": "Car repair", "t": {"shop": "car_repair"}},
+{"g": "Vehicles", "l": "Car detailing (polish, film)", "t": {"shop": "car_repair", "service:vehicle:detailing": "yes"}},
 {"g": "Vehicles", "l": "Tyres", "t": {"shop": "tyres"}},
 {"g": "Vehicles", "l": "Car wash", "t": {"amenity": "car_wash"}},
 {"g": "Vehicles", "l": "Car rental", "t": {"amenity": "car_rental"}},
