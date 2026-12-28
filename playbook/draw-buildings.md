@@ -48,4 +48,4 @@ You need a browser that shows you pictures of a page. Open the first link in `da
 Find a tall building whose side wall shows as a strip beside its roof, measure the strip in metres east and north, divide by the floors. From the roof to the foot of the wall: `[0.42, 0.0]` means 0.42 m east per floor. It differs from place to place (Road 39: 1.6 m east; section 198: 0.4 m east). No such wall? Then `[0.5, 0.0]`, and say in `lean_note` that it's a guess.
 
 ## The links in `satellite.md`
-They come with the section. The links "outlines" show your drawing only once it's on GitHub. In your own copy, run `python3 grid.py s198` once, so that they point there. iD loads a new layer only on a fresh page: open the link in a new tab.
+They come with the section. The links "outlines" show your drawing only once it's on GitHub. In a person's own copy, run `python3 grid.py s198` once: it writes `satellite_own.md`, with links to that copy. iD loads a new layer only on a fresh page: open the link in a new tab.

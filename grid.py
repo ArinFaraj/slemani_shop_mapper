@@ -16,4 +16,5 @@ url = lambda side, s, name: (lambda p: f"https://ideditor-release.netlify.app/#b
 t = f"# Satellite picture of {sid}, 60 m at a time\n\nOpen a link, close the welcome window, read. Don't draw or save anything in the editor.\n\n| Side | Metres | To read | To compare, once drawn |\n|---|---|---|---|\n"
 for side in ("left", "right"):
     for s in range(30, end, 60): t += f"| {side} | {s - 30} to {s + 30} | [grid]({url(side, s, 'grid.geojson')}) | [outlines]({url(side, s, 'outlines_roofs.geojson')}) |\n"
-open(f"data/{sid}/satellite.md", "w").write(t); print(f"data/{sid}/satellite.md")
+out = f"data/{sid}/satellite{'' if repo == 'rawazrauf/slemani_shop_mapper' else '_own'}.md"          # in somebody's copy the links go to that copy, in a file that isn't handed in
+open(out, "w").write(t); print(out)
