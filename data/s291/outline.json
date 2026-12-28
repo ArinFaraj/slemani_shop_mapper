@@ -1,5 +1,5 @@
 {
- "read_by": "Gemini, 28 Dec 2026, Mapbox in iD",
+ "read_by": "Gemini; checked and partly corrected by Claude on the satellite picture. 28 Dec 2026, Mapbox in iD",
  "lean": [
   0.5,
   0.0
@@ -13,18 +13,18 @@
    ],
    "front": [
     [
-     48.5,
-     34.5
+     45.640254593244904,
+     35.52
     ],
     [
      71.0,
-     34.5
+     34.8
     ]
    ],
    "back": [
     [
-     48.5,
-     54.5
+     44.94329835076187,
+     55.2
     ],
     [
      71.0,
@@ -32,10 +32,13 @@
     ]
    ],
    "walls": [
-    48.5,
+    [
+     45.64,
+     44.94
+    ],
     71.0
    ],
-   "note": "Empty ground on the satellite picture; photos (2026) show the finished 7-floor tower right next to left 4 and before side street 142-82. Placed by left 4's depth and the gap to 142-82 (guess)."
+   "note": "Empty ground on the satellite picture; photos (2026) show the finished 7-floor tower right next to left 4 and before side street 142-82. Placed by left 4's depth and the gap to 142-82 (guess). | Claude: moved 3 m west so that it touches left 4, as in the photos"
   },
   {
    "side": "left",
@@ -92,51 +95,65 @@
    ],
    "front": [
     [
-     141.5,
-     35.5
+     141.9,
+     34.9
     ],
     [
-     194.0,
-     38.5
+     151.7,
+     34.1
+    ],
+    [
+     166.7,
+     34.1
+    ],
+    [
+     193.5,
+     35.4
     ]
    ],
    "back": [
     [
-     158.0,
-     59.5
+     156.8,
+     55.8
     ],
     [
      163.0,
-     52.5
+     52.6
     ],
     [
-     176.0,
-     49.0
+     174.8,
+     45.3
     ],
     [
      199.0,
-     45.0
+     43.8
     ]
    ],
    "walls": [
     [
-     141.5,
-     158.0
+     141.9,
+     156.8
     ],
     [
-     152.5,
+     151.7,
      163.0
     ],
     [
-     169.0,
-     176.0
+     166.7,
+     174.8
     ],
     [
-     194.0,
+     193.5,
      199.0
     ]
    ],
-   "note": "Walls slant with side streets 142-80 and 142-78. All three roofs (Linz Hotel, blue-glass PERDE building, matte-black corner building) read clearly from the satellite picture. Note: OSM way 302959884 (side street 142-80) lies ~4-5 m east of its actual position on Mapbox, cutting across left 10."
+   "note": "Walls slant with side streets 142-80 and 142-78. All three roofs (Linz Hotel, blue-glass PERDE building, matte-black corner building) read clearly from the satellite picture. Note: OSM way 302959884 (side street 142-80) lies ~4-5 m east of its actual position on Mapbox, cutting across left 10. | Claude: front, back edges and wall 11|12 read again. The photos are newer than this picture: the black building (12) may have been built after it",
+   "backs": {
+    "12": [
+     53.6,
+     43.8
+    ]
+   }
   },
   {
    "side": "right",
@@ -201,19 +218,11 @@
    "front": [
     [
      85.0,
-     29.5
+     30.3
     ],
     [
-     106.5,
-     28.0
-    ],
-    [
-     114.5,
-     25.5
-    ],
-    [
-     126.0,
-     26.0
+     124.6,
+     30.3
     ]
    ],
    "back": [
@@ -222,7 +231,7 @@
      41.5
     ],
     [
-     126.0,
+     124.6,
      40.0
     ]
    ],
@@ -230,11 +239,15 @@
     85.0,
     92.0,
     99.0,
-    106.5,
-    114.5,
-    126.0
+    105.0,
+    114.3,
+    124.6
    ],
-   "note": "All walls read from roof breaks between side streets 126-58 and 126-56; 10|11 and 11|12 anchored on the 5-floor tower's roof and shadow."
+   "note": "All walls read from roof breaks between side streets 126-58 and 126-56; 10|11 and 11|12 anchored on the 5-floor tower's roof and shadow. | Claude: fronts of 12 and 13 step forward, wall 11|12 1.5 m further west",
+   "fronts": {
+    "12": 27.0,
+    "13": 28.0
+   }
   },
   {
    "side": "right",
@@ -317,7 +330,8 @@
  "guess": {
   "left": [
    5,
-   8
+   8,
+   12
   ],
   "right": []
  },
@@ -407,6 +421,8 @@
   "OSM side streets 142-80 (way 302959884) and 142-78 (way 302959886) are drawn ~4-5 m east of their actual positions on the Mapbox satellite picture, so they cut through left 10 (Linz Hotel) and left 14."
  ],
  "wrong_osm": [
-  1564081818
+  1564081818,
+  302959884,
+  302959886
  ]
 }
