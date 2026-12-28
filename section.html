@@ -19,6 +19,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 #long{position:relative;height:100%}#long img{position:absolute;top:0;height:100%;display:block;-webkit-user-drag:none;user-select:none}
 .fb{position:absolute;top:0;bottom:0;border:2px solid;background:none;padding:0;text-align:left}
 .fb span{position:absolute;left:0;top:0;background:#000b;color:#fff;font-size:12px;font-weight:600;padding:1px 5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fb span i{display:inline-block;width:10px;height:10px;border:1px solid #fff;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .fb.sel{border-width:3px;z-index:2}.fb.sel span{max-width:none;background:var(--sel);color:#1b1400}
 #turn{position:absolute;left:8px;bottom:14px;display:flex;z-index:5}#turn .b{background:#17191ee6;padding:6px 10px;font-size:13px;border-radius:0}#turn .b:first-child{border-radius:9px 0 0 9px}#turn .b:nth-child(2){border-left:0;border-radius:0 9px 9px 0}#turn #big{margin-left:8px;border-radius:9px}
 #by{position:absolute;right:6px;bottom:14px;font-size:10px;color:#fff;background:#0008;padding:0 5px;border-radius:4px;z-index:5;pointer-events:none}
@@ -452,17 +453,19 @@ function drawOld() {
   }
 }
 
+// the colour of the front, as it goes into OSM; "" if none is known. Only real colours, since the text comes from a file
+const paint = (b) => (/^#[0-9a-f]{6}$/i.test(b.c) ? b.c : Object.hasOwn(COLOURS, b.c) ? COLOURS[b.c] : "");
 function drawShapes() {
   shapesLayer.clearLayers();
   polys.clear();
   const z = map.getZoom(), far = z < 18;
   for (const b of B) {
-    const k = cls(b), c = COL[k];
+    const k = cls(b), c = COL[k], f = paint(b);              // edge: what is left to do; fill: the front's colour. Thinner over the roofs, where the satellite picture has to show
     const p = L.polygon(displayRing(b), {
       color: b === sel ? "#ffe14d" : c,
-      weight: b === sel ? 3 : far ? 1.5 : 2,
-      fillColor: c,
-      fillOpacity: b === sel ? 0.12 : far ? 0.55 : k === "q" ? 0.28 : 0.14,
+      weight: b === sel ? 3 : far ? 2 : 2.5,
+      fillColor: f || c,
+      fillOpacity: b === sel ? 0.12 : !f ? 0.14 : far ? 0.9 : roofs && bgLean() ? 0.45 : 0.8,
       dashArray: !far && k === "no" ? "5 5" : null
     }).addTo(shapesLayer);
     polys.set(b, p);
@@ -581,7 +584,7 @@ function drawFront() {
     if (b.side !== fside) continue; const e = frontOf(b); if (!e) continue;
     const [a, z] = [fx(e[0]), fx(e[1])].sort((p, q) => p - q), n = document.createElement("button");
     n.className = "fb" + (b === sel ? " sel" : ""); n.style.left = a + "px"; n.style.width = z - a + "px"; n.style.borderColor = b === sel ? "#ffe14d" : COL[cls(b)];
-    n.innerHTML = `<span>${esc(b.id)} · ${(e[1] - e[0]).toFixed(1)} m · ${esc(flLabel(b))}</span>`; n.setAttribute("aria-label", `Building ${b.id}`); n.onclick = () => select(b); box.append(n);
+    n.innerHTML = `<span>${paint(b) ? `<i style="background:${paint(b)}"></i>` : ""}${esc(b.id)}${z - a < 90 && b !== sel ? "" : ` · ${(e[1] - e[0]).toFixed(1)} m · ${esc(flLabel(b))}`}</span>`; n.setAttribute("aria-label", `Building ${b.id}`); n.onclick = () => select(b); box.append(n);
   }
   document.querySelectorAll("#turn [data-s]").forEach((e) => { e.classList.toggle("on", e.dataset.s === fside); e.setAttribute("aria-pressed", String(e.dataset.s === fside)); });
 }
@@ -623,7 +626,7 @@ function card() {
       </table>
       ${no.length ? `<p class="mut">${no.length} left out.</p>` : ""}
       ${openNotes.map((n) => `<div class="note">${esc(n)}</div>`).join("")}
-      <p class="mut">Tap a building on the map to check its photo, tags and corners. Blue ones look good; amber ones need a closer look.</p>
+      <p class="mut">Tap a building on the map to check its photo, tags and corners. Each one is filled with the colour of its front. A blue edge looks good; an amber edge needs a closer look.</p>
       <div class="row">
         ${good.length ? `<button class="b ok" id="allGood">All good ones are right (${good.length})</button>` : ""}
         ${left ? `<button class="b" id="nxtLook">Next: ${look.length ? `${look.length} to look at` : `${good.length} good`}</button>` : ""}
@@ -653,7 +656,7 @@ function card() {
   const kindOpts = KINDS.some(([v]) => v === b.t) ? KINDS : [[b.t, b.t], ...KINDS];
   const flVals = ["?", 1, 2, 3, 4, 5, 6, 7, 8, 9];
   if (b.lv && !flVals.includes(Number(b.lv))) flVals.push(Number(b.lv));
-  const hexVal = /^#[0-9a-f]{6}$/i.test(b.c) ? b.c : (COLOURS[b.c] || "#8d9199");
+  const hexVal = paint(b) || "#8d9199";
 
   const upNote = f
     ? `<div class="note in"><p><b>Already in OSM ✓</b>${b.way ? ` Way ${esc(b.way)}: <a href="${CONFIG.OSM_URL}/way/${esc(b.way)}" target="_blank" rel="noopener" style="color:inherit">see tags</a> or <a href="${CONFIG.OSM_URL}/edit?editor=id&way=${esc(b.way)}" target="_blank" rel="noopener" style="color:inherit">edit in iD</a>.` : ""}</p>
