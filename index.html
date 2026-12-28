@@ -351,7 +351,7 @@ async function login() { // OAuth 2 with PKCE: no client secret, only the "modif
 async function finishLogin() {
   const q = new URLSearchParams(location.search); if (!q.get("code") && !q.get("error")) return;
   let pk = null; try { pk = JSON.parse(sessionStorage.getItem("ssm_pkce")); } catch (e) {} sessionStorage.removeItem("ssm_pkce"); history.replaceState({}, "", location.pathname);
-  const back = sessionStorage.getItem("ssm_back"); sessionStorage.removeItem("ssm_back"); const home = () => { if (back === "buildings.html") location.replace("buildings.html"); };   // the buildings page logs in through this one
+  const back = sessionStorage.getItem("ssm_back"); sessionStorage.removeItem("ssm_back"); const home = () => { if (back === "buildings.html" || /^section\.html\?s=s\d{3}$/.test(back || "")) location.replace(back); };   // the buildings and section pages log in through this one
   if (q.get("error")) { home(); return toast("OSM login was cancelled", 4000); } if (!pk || pk.state !== q.get("state")) return toast("OSM login didn't match this page. Try again.", 5000);
   const r = await fetch(`${CONFIG.OSM_URL}/oauth2/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "authorization_code", code: q.get("code"), redirect_uri: CONFIG.REDIRECT_URI, client_id: CONFIG.OSM_CLIENT_ID, code_verifier: pk.verifier }) }), j = await r.json().catch(() => ({}));
   if (!j.access_token) return toast("OSM login failed: " + (j.error_description || r.status), 6000); store(CONFIG.TOKEN_KEY, j.access_token); toast("Logged in to OSM"); home();
