@@ -47,7 +47,7 @@ for n, (what, page, files, check, good, todo) in enumerate(STEPS, 1):
     r = run(*check) if have(*files) else None
     if r and ok(r, good): print(f" ok {n} {what}"); continue
     print(f" >> {n} {what}" + (": begun, not finished. The check says:\n" + tail(r) if r else ""))
-    print(f"\nNEXT, step {n} of 5: {what}.\n1. Read {page}. Where it says s198 or 198, use {sid} or {no}.\n2. {todo}\n3. Do only this step. Then run: python3 next_step.py {no}\n4. Save the work, or the next chat can't see it (see SAVE).")
+    print(f"\nNEXT, step {n} of 5: {what}.\n(Did you just finish another step in this chat? Then save, and STOP: this one needs a new chat with the same sentence.)\n1. Read {page}. Where it says s198 or 198, use {sid} or {no}.\n2. {todo}\n3. Do only this step. Then run: python3 next_step.py {no}\n4. Save the work, or the next chat can't see it (see SAVE).")
     break
 else:
     n = 6
@@ -56,4 +56,4 @@ else:
 made = [os.path.join(p, f) for p, _, F in os.walk(D) for f in F if MINE.fullmatch(os.path.relpath(os.path.join(p, f), D))]
 if made:
     with zipfile.ZipFile(Z, "w", zipfile.ZIP_DEFLATED) as z: [z.write(f) for f in sorted(made)]
-    print(f"\nSAVE. If you can push to the person's own copy: git add {D} && git commit -m \"Section {no}, step {min(n, 5)}\" && git push origin HEAD:tools   (never to rawazrauf's repo)\nIf you can't: give the person {Z} ({os.path.getsize(Z) / 1e6:.1f} MB) and say: \"Attach this file to the next chat, together with the same sentence.\"")
+    print(f"\nSAVE. If you can push to the person's own copy: git add {D} && git commit -m \"Section {no}, work so far\" && git push origin HEAD:tools   (never to rawazrauf's repo)\nIf you can't: give the person {Z} ({os.path.getsize(Z) / 1e6:.1f} MB) and say: \"Attach this file to the next chat, together with the same sentence.\"")
