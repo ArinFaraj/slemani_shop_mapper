@@ -1,20 +1,41 @@
 {
- "read_by": "",
- "lean": null,
- "lean_note": "Metres east and north, per floor, from a roof down to its walls. Measure it: draw-buildings.md, last section",
+ "read_by": "Gemini, 28 Dec 2026, Mapbox in iD",
+ "lean": [
+  0.5,
+  0.0
+ ],
+ "lean_note": "Guess: [0.5, 0.0] m east and north per floor. No tall building in s291 shows a clearly measurable side wall strip beside its roof in this Mapbox view (7-floor Motel Julya and 6-floor Motel Melad/Linz Hotel appear nearly vertical).",
  "blocks": [
   {
    "side": "left",
    "buildings": [
     5
    ],
-   "front": [],
-   "back": [],
-   "walls": [
-    null,
-    null
+   "front": [
+    [
+     48.5,
+     34.5
+    ],
+    [
+     71.0,
+     34.5
+    ]
    ],
-   "note": ""
+   "back": [
+    [
+     48.5,
+     54.5
+    ],
+    [
+     71.0,
+     54.5
+    ]
+   ],
+   "walls": [
+    48.5,
+    71.0
+   ],
+   "note": "Empty ground on the satellite picture; photos (2026) show the finished 7-floor tower right next to left 4 and before side street 142-82. Placed by left 4's depth and the gap to 142-82 (guess)."
   },
   {
    "side": "left",
@@ -22,14 +43,45 @@
     7,
     8
    ],
-   "front": [],
-   "back": [],
-   "walls": [
-    null,
-    null,
-    null
+   "front": [
+    [
+     82.0,
+     35.0
+    ],
+    [
+     128.0,
+     37.0
+    ]
    ],
-   "note": ""
+   "back": [
+    [
+     99.5,
+     60.0
+    ],
+    [
+     115.0,
+     50.0
+    ],
+    [
+     138.0,
+     51.0
+    ]
+   ],
+   "walls": [
+    [
+     82.0,
+     99.5
+    ],
+    [
+     104.5,
+     115.0
+    ],
+    [
+     128.0,
+     138.0
+    ]
+   ],
+   "note": "Walls slant with side streets 142-82 and 142-80. Left 7 (Motel Melad) read clearly from its white roof. Left 8 is empty ground on the satellite picture (6-floor shell in 2025-2026 photos); its east wall and depth are a guess from the empty plot before 142-80."
   },
   {
    "side": "left",
@@ -38,28 +90,53 @@
     11,
     12
    ],
-   "front": [],
-   "back": [],
+   "front": [
+    [
+     141.5,
+     35.5
+    ],
+    [
+     194.0,
+     38.5
+    ]
+   ],
+   "back": [
+    [
+     158.0,
+     59.5
+    ],
+    [
+     163.0,
+     52.5
+    ],
+    [
+     176.0,
+     49.0
+    ],
+    [
+     199.0,
+     45.0
+    ]
+   ],
    "walls": [
-    null,
-    null,
-    null,
-    null
+    [
+     141.5,
+     158.0
+    ],
+    [
+     152.5,
+     163.0
+    ],
+    [
+     169.0,
+     176.0
+    ],
+    [
+     194.0,
+     199.0
+    ]
    ],
-   "note": ""
-  },
-  {
-   "side": "left",
-   "buildings": [
-    14
-   ],
-   "front": [],
-   "back": [],
-   "walls": [
-    null,
-    null
-   ],
-   "note": ""
+   "note": "Walls slant with side streets 142-80 and 142-78. All three roofs (Linz Hotel, blue-glass PERDE building, matte-black corner building) read clearly from the satellite picture. Note: OSM way 302959884 (side street 142-80) lies ~4-5 m east of its actual position on Mapbox, cutting across left 10."
   },
   {
    "side": "right",
@@ -72,19 +149,45 @@
     6,
     7
    ],
-   "front": [],
-   "back": [],
-   "walls": [
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
+   "front": [
+    [
+     -11.0,
+     30.0
+    ],
+    [
+     49.0,
+     29.0
+    ],
+    [
+     74.5,
+     28.5
+    ]
    ],
-   "note": ""
+   "back": [
+    [
+     -11.0,
+     50.5
+    ],
+    [
+     49.0,
+     51.0
+    ],
+    [
+     74.5,
+     49.5
+    ]
+   ],
+   "walls": [
+    -11.0,
+    -1.5,
+    8.0,
+    28.0,
+    35.5,
+    49.0,
+    60.0,
+    74.5
+   ],
+   "note": "All walls read clearly from roof edges and parapets: 4|5 and 5|6 on tall Motel Julya's white roof, 6|7 at the edge between the 4-floor tan roof and the blue-roofed single-storey showroom."
   },
   {
    "side": "right",
@@ -95,17 +198,43 @@
     12,
     13
    ],
-   "front": [],
-   "back": [],
-   "walls": [
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
+   "front": [
+    [
+     85.0,
+     29.5
+    ],
+    [
+     106.5,
+     28.0
+    ],
+    [
+     114.5,
+     25.5
+    ],
+    [
+     126.0,
+     26.0
+    ]
    ],
-   "note": ""
+   "back": [
+    [
+     85.0,
+     41.5
+    ],
+    [
+     126.0,
+     40.0
+    ]
+   ],
+   "walls": [
+    85.0,
+    92.0,
+    99.0,
+    106.5,
+    114.5,
+    126.0
+   ],
+   "note": "All walls read from roof breaks between side streets 126-58 and 126-56; 10|11 and 11|12 anchored on the 5-floor tower's roof and shadow."
   },
   {
    "side": "right",
@@ -118,25 +247,78 @@
     20,
     21
    ],
-   "front": [],
-   "back": [],
-   "walls": [
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
+   "front": [
+    [
+     141.0,
+     28.5
+    ],
+    [
+     169.5,
+     28.0
+    ],
+    [
+     209.5,
+     27.0
+    ]
    ],
-   "note": ""
+   "back": [
+    [
+     141.0,
+     46.5
+    ],
+    [
+     179.0,
+     46.5
+    ],
+    [
+     209.5,
+     45.5
+    ]
+   ],
+   "walls": [
+    141.0,
+    152.0,
+    161.0,
+    169.5,
+    179.0,
+    190.0,
+    200.5,
+    209.5
+   ],
+   "note": "All walls read from clear roof colour/parapet breaks from side street 126-56 to the end of the section (18|19 and 19|20 on the white roof, 20|21 on the parapet line at R200)."
   }
  ],
- "own": [],
+ "own": [
+  {
+   "side": "left",
+   "building": 14,
+   "points": [
+    [
+     207.0,
+     36.0
+    ],
+    [
+     239.0,
+     37.5
+    ],
+    [
+     238.0,
+     48.5
+    ],
+    [
+     222.0,
+     59.0
+    ]
+   ],
+   "note": "Large commercial building with curved glass corner after side street 142-78; extends past the end of the section. Note: OSM way 302959886 (side street 142-78) lies ~4-5 m east of its actual position on Mapbox, cutting across left 14."
+  }
+ ],
  "later": [],
  "guess": {
-  "left": [],
+  "left": [
+   5,
+   8
+  ],
   "right": []
  },
  "street": "Malik Mahmud Ring Road",
@@ -215,10 +397,14 @@
   "right": "south side",
   "from": "west"
  },
- "remarks": {},
+ "remarks": {
+  "L5": "7-floor tower not on the satellite picture yet; footprint estimated from left 4 and the gap before side street 142-82.",
+  "L8": "6-floor building shell under construction; empty ground on the satellite picture, so east wall and depth are estimated."
+ },
  "open": [
   "OSM way 1564081818 (Zirak Decor, drawn on 1 Oct 2026 by another mapper) lies at -5 to 3 m, on right 1 and 2. The satellite picture and the photos show Zirak Decor at about 8 to 28 m (right 3). Move it there in iD before uploading right 1 to 3; then right 3 isn't needed as a new building.",
-  "OSM way 895224010 (left 4) has 7 floors in OSM. The photos show 3; the 7-floor tower is left 5, which OSM doesn't have."
+  "OSM way 895224010 (left 4) has 7 floors in OSM. The photos show 3; the 7-floor tower is left 5, which OSM doesn't have.",
+  "OSM side streets 142-80 (way 302959884) and 142-78 (way 302959886) are drawn ~4-5 m east of their actual positions on the Mapbox satellite picture, so they cut through left 10 (Linz Hotel) and left 14."
  ],
  "wrong_osm": [
   1564081818

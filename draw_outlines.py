@@ -83,7 +83,7 @@ for n, q in enumerate(out):
     if abs(m - (b["to_m"] + b["from_m"]) / 2) > 12: look.append(f"{t}: at {m:.0f} m, the list says {(b['to_m'] + b['from_m']) / 2:.0f} m. Right building?")
 rows = json.load(open(D + "fronts.json"))["rows"]
 def photo(q):                                              # the wide and the nearer photo taken closest to the middle of the front
-    s = [G.sc(v)[1] for v in list(q["r"].exterior.coords)[:2]]; m = sum(s) / 2; r = min((r for r in rows if r["side"] == q["side"]), key=lambda r: abs(r["at"] - m)); return [f["id"] for f in r["photos"][:2]]
+    s = [G.sc(v)[1] for v in list(q["r"].exterior.coords)[:2]]; m = sum(s) / 2; r = min((r for r in rows if r["side"] == q["side"]), key=lambda r: abs(r["at"] - m)); return [f["id"] for f in r["photos"][:2] if f]
 def where(q):                                              # note=: where it is, for any mapper. Our own labels (L4, section 198) mean nothing in OSM
     g = next((g for g in O.get("between", []) if g["side"] == q["side"] and q["order"] in g["buildings"]), None); w = O.get("words")
     return f"Building {g['buildings'].index(q['order']) + 1} {g['text']}, {w[q['side']]} of {O['street']}, counted from the {w['from']}" if g and w else ""

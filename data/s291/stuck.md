@@ -1,0 +1,1 @@
+step 3: left 10 (Linz Hotel) and left 14 are flagged 2.4 m and 2.6 m inside side streets 142-80 (way 302959884) and 142-78 (way 302959886), because both OSM street ways lie ~4-5 m east of their actual positions on the Mapbox satellite picture and cut across the roofs; walls were not shifted to silence the check.
