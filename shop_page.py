@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """python3 shop_page.py s198: turns data/s198/shops_checked.json into what shops.html reads:
 sections/s198/shops.json and one cut-out per Mapillary sign in sections/s198/signs/."""
-import json, os, re, sys
+import json, os, re, shutil, sys
 from PIL import Image
 
 sid = sys.argv[1]
@@ -27,6 +27,8 @@ for s in shops:
             j = (n - 1) % PER
             x, y = (j % 4) * (W + 6), (j // 4) * (H + 6)
             sh.crop((x, y + 26, x + W, y + H)).save(p, quality=72)
+    if os.path.exists(own := f"{D}/signs/{s['id']}.jpg"):          # a better picture of this shop's sign
+        Image.open(own).save(f"{out}/signs/{s['id']}.webp", quality=80); s["signs"].insert(0, s["id"])
     why = []
     if s.get("ask"): why.append(s["ask"])          # a question for the mapper, from shops_checked.json
     if s["tag"] == "shop=yes": why.append("The kind of shop isn't known. Choose it if you know it.")
@@ -35,4 +37,6 @@ for s in shops:
     s["why"] = " ".join(why); s.pop("ask", None)
     s["note"] = s.get("note", "").replace("Claude: ", "")
 json.dump(shops, open(f"{out}/shops.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+if os.path.exists(f"{D}/views.json"): shutil.copy(f"{D}/views.json", out)          # every photo along the section, for "Other photos": fetch.sh "look up photos" "<box>" "s198"
+else: print(f"no {D}/views.json: the page can't offer other photos. Run the job 'look up photos' with {sid} as the ids")
 print(len(shops), "shops,", sum(bool(s["signs"]) for s in shops), "with cut-outs,", len(os.listdir(f"{out}/signs")), "cut-outs,", sum(bool(s["why"]) for s in shops), "to look at")

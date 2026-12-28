@@ -65,7 +65,7 @@ def check():
         if not re.fullmatch(re.escape(sid) + r"_[LR]\d{2,3}", s["id"]): b(f"id must look like {sid}_L01")
         p = P[s["id"]] = xy(s["lon"], s["lat"]); homes = [h for h in (*DRAWN.values(), *OSM.values()) if h[0].buffer(.3).contains(Point(p))]
         if not homes: (l if s.get("ask") else b)("stands in no building, drawn or in OSM")
-        if not re.fullmatch(r"(shop|amenity|office|craft|healthcare|leisure|tourism)=[a-z_]+", s["tag"]): b(f"tag {s['tag']!r}")
+        if not re.fullmatch(r"(shop|amenity|office|craft|healthcare|leisure|tourism)=[a-z_]+(; [a-z:_]+=[^=;]+)*", s["tag"]): b(f"tag {s['tag']!r}")
         elif s["tag"] == "shop=yes": l("what kind of shop? shop=yes only if neither sign nor window tells")
         if s["name"] and s["name"] not in (s["name:ckb"], s["name:ar"], s["name:en"]): b("name must be the same as name:ckb, name:ar or name:en")
         if s["sure"] and not s["name"]: b("sure, but no name")
