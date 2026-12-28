@@ -37,6 +37,7 @@ a.b{color:inherit;text-decoration:none;text-align:center}
 #view .b{background:#17191ee6;padding:8px 12px;font-size:14px;border-radius:0}
 #view .b:first-child{border-radius:9px 0 0 9px}
 #view .b:last-child{border-radius:0 9px 9px 0;border-left:0}
+#leanNote{position:absolute;left:8px;top:52px;z-index:900;background:#17191ee6;border:1px solid var(--warn);border-radius:9px;padding:6px 10px;font-size:13px;max-width:min(320px,calc(100% - 16px))}
 #low{position:absolute;left:8px;bottom:32px;z-index:900;display:flex;gap:8px}
 #undo:disabled{display:none}
 #low .b{background:#17191ee6;padding:8px 12px;font-size:14px}
@@ -98,6 +99,7 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
   header .sp{display:none}
   header #bUp,header #login,header a.b{flex:1 0 auto;text-align:center}
   #view .b,#low .b{padding:6px 10px;font-size:13px}
+  #leanNote{top:44px;font-size:12px}
   #card{border-left:0;border-top:1px solid var(--line);max-height:38dvh;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));gap:7px}
 }
 </style>
@@ -124,6 +126,7 @@ dialog input{width:100%;background:var(--panel);border:1px solid var(--line);bor
       <button class="b" id="vR">On the roofs</button>
       <button class="b" id="vG">As in OSM</button>
     </div>
+    <div id="leanNote" hidden></div>
     <div id="low">
       <button class="b" id="undo" disabled>Undo</button>
       <span id="bgs" role="group" aria-label="Satellite picture">
@@ -149,8 +152,7 @@ const CONFIG = {
   MAX_PER_CS: 60,
   OVERLAP_M2: 0.5,
   NODE_REUSE_M: 0.3,
-  SHARED_M: 0.15,
-  MAPBOX_WEST_PER_FLOOR_M: 0.42
+  SHARED_M: 0.15
 };
 
 const $ = (id) => document.getElementById(id);
@@ -200,7 +202,7 @@ let bg = "";
 let osm = [];            // existing OSM buildings from last readOsm
 let undo = [];
 let uploading = false;
-let refLat = 35.579, refLon = 45.397, street = "", openNotes = [];
+let refLat = 35.579, refLon = 45.397, street = "", openNotes = [], lean = {};
 
 // ---------- local planar geometry in metres ----------
 const MLAT = 110950;
@@ -293,15 +295,15 @@ function overlapAreaM2(llA, llB) {
 }
 
 // ---------- roof-lean projection ----------
+function bgLean(k = bg) {
+  const v = lean[k];
+  return Array.isArray(v) && v.length === 2 && v.every((x) => Number.isFinite(Number(x))) ? v.map(Number) : null;
+}
 function floorShiftLL(lat, lv, kind) {
   const n = kind === "roof" ? 0 : (Number(lv) || 2);
-  if (!roofs || !n) return [0, 0];
-  if (bg === "Bing") {
-    const moved = MBX.move([lat, refLon], "Bing", n);
-    return [moved[0] - lat, moved[1] - refLon];
-  }
-  // Mapbox in this section: roof appears 0.42 m further west per floor than ground walls
-  return [0, (-CONFIG.MAPBOX_WEST_PER_FLOOR_M * n) / (111320 * Math.cos(lat * Math.PI / 180))];
+  const v = bgLean();
+  if (!roofs || !n || !v) return [0, 0];
+  return [(-v[1] * n) / MLAT, (-v[0] * n) / (111320 * Math.cos(lat * Math.PI / 180))];
 }
 // a shared corner leans with the tallest building that has it, so neighbours stay joined on the roofs too
 function cornerShift(ll) {
@@ -428,6 +430,7 @@ function setBg(n) {
     $(i).classList.toggle("on", k === n);
     $(i).setAttribute("aria-pressed", String(k === n));
   }
+  syncView();
   if (B.length) { drawOld(); drawShapes(); drawGrips(); card(); }
 }
 $("bM").onclick = () => setBg("Mapbox");
@@ -516,13 +519,20 @@ function drawGrips() {
   });
 }
 
+function syncView() {
+  const has = !!bgLean(), onRoof = roofs && has;
+  $("vR").disabled = !has;
+  $("vR").classList.toggle("on", onRoof);
+  $("vG").classList.toggle("on", !onRoof);
+  $("vR").setAttribute("aria-pressed", String(onRoof));
+  $("vG").setAttribute("aria-pressed", String(!onRoof));
+  $("leanNote").hidden = has || !bg;
+  $("leanNote").textContent = has || !bg ? "" : `Roof lean isn't measured for ${bg} in this section, so outlines are shown on the ground.`;
+}
 function view(r) {
   roofs = r;
   store("ssm_bview", r ? "roof" : "ground");
-  $("vR").classList.toggle("on", r);
-  $("vG").classList.toggle("on", !r);
-  $("vR").setAttribute("aria-pressed", String(r));
-  $("vG").setAttribute("aria-pressed", String(!r));
+  syncView();
   if (B.length) {
     if (sel) map.fitBounds(L.latLngBounds(displayRing(sel)).pad(0.6), { animate: false, maxZoom: 21.5 });
     drawOld();
@@ -533,7 +543,7 @@ function view(r) {
 $("vR").onclick = () => view(true);
 $("vG").onclick = () => {
   view(false);
-  toast("This is where the outlines go in OSM (on the ground). On Mapbox, roofs show about 0.42 m west per floor.", 5500);
+  toast("This is where the outlines go in OSM (on the ground).", 5500);
 };
 
 // ---------- the street fronts: one picture per side, to scale, lined up with the map (front_strip.py) ----------
@@ -1086,6 +1096,7 @@ async function send(ok, now, comment) {
 
   street = String(fc.street || "");
   openNotes = Array.isArray(fc.open) ? fc.open.map(String) : [];
+  lean = fc.lean && typeof fc.lean === "object" ? fc.lean : {};
   const saved = (load(SAVE_KEY, null) || {}).b || {};
   B = (fc.features || [])
     .filter((f) => f && f.geometry && f.geometry.type === "Polygon" && f.geometry.coordinates && f.geometry.coordinates[0])
