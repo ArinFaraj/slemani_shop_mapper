@@ -38,6 +38,6 @@ Jobs "osm shops and streets", "shop signs", "front photos" (also with `198 drive
 - `tests/t60`, `t240`, `t270`, `t290` stop on the finished Road 39; `t300`, `t291`, `t250`, `two_roads`, `claim` run. `two_roads.py` needs its pretend site in `/tmp/site`, which has to be made again.
 
 ## To do, not urgent
-- `sections.py` and `eligibility_map.py` need the list of all photos in the city. The job "whole city" makes it but throws it away, so the claim map can't be refreshed yet: run both scripts inside that job.
+- **Counting the claim map again** (done on 28 Dec 2026, about 10 minutes): `bash fetch.sh "whole city"`, `git pull`, `python3 sections.py` (it takes the photo list from the branch `city-images`), compare with the old `sections.json`: numbers and lines must be the same. Then put it on `main`.
 - "Send for review" (`playbook/4-pages.md`), a Kurdish version of the pages, a smaller upload limit for beginners.
 - When section 198 is done: set `OPEN = true` in `claim.html`, change "Not yet" for preparers in `CONTRIBUTING.md` and the README, and write there how much of an AI plan a section takes.

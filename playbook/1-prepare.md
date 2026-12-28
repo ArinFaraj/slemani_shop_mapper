@@ -15,7 +15,7 @@
 - closed as completed: done. Closed as not planned: free again.
 People can claim only when `OPEN` in `claim.html` is true; `?preview=1` shows the buttons before that.
 
-**The whole city on one map:** `docs/eligibility-map.png` on `main`. To refresh it after new drives: the photo list from `city_scan.py`, then `python3 eligibility_map.py <city_images.json>` (15 seconds) and `python3 eligibility_draw.py`. It works in sections of up to 500 m.
+**The whole city on one map:** `docs/eligibility-map.png` on `main`. To refresh it after new drives: the job "whole city", then `python3 eligibility_map.py` (15 seconds) and `python3 eligibility_draw.py`. It works in sections of up to 500 m.
 
 26 Dec 2026: options 1 and 2 (Galawezh) READY. Option 5 USABLE (one side has a thin 80 m). Road 39 itself only USABLE (north side 91% on two days), and it was mapped well, so thin spots alone shouldn't block a road.
 The count can't see a camera that slipped, glare, banners, roadworks or a bus in front of a shop. Look at one photo every 50 m of the best drive on each side before saying yes.
@@ -29,7 +29,7 @@ The count can't see a camera that slipped, glare, banners, roadworks or a bus in
 
 **360 cameras: accepted on trial, never tested here.** One pass sees both sides and the front, so two passes on different days are enough. Our street picture and sign cut-outs expect flat photos, so flat side and front views have to be cut out of the 360 photos first. Do one block, compare the signs that can be read with a normal drive, and only then the rest. Mark the road "360 trial" in the status document.
 
-**To build:** the check as its own GitHub job for any road (today it needs the photo list from the job "whole city", which isn't kept, and that list doesn't mark 360 photos: add `is_pano`), and later the result on the site's road menu.
+**To build:** the check as its own GitHub job for any road (today it needs the photo list of the whole city, branch `city-images`; that list doesn't mark 360 photos: add `is_pano`), and later the result on the site's road menu.
 
 ## Then
 

@@ -62,7 +62,7 @@ for s in SEC:
         if not L_: continue
         L_ = np.array(L_); f = lambda x: round(float(x.mean()), 2); cov.append([w, round(100 * f(L_[:, 0] >= 1)), round(100 * f(L_[:, 0] >= 2))]); once.append(f(L_[:, 0] >= 1)); two.append(f(L_[:, 0] >= 2)); fresh.append(f(L_[:, 1] >= 1))
     e = "ready" if min(two) >= .95 and min(fresh) >= .95 else "usable" if min(once) >= .95 else "film"
-    rows.append(dict({k: s[k] for k in ("id", "state", "by") if k in s}, n=s["n"], en=s["en"], h=s["h"], one=s["one"], a=s["a"], z=s["z"], m=round(l.length), signs=sg, e=e, cov=cov, g=[[round(y / M, 6), round(x / K, 6)] for x, y in l.simplify(1).coords]))
+    rows.append(dict({k: s[k] for k in ("id", "state", "by") if k in s}, n=s["n"], en=s["en"], h=s["h"], one=s["one"], a=s["a"], z=s["z"], m=s.get("m") or round(l.length), signs=sg, e=e, cov=cov, g=s.get("g") or [[round(y / M, 6), round(x / K, 6)] for x, y in l.simplify(1).coords]))      # a section that has its number keeps its line: simplified again at every count it would drift
 if "id" not in rows[0]:
     rows.sort(key=lambda r: (np.mean([g[1] for g in r["g"]]), r["g"][0])); [r.update(id=f"{i:03d}") for i, r in enumerate(rows, 1)]
     done = LineString([(x * K, y * M) for x, y, *_ in json.load(open("data/pilot_road_39.geojson"))["features"][0]["geometry"]["coordinates"]]).buffer(45); gal = LineString([(x * K, y * M) for x, y in json.load(open("next_road/options.json"))[1]["line"]]).buffer(45)
