@@ -88,6 +88,9 @@ Gemini and Claude each made this picture without seeing the other's. By Claude's
 - Gemini found a wall that really was wrong, and noticed that one hotel was shown twice at a join, which Claude had missed.
 - A pin also shifts everything beyond it: a building without a yellow box ended up 5 m off. That's why the white boxes are there now.
 
+## What section 291 showed (Gemini, 28 Dec 2026)
+Pins, moves and the report were right, and it found a wall that was 2 m wrong and left it unpinned. It missed three walls next to each other: **name every front that doesn't stand in its own box, also when a tree or a join is in the way.** If a building stands in its neighbour's box, the outlines are the first suspect.
+
 ## Before that: photos and cameras
 The job "Prepare a section" fetches the photos (branch `photos-s205`) and works out the camera positions (`cameras.json`, 25 minutes or more) by itself when a claim is approved. It takes, for each side, the day that shows most of it. If tall buildings are cut off, another day may be better, one driven in the lane **far** from the buildings: the owner of the repo can start "Fetch data", task "front photos", with `205 drive 2026-10-15`, then `205 solve`. Solving again cuts the pieces differently, so old pins are then void.
 
