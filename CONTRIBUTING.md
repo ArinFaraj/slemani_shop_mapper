@@ -6,7 +6,7 @@ Every shop street goes through four pairs of hands. Choose the part that suits y
 |---|---|---|---|---|
 | **What you do** | Drive along shop streets with a camera and share the photos on Mapillary. **Without photos, a street can't be mapped** | Get a section ready with an AI assistant: building outlines, and shop names read from street photos | Decide what is right, correct it, and put the buildings and shops into OpenStreetMap | Walk the street and photograph each shop with Fotoshi, to see if the map is true |
 | **Suits you if** | you often drive in Slemani, or like to ride along | you're good with AI tools and GitHub | you're an experienced OpenStreetMap mapper and know the city | you have a phone and 20 minutes |
-| **You need** | a phone, or a dashcam with GPS such as the AZDOME GS63H Pro; a free Mapillary account | an AI assistant that can run code and look at pictures (Claude, Gemini or another), GitHub, Mapillary | an OpenStreetMap account; reading Kurdish and Arabic | the free app [Fotoshi](https://wiki.openstreetmap.org/wiki/Fotoshi) |
+| **You need** | a phone, or a dashcam with GPS such as the AZDOME GS63H Pro; a free Mapillary account | an AI assistant that can run code, look at pictures and open web pages (Claude, Gemini or another), and a free GitHub account | an OpenStreetMap account; reading Kurdish and Arabic | the free app [Fotoshi](https://wiki.openstreetmap.org/wiki/Fotoshi) |
 | **You don't need** | any mapping experience, AI or GitHub | OpenStreetMap experience | AI, GitHub or going out | any mapping experience |
 | **Can I start?** | Yes: any red or amber street on the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html) | Not yet. Galawezh, the second road, is the trial | Yes, for a trial block: [write to Rawaz](https://www.openstreetmap.org/user/Rawaz) | Yes, on [Jamal Erfan Street (39)](https://www.openstreetmap.org/#map=18/35.56990/45.39675) |
 
@@ -39,12 +39,15 @@ The claim map is counted again from time to time, and then your street changes c
 ## 2. Preparers
 Every shop street is cut into numbered sections: both sides of the street, 500 m or less.
 
-1. **Claim a section** on the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html). Blue ones are ready and amber ones usable; red ones need [photos](#1-street-photographers) first. The button opens a short form. **Start only after you get a yes there.** One section per person at a time. If nothing has happened for two weeks, it's free again.
-2. **Copy the repo.** Press Fork and **untick "Copy the main branch only"**, because the tools are on the `tools` branch. Open the Actions tab of your copy and allow workflows.
-3. **Add your own free Mapillary token** to your copy: Settings, Secrets and variables, Actions, New repository secret, name `MLY_TOKEN`. Never put it in a file, an issue or a chat.
-4. **Give it to your AI:** "In my copy of slemani_shop_mapper, read `AGENTS.md` on the `tools` branch and prepare section *(number)*."
-5. **Look at the result yourself.** Compare the outlines and names with the photos, and have mistakes corrected. Mark what you're not sure about, so the mapper looks there first.
-6. **Send two pull requests,** one to `main` (the road's pages) and one to `tools` (its data and lists). For `main`, buildings and the street picture go into `sections/<id>.geojson` and `sections/<id>/` (opened in `section.html`), and shops go into `roads.js`, `roads/<id>/` (with the section id as road id, e.g. `s198`) and new files in `photos/`. Don't touch `sections.json` or any code. A check runs by itself.
+1. **Claim a section** on the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html). Blue ones are ready and amber ones usable; red ones need [photos](#1-street-photographers) first. The button opens a short form. One section per person at a time. If nothing has happened for two weeks, it's free again.
+2. **Wait for the comment** on your claim. Once you get a yes, the photos and signs are fetched for you, and the comment says when they're there. You need no Mapillary account and no token.
+3. **Copy the repo:** press Fork and **untick "Copy the main branch only"**.
+4. **Start a new chat with your AI** and paste the sentence from the comment. It looks like this, with your name and your number:
+   > Open https://github.com/YOUR-NAME/slemani_shop_mapper, branch tools, and read AGENTS.md. Prepare section 291: do the next step.
+5. **Look at what it made,** compare it with the photos, and have mistakes corrected. Then **a new chat with the same sentence** for the next step. There are five: signs, buildings, outlines, the picture of the street fronts, shops. If your AI gives you a file `section_s291.zip` at the end, attach it to the next chat: it holds the work so far.
+6. **Hand it in:** one pull request into the branch `tools`, with only the files of your section. Can't make one? Attach the last zip to your claim as a comment.
+
+Say what you weren't sure about, so the mapper looks there first.
 
 ## 3. Mappers
 You get a section where the outlines, names, types and floors are already filled in, next to the photos and the satellite picture.

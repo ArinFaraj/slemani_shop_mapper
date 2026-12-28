@@ -70,7 +70,7 @@ function tagsOf(s) {
   if (t.shop === "hairdresser" && /barber|سەرتاش/i.test(d.name)) t.hairdresser = "barber";
   if (d.level !== "") t.level = d.level; if (d.phone.trim()) t.phone = phone(d.phone);
   t.mapillary = s.mapillary; t.check_date = s.check_date;
-  for (const x of ["addr:street", "addr:street:en", "addr:city", "addr:postcode"]) t[x] = s[x];
+  for (const x of ["addr:street", "addr:street:en", "addr:city", "addr:postcode"]) if (s[x]) t[x] = s[x];
   return t;
 }
 // updating an older point: keep its other tags, drop a main tag that says it is something else
@@ -205,7 +205,7 @@ $("bUp").onclick = async () => {
   $("toast").style.display = "none"; draw();
   const held = batch.length - ok.length;
   if (!ok.length) return dialog(`<h2>Nothing to upload</h2><p>${held} held back or already in OSM. The shop's card says why.</p>`);
-  const updates = ok.filter((s) => s.existing_node && osm.N.get(s.existing_node)).length, com = `Add ${ok.length} shops on ${ok[0]["addr:street:en"]}, Slemani, from street-level photos`;
+  const updates = ok.filter((s) => s.existing_node && osm.N.get(s.existing_node)).length, com = `Add ${ok.length} shops on ${ok[0]["addr:street:en"] || ok[0]["addr:street"] || "section " + sid.slice(1)}, Slemani, from street-level photos`;
   dialog(`<h2>Upload ${ok.length} shops?</h2><p>${ok.length - updates} new, ${updates} older points updated.${held ? ` ${held} held back.` : ""}${all.length > batch.length ? ` ${all.length - batch.length} more go in the next upload.` : ""}</p><ul id="sum">${ok.map((s) => `<li><bdi>${esc(cur(s).name || cur(s).tag)}</bdi><small>${esc(Object.entries(tagsOf(s)).filter(([k]) => !k.startsWith("addr:")).map(([k, v]) => k + "=" + v).join(", "))}</small></li>`).join("")}</ul><label>Changeset comment<input id="fCom" value="${esc(com)}"></label>`, () => send(ok, $("fCom").value.trim() || com));
 };
 async function send(ok, comment) {

@@ -14,10 +14,6 @@ body:
     attributes: {label: Section, description: "Filled in by the claim map. Please don't change it.", placeholder: "Choose a section on the claim map first"}
     validations: {required: true}
   - type: input
-    id: mapillary
-    attributes: {label: Mapillary user name, description: "You need a free account for your own access token. Only the name here, never the token."}
-    validations: {required: true}
-  - type: input
     id: osm
     attributes: {label: "OpenStreetMap user name, only if you also want to map this section", description: "For experienced mappers: you check the buildings and shops and upload them under this account. Otherwise leave it empty."}
     validations: {required: false}

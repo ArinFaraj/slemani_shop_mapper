@@ -15,9 +15,28 @@ def pts(x):
         for v in x: yield from pts(v)
 def inside(lat, lon): return 35.45 < lat < 35.70 and 45.20 < lon < 45.60
 def split(t): i = t.index("const ROADS = [") + 14; j = t.index("\n];") + 2; return t[:i] + t[j:], json.loads(t[i:j])
+TOOLS = base.endswith("/tools"); secs = set()      # pull requests into tools: one section's data, never a script, because scripts run there with the Mapillary token
+MADE = r"data/(s\d{3})/((read|buildings_read|outline|pins|shops_checked)\.json|outlines(_roofs)?\.geojson|((front|shops)_report|stuck)\.md|front_(left|right)_check\.jpg|front/(left|right)(\.json|_\d+\.webp))"
 size = 0
 for l in git("diff", "--name-status", "--no-renames", start, head).decode().splitlines():
     st, p = l.split("\t", 1)
+    if TOOLS:
+        m = re.fullmatch(MADE, p)
+        if not m: bad.append(f"{p}: not something a preparer makes, so this needs a person to read every line"); continue
+        secs.add(m[1])
+        if st == "D": bad.append(f"{p}: removed"); continue
+        b = show(head, p); size += len(b)
+        if p.endswith(".webp") and not (b[:4] == b"RIFF" and b[8:12] == b"WEBP"): bad.append(f"{p}: not a real webp picture")
+        if p.endswith(".jpg") and b[:3] != b"\xff\xd8\xff": bad.append(f"{p}: not a real jpg picture")
+        if p.endswith((".json", ".geojson")):
+            try: d = json.loads(b)
+            except ValueError as e: bad.append(f"{p}: broken JSON ({e})"); continue
+            x = [s for s in strings(d) if re.search(r"<\s*[a-zA-Z/!]|javascript:", s)]
+            if x: bad.append(f"{p}: HTML in a text: {x[0][:60]!r}")
+            if p.endswith("shops_checked.json"):
+                S = d if isinstance(d, list) else []; note.append(f"{p}: {len(S)} shops, {sum(not s.get('name') for s in S)} without a name, {sum(not s.get('sure') for s in S)} not sure"); far = [s.get("id") for s in S if not inside(s.get("lat", 0), s.get("lon", 0))]
+                if far: bad.append(f"{p}: outside Slemani: {far[:5]}")
+        continue
     if p == "roads.js":
         try:
             (c0, r0), (c1, r1) = split(show(start, p).decode()), split(show(head, p).decode())
@@ -49,5 +68,6 @@ for l in git("diff", "--name-status", "--no-renames", start, head).decode().spli
         elif p.startswith("sections/") and p.endswith(".json"):
             L = d.get("line", []) if isinstance(d, dict) else []
             if any(not inside(la, lo) for la, lo in pts(L)): bad.append(f"{p}: outside Slemani")
+if len(secs) > 1: bad.append("more than one section: " + ", ".join(sorted(secs)))
 if size > 200e6: bad.append(f"{size / 1e6:.0f} MB is too much for one road")
 print(f"{size / 1e6:.1f} MB of road files"); print("\n".join(note)); print("\n".join("PROBLEM  " + x for x in bad[:40]) or "All fine. A person still has to look at the road itself."); sys.exit(bool(bad))
