@@ -48,6 +48,8 @@ a.b{color:inherit;text-decoration:none;text-align:center}
 #bgs .b:last-child{border-radius:0 9px 9px 0;border-left:0}
 .h{width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center}
 .h::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--sel);border:3px solid #1b1400;box-shadow:0 0 0 1px #fff}
+.h.mid{width:36px;height:36px;margin:-18px 0 0 -18px}.h.mid::after{width:11px;height:11px;background:#fff;border:2px solid #1b1400;opacity:.9}
+.rm .leaflet-popup-content-wrapper{background:none;box-shadow:none;padding:0}.rm .leaflet-popup-content{margin:0;width:auto!important}.rm .leaflet-popup-tip-container{display:none}
 .lab{background:#000b;color:#fff;border:0;box-shadow:none;font-size:13px;font-weight:600;padding:0 5px;border-radius:5px}
 .lab::before{display:none}
 .lab.sel{background:var(--sel);color:#1b1400}
@@ -498,33 +500,57 @@ function drawShapes() {
   }
 }
 
+// Corners can be moved, added and removed. A wall between two buildings of this section is one line, so whatever happens to it happens in both.
+const samePt = (p, q) => distM(p, q) < CONFIG.SHARED_M;
+function wallMates(b, p, q) {                              // [building, i]: its corners i and i + 1 are p and q, either way round
+  return B.filter((o) => o !== b).flatMap((o) => o.pts.flatMap((u, i) => {
+    const v = o.pts[(i + 1) % o.pts.length];
+    return (samePt(u, p) && samePt(v, q)) || (samePt(u, q) && samePt(v, p)) ? [[o, i]] : [];
+  }));
+}
+function addCorner(b, i) {                                 // in the middle of the wall from corner i to the next; its place in b.pts, or -1
+  const p = b.pts[i], q = b.pts[(i + 1) % b.pts.length], mates = wallMates(b, p, q);
+  if (mates.some(([o]) => fixed(o))) { toast("This wall belongs to a building that's already uploaded"); return -1; }
+  snap();
+  const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  for (const [o, k] of [[b, i], ...mates]) { o.pts.splice(k + 1, 0, [...mid]); if (o.st === "q") o.st = ""; }
+  return i + 1;
+}
+function removeCorner(b, i) {
+  const n = b.pts.length, at = b.pts[i], p = b.pts[(i + n - 1) % n], q = b.pts[(i + 1) % n];
+  // a neighbour loses it too if it only bends the wall between the two; where the wall ends, the neighbour keeps its corner
+  const mates = sharedCorners(b, i).filter(([o]) => o !== b).filter(([o, k]) => {
+    const m = o.pts.length, u = o.pts[(k + m - 1) % m], v = o.pts[(k + 1) % m];
+    return (samePt(u, p) && samePt(v, q)) || (samePt(u, q) && samePt(v, p));
+  });
+  if ([[b, i], ...mates].some(([o]) => o.pts.length <= 3)) return toast("A building needs at least three corners");
+  if (mates.some(([o]) => fixed(o))) return toast("This wall belongs to a building that's already uploaded");
+  snap();
+  for (const [o, k] of [[b, i], ...mates]) { o.pts.splice(k, 1); if (o.st === "q") o.st = ""; }
+  save();
+  draw();
+}
+
 function drawGrips() {
   gripsLayer.clearLayers();
   const b = sel;
   if (!b || fixed(b)) return;
-  const ring = displayRing(b);
-  ring.forEach((ll, vi) => {
-    const dLat = ll[0] - b.pts[vi][0], dLon = ll[1] - b.pts[vi][1];
-    const m = L.marker(ll, {
-      draggable: true, autoPan: false, zIndexOffset: 900,
-      icon: L.divIcon({ className: "", html: '<div class="h"></div>', iconSize: [0, 0] })
-    }).addTo(gripsLayer);
-    let linked = null;
+  const ring = displayRing(b), n = ring.length;
+  const grip = (ll, html, z) => L.marker(ll, { draggable: true, autoPan: false, zIndexOffset: z, icon: L.divIcon({ className: "", html, iconSize: [0, 0] }) }).addTo(gripsLayer);
+  // corner(): which corner is being dragged, or -1 if it can't be
+  const moves = (m, ll, corner) => {
+    let linked = null, dLat = 0, dLon = 0;
     m.on("dragstart", () => {
+      const vi = corner();
+      if (vi < 0) return;
+      dLat = ll[0] - b.pts[vi][0]; dLon = ll[1] - b.pts[vi][1];
       linked = sharedCorners(b, vi);
-      if (linked.some(([o]) => fixed(o))) {
-        linked = null;
-        toast("This corner belongs to a building that's already uploaded");
-        return;
-      }
-      snap();
     });
     m.on("drag", () => {
-      if (!linked) { m.setLatLng(displayRing(b)[vi]); return; }
+      if (!linked) { m.setLatLng(ll); return; }
       const pos = m.getLatLng();
-      const groundLL = [pos.lat - dLat, pos.lng - dLon];
       for (const [o, j] of linked) {
-        o.pts[j] = [groundLL[0], groundLL[1]];
+        o.pts[j] = [pos.lat - dLat, pos.lng - dLon];
         if (o.st === "q") o.st = "";
         const poly = polys.get(o);
         if (poly) poly.setLatLngs(displayRing(o));
@@ -532,12 +558,32 @@ function drawGrips() {
       drawFront();
     });
     m.on("dragend", () => {
-      if (!linked) { m.setLatLng(displayRing(b)[vi]); return; }
+      if (!linked) { m.setLatLng(ll); return; }
       const countMoved = new Set(linked.map(([o]) => o.id)).size;
       linked = null;
       save();
       draw();
       if (countMoved > 1) toast(`Moved shared corner in ${countMoved} buildings`, 2500);
+    });
+  };
+  ring.forEach((ll, vi) => {
+    const nx = ring[(vi + 1) % n];
+    if (map.latLngToContainerPoint(ll).distanceTo(map.latLngToContainerPoint(nx)) > 56) {   // short walls get theirs when you zoom in, or it would cover the corners
+      const at = [(ll[0] + nx[0]) / 2, (ll[1] + nx[1]) / 2], m = grip(at, '<div class="h mid"></div>', 800);
+      moves(m, at, () => addCorner(b, vi));
+      m.on("click", () => { if (addCorner(b, vi) >= 0) { save(); draw(); } });
+    }
+    const m = grip(ll, '<div class="h"></div>', 900);
+    moves(m, ll, () => {
+      if (sharedCorners(b, vi).some(([o]) => fixed(o))) { toast("This corner belongs to a building that's already uploaded"); return -1; }
+      snap();
+      return vi;
+    });
+    m.on("click", () => {
+      const e = document.createElement("button");
+      e.className = "b"; e.id = "rmPt"; e.textContent = "Remove this dot";
+      e.onclick = () => { map.closePopup(); removeCorner(b, vi); };
+      L.popup({ closeButton: false, autoPan: false, offset: [0, -10], className: "rm" }).setLatLng(ll).setContent(e).openOn(map);
     });
   });
 }
@@ -584,11 +630,18 @@ function alongAway(F, ll) {                                // metres along the r
   for (let k = 0; k < 8; k++) { const [p, u] = LINE.at(F.m, s), dx = P[0] - p[0], dy = P[1] - p[1]; s += dx * u[0] + dy * u[1]; c = Math.abs(u[0] * dy - u[1] * dx); }
   return [s, c];
 }
-function frontOf(b) {                                      // where the building's front begins and ends: its edge nearest the road
+function frontOf(b) {                                      // where the building's front begins and ends: its wall nearest the road, and the walls that carry it on when it bends or steps back
   const F = FR[b.side]; if (!F) return null;
-  const q = b.pts.map((p) => alongAway(F, p)); let e = null;
-  q.forEach((a, i) => { const z = q[(i + 1) % q.length]; if (Math.abs(a[0] - z[0]) > 4 && (!e || a[1] + z[1] < e[2])) e = [Math.min(a[0], z[0]), Math.max(a[0], z[0]), a[1] + z[1]]; });
-  return e;
+  const q = b.pts.map((p) => alongAway(F, p)), n = q.length; let at = -1, near = 1e9;
+  q.forEach((a, i) => { const z = q[(i + 1) % n]; if (Math.abs(a[0] - z[0]) > 4 && a[1] + z[1] < near) { near = a[1] + z[1]; at = i; } });
+  if (at < 0) return null;
+  const way = Math.sign(q[(at + 1) % n][0] - q[at][0]), ends = [q[at][0], q[(at + 1) % n][0]];
+  for (const step of [1, -1]) for (let i = at + step, k = 0; k < n - 1; k++, i += step) {
+    const a = q[((i % n) + n) % n], z = q[(((i + 1) % n) + n) % n], ds = (z[0] - a[0]) * way, dc = Math.abs(z[1] - a[1]);
+    if (!(ds > dc || Math.hypot(ds, dc) < 4)) break;        // a side wall: it runs away from the road
+    ends.push(a[0], z[0]);
+  }
+  return [Math.min(...ends), Math.max(...ends), near];
 }
 const fscale = () => $("roll").clientHeight / FR[fside].h;
 const fx = (s) => { const F = FR[fside]; return (F.flip ? F.w - s * F.px : s * F.px) * fscale(); };
@@ -694,7 +747,7 @@ function card() {
     ${photoHtml}
     ${b.why ? `<div class="note">${esc(b.why)}</div>` : ""}
     ${b.remark ? `<div class="note">${esc(b.remark)}</div>` : ""}
-    ${!f && b.guess ? `<p class="mut">Drag a yellow dot to move a corner. A shared corner moves in both buildings.</p>` : ""}
+    ${!f ? `<p class="mut">Drag a yellow dot to move a corner, or a small white dot to add one. Tap a yellow dot to remove it. A shared wall changes in both buildings.</p>` : ""}
     ${!f && rec ? `<div class="note">OSM already has a building here (<a href="${CONFIG.OSM_URL}/way/${rec.id}" target="_blank" rel="noopener" style="color:inherit">way ${rec.id}</a>). A photo you choose goes to that one.</div>` : ""}
     ${f && !rec ? "" : fld}
     ${f ? "" : `
@@ -802,7 +855,7 @@ $("selBld").onchange = (e) => {
   if (b) select(b);
 };
 map.on("click", () => { if (sel) { sel = null; draw(); } });
-map.on("zoomend", () => { if (B.length) { drawOld(); drawShapes(); } });
+map.on("zoomend", () => { if (B.length) { drawOld(); drawShapes(); drawGrips(); } });
 
 function count() {
   const q = B.filter((b) => b.st === "q").length;
