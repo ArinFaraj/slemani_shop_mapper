@@ -44,6 +44,8 @@ The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . 
 - The outlines and points overlap nothing only as long as OSM hasn't changed. Fetch OSM again before a mapper uploads.
 - **Tried on section 291** (212 m) with Gemini doing all five steps from the one sentence. Every step needed corrections that the checks did not find, most in the outlines (9 of 26, then more walls), so an experienced person has to look before a mapper gets it. Its right side has no photos from 140 to 200 m on 15 October; since then the job adds a second day.
 
+- **What the preparer checks (30 Dec):** `show_person.py <no> <step>` prints the AI's list as tables with links to the sheets or photos. `next_step.py` and `AGENTS.md` tell the assistant to paste it into the chat; the explanation for people is in `CONTRIBUTING.md`, "How to check what the AI made". Tried on the data of 198 and 291, not yet by a real preparer.
+
 ## Traps we fell into
 - Mapillary gives two camera directions. `compass_angle` is the car's and wrong for side windows; use `computed_compass_angle`.
 - Signs within 6 m share one cut-out number, but only the largest was read. The others are the thin white boxes in the front photos, and some of them are shops of their own.

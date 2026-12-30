@@ -35,6 +35,7 @@ STEPS = [
     ("Make the picture of the street fronts", "playbook/front-picture.md", ["front/left.json", "front/right.json", "front_report.md"], ["check_front.py", sid], "RESULT: complete", f"python3 front_picture.py {sid}, then look at every picture in /tmp/f_{sid}/look/ and line it up."),
     ("Prepare the shops", "playbook/prepare-shops.md", ["shops_checked.json", "shops_report.md"], ["section_shops.py", "check", sid], "the list is complete", f"{D}shops_checked.json is drafted. Compare every shop with its photo, look for missed ones, write {D}shops_report.md."),
 ]
+show = lambda k: print(f"\nDid you do step {k} in this chat? Then show the person what to compare with the photos: python3 show_person.py {no} {k}   Paste ALL of its output into the chat, tables and links, correct what the person finds wrong, run the check again, and save after that.")
 wait = ""
 print(f"Section {no}")
 for n, (what, page, files, check, good, todo) in enumerate(STEPS, 1):
@@ -49,10 +50,12 @@ for n, (what, page, files, check, good, todo) in enumerate(STEPS, 1):
     why = re.search(rf"(?mi)^\W*step {n}\W+(.{{25,}})$", open(D + "stuck.md", encoding="utf-8").read()) if r and have("stuck.md") else None
     if why: print(f" !! {n} {what}: handed on unfinished. {why[1]}"); continue
     print(f" >> {n} {what}" + (": begun, not finished. The check says:\n" + tail(r) if r else ""))
+    if n > 1: show(n - 1)
     print(f"\nNEXT, step {n} of 5: {what}.\n(Did you just finish another step in this chat? Then save, and STOP: this one needs a new chat with the same sentence.)\n1. Read {page}. Where it says s198 or 198, use {sid} or {no}.\n2. {todo}\n3. Do only this step. Then run: python3 next_step.py {no}\n4. Save the work, or the next chat can't see it (see SAVE).\nThe check still says WRONG after an honest try, and the pictures show you're right? Then write one line into {D}stuck.md, \"step {n}: what is wrong and what you saw\", and the mapper decides. Never to skip work.")
     break
 else:
     n = 6
+    show(5)
     if wait: print("\n" + wait + " Everything else is done. Come back later with the same sentence.")
     else: print(f"\nALL DONE. Hand in: one pull request into the branch tools of {UP}, with only files in {D}. Its text: what you weren't sure about, and roughly how much of your AI plan it took. No pull request possible? Then the person attaches {Z} to the claim as a comment.")
 made = [os.path.join(p, f) for p, _, F in os.walk(D) for f in F if MINE.fullmatch(os.path.relpath(os.path.join(p, f), D))]
