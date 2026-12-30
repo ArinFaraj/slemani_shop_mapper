@@ -27,7 +27,7 @@ def many(f, L, n=24):
 sid = sec_id(sys.argv[1]); no = sid[1:]; subprocess.run("git fetch -q --depth 1 origin main", shell=True, check=True)
 sec = next(s for s in json.loads(subprocess.run("git show FETCH_HEAD:sections.json", shell=True, capture_output=True, check=True).stdout)["sections"] if s["id"] == no)
 ONLY = sys.argv[2:] == ["views"]
-D = f"data/{sid}"; line = LineString([(x * K, y * M) for x, y in json.load(open(D + "/road.geojson"))["features"][0]["geometry"]["coordinates"]] if os.path.exists(D + "/road.geojson") else [(x * K, y * M) for y, x in sec["g"]])      # start_section.py has made it reach whole blocks; os.makedirs(D + "/signs", exist_ok=True); print(f"Section {no}: {sec['en'] or sec['n'] or 'no name'}, {line.length:.0f} m, {sec['signs']} sign points on the claim map")
+D = f"data/{sid}"; line = LineString([(x * K, y * M) for x, y in json.load(open(D + "/road.geojson"))["features"][0]["geometry"]["coordinates"]] if os.path.exists(D + "/road.geojson") else [(x * K, y * M) for y, x in sec["g"]]); os.makedirs(D + "/signs", exist_ok=True); print(f"Section {no}: {sec['en'] or sec['n'] or 'no name'}, {line.length:.0f} m, {sec['signs']} sign points on the claim map")      # start_section.py has made it reach whole blocks
 # 1. every store sign on both sides
 F = {}
 if ONLY:                                                       # the signs and their numbers as they were found the first time
