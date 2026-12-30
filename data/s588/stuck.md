@@ -1,0 +1,1 @@
+step 4: front_strip.py s588 left /tmp/photos fails with ValueError: array of sample points is empty because both left-side buildings (893366576, 893366575 Shar Hospital behind the retaining wall) already exist in OSM and outlines.geojson contains no left-side features; right side is complete (276 m, move r2/0 +31.0 m) and cameras.json includes all left-side drives.

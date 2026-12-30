@@ -1,0 +1,152 @@
+{
+ "read_by": "AI (Mapbox satellite grid + front photos)",
+ "lean": [
+  0.5,
+  0.0
+ ],
+ "lean_note": "Provisional default 0.5 m east per floor; verify from side-wall strip on tall right 4 tower in iD.",
+ "blocks": [
+  {
+   "side": "right",
+   "buildings": [
+    3
+   ],
+   "front": [
+    [
+     59,
+     24
+    ],
+    [
+     77,
+     24
+    ]
+   ],
+   "back": [
+    [
+     59,
+     34
+    ],
+    [
+     77,
+     34
+    ]
+   ],
+   "walls": [
+    59,
+    77
+   ],
+   "note": "3-story curved dark-grey corner building east of 116-78; aligned with adjacent tower front (c=24) and clears rear alley 116-71 (c~38)."
+  },
+  {
+   "side": "right",
+   "buildings": [
+    5
+   ],
+   "front": [
+    [
+     118,
+     24
+    ],
+    [
+     156,
+     24
+    ]
+   ],
+   "back": [
+    [
+     118,
+     37
+    ],
+    [
+     156,
+     37
+    ]
+   ],
+   "walls": [
+    118,
+    156
+   ],
+   "note": "4-story terracotta/salmon apartments between 7-story tower and side street 116-82; clears rear alley 116-71."
+  },
+  {
+   "side": "right",
+   "buildings": [
+    7
+   ],
+   "front": [
+    [
+     169,
+     24
+    ],
+    [
+     262,
+     24
+    ]
+   ],
+   "back": [
+    [
+     169,
+     38
+    ],
+    [
+     262,
+     38
+    ]
+   ],
+   "walls": [
+    169,
+    262
+   ],
+   "note": "Continuous 3-story Shekhan Mall from side street 116-82 (169 m) to east corner (262 m). Roof is clearly continuous on Mapbox satellite."
+  }
+ ],
+ "own": [],
+ "later": [],
+ "guess": {
+  "left": [],
+  "right": [
+   3,
+   5
+  ]
+ },
+ "street": "Malik Mahmud Ring Road",
+ "between": [
+  {
+   "side": "right",
+   "buildings": [
+    3
+   ],
+   "text": "between side street 116-78 and side street 116-82"
+  },
+  {
+   "side": "right",
+   "buildings": [
+    5
+   ],
+   "text": "between side street 116-78 and side street 116-82"
+  },
+  {
+   "side": "right",
+   "buildings": [
+    7
+   ],
+   "text": "between side street 116-82 and unnamed east side street"
+  }
+ ],
+ "words": {
+  "left": "north side",
+  "right": "south side",
+  "from": "west"
+ },
+ "remarks": {},
+ "open": [
+  "OSM way 912494685 (Planet Gym, s=235-263 c=25-39) sits inside the east end of continuous Shekhan Mall (right 7) and should be checked/merged by the mapper.",
+  "OSM way 911571485 (s=182-195 c=35-43) overlaps the back wall of Shekhan Mall on Mapbox satellite.",
+  "OSM way 911571963 (shexan pharmacy, s=71-86 c=13-21) overlaps the front/west bay of the 7-story tower (right 4, 912494686).",
+  "Left-side buildings (left 2 = 893366576, left 4 = 893366575 Shar Hospital) already have OSM outlines behind the retaining wall; no outlines drawn for them."
+ ],
+ "wrong_osm": [
+  912494685,
+  911571485
+ ]
+}
