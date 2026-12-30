@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Cut the shop signs of one road section out of Mapillary, ready to be read. First step for the shops of every road (playbook/3-signs.md, part A).
   python3 shop_signs.py 198          a section number of the claim map -> data/s198/signs.json and data/s198/signs/sheet_01.jpg ...
+  python3 shop_signs.py 198 views    only the several views of each sign, for a section that has its signs.json already. The numbers stay as they are
+Both end with up to 6 views of every sign (other days, other angles): data/s198/sign_views.json and data/s198/sign_views/<number>_<photo>.webp.
 Each sign point on the map knows the photos it was seen in. For each front the newest photo with a large, complete outline is chosen and cut from the
 full-size picture: the sign close up, and below it the front around it. Nothing is read. Needs MLY_TOKEN, so it runs as the job "shop signs"."""
-import base64, concurrent.futures as cf, datetime as dt, io, json, math, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, collections, concurrent.futures as cf, datetime as dt, io, json, math, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 import mapbox_vector_tile as mvt, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.cluster.hierarchy import fcluster, linkage
@@ -24,19 +26,27 @@ def many(f, L, n=24):
     with cf.ThreadPoolExecutor(n) as x: return list(x.map(f, L))
 sid = sec_id(sys.argv[1]); no = sid[1:]; subprocess.run("git fetch -q --depth 1 origin main", shell=True, check=True)
 sec = next(s for s in json.loads(subprocess.run("git show FETCH_HEAD:sections.json", shell=True, capture_output=True, check=True).stdout)["sections"] if s["id"] == no)
+ONLY = sys.argv[2:] == ["views"]
 line = LineString([(x * K, y * M) for y, x in sec["g"]]); D = f"data/{sid}"; os.makedirs(D + "/signs", exist_ok=True); print(f"Section {no}: {sec['en'] or sec['n'] or 'no name'}, {sec['m']} m, {sec['signs']} sign points on the claim map")
 # 1. every store sign on both sides
 F = {}
-for s in np.arange(0, line.length + 60, 60):
-    p = line.interpolate(min(s, line.length)); r = SIDE + 35; b = ((p.x - r) / K, (p.y - r) / M, (p.x + r) / K, (p.y + r) / M)
-    d = get("map_features", object_values="object--sign--store", bbox=",".join(f"{v:.6f}" for v in b), fields="id,geometry,first_seen_at,last_seen_at,images", limit=2000)
-    if "error" in d: sys.exit("map_features: " + d["error"])
-    for f in d["data"]: F[f["id"]] = f
-S = []
-for f in F.values():
-    lo, la = f["geometry"]["coordinates"]; p = Point(lo * K, la * M); a = line.project(p); q0, q1 = line.interpolate(max(0, a - 3)), line.interpolate(min(line.length, a + 3)); off = (q1.x - q0.x) * (p.y - q0.y) - (q1.y - q0.y) * (p.x - q0.x)
-    if p.distance(line) < SIDE and 0 < a < line.length: S.append(dict(id=f["id"], ll=[round(la, 7), round(lo, 7)], xy=(p.x, p.y), a=a, side="left" if off > 0 else "right", first=str(f.get("first_seen_at"))[:10], last=str(f.get("last_seen_at"))[:10], im=[i["id"] for i in (f.get("images") or {}).get("data", [])]))
-print(len(F), "signs around,", len(S), "along the section")
+if ONLY:                                                       # the signs and their numbers as they were found the first time
+    OLD = json.load(open(D + "/signs.json"))["fronts"]; S = [dict(id=i, xy=None) for f in OLD for i in f["signs"]]
+    def where(s):
+        c = (get(s["id"], fields="geometry").get("geometry") or {}).get("coordinates")
+        if c: s["xy"] = (c[0] * K, c[1] * M)
+    many(where, S); print(len(OLD), "fronts,", len(S), "signs, gone from the map:", sum(not s["xy"] for s in S))
+else:
+    for s in np.arange(0, line.length + 60, 60):
+        p = line.interpolate(min(s, line.length)); r = SIDE + 35; b = ((p.x - r) / K, (p.y - r) / M, (p.x + r) / K, (p.y + r) / M)
+        d = get("map_features", object_values="object--sign--store", bbox=",".join(f"{v:.6f}" for v in b), fields="id,geometry,first_seen_at,last_seen_at,images", limit=2000)
+        if "error" in d: sys.exit("map_features: " + d["error"])
+        for f in d["data"]: F[f["id"]] = f
+    S = []
+    for f in F.values():
+        lo, la = f["geometry"]["coordinates"]; p = Point(lo * K, la * M); a = line.project(p); q0, q1 = line.interpolate(max(0, a - 3)), line.interpolate(min(line.length, a + 3)); off = (q1.x - q0.x) * (p.y - q0.y) - (q1.y - q0.y) * (p.x - q0.x)
+        if p.distance(line) < SIDE and 0 < a < line.length: S.append(dict(id=f["id"], ll=[round(la, 7), round(lo, 7)], xy=(p.x, p.y), a=a, side="left" if off > 0 else "right", first=str(f.get("first_seen_at"))[:10], last=str(f.get("last_seen_at"))[:10], im=[i["id"] for i in (f.get("images") or {}).get("data", [])]))
+    print(len(F), "signs around,", len(S), "along the section")
 # 2. their outlines, straight from the sign
 def outline(s):
     d = get(s["id"] + "/detections", fields="id,geometry,image", limit=1000); s["err"] = d.get("error"); s["o"] = []
@@ -53,6 +63,59 @@ def info(L):
     for x in d.get("data", []): I[x["id"]] = x
     return d.get("error")
 print("photos:", len(ids), next((e for e in many(info, [ids[i:i + 50] for i in range(0, len(ids), 50)], 8) if e), ""), "| known:", len(I))
+# the photos, cut out
+def photo(i):
+    for k in range(4):
+        d = get(i, fields="thumb_original_url")
+        try: return Image.open(io.BytesIO(urllib.request.urlopen(d["thumb_original_url"], timeout=90).read())).convert("RGB")
+        except Exception: time.sleep(2 ** k)
+def cut(im, b, w, h):
+    x0, y0, x1, y1 = b; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; bw, bh = max(x1 - x0, (y1 - y0) * w / h), max(y1 - y0, (x1 - x0) * h / w); c = im.crop([round(q) for q in (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)]); return c.resize((w, h), Image.LANCZOS)
+# 6. several views of each sign (Rawaz's idea, 29 Dec 2026): the mapper picks the photo that becomes the shop's mapillary tag
+def several(fronts, most=6):
+    by = {s["id"]: s for s in S}; force = collections.defaultdict(set); jobs = collections.defaultdict(list); out = {}
+    try:                                                       # the photo a shop is linked to is always among its views, if the sign was found in it
+        for x in json.loads(subprocess.run(["git", "show", f"FETCH_HEAD:sections/{sid}/shops.json"], capture_output=True, check=True).stdout):
+            for n in x["signs"]: force[n].add(x["mapillary"])
+    except Exception: pass
+    for f in fronts:
+        g = [by[i] for i in f["signs"]]; A = lambda o: (o[3] - o[1]) * (o[4] - o[2]); here = [(A(o), s["id"]) for s in g for o in s["o"] if o[0] == f["photo"]]
+        if not here: continue
+        main = by[max(here)[1]]; pics = lambda s: {o[0] for o in s["o"]}     # the sign that was cut out and read. Another point within 4 m is the same sign seen on another day, unless one photo shows both
+        same = [main] + [s for s in g if s is not main and s["xy"] and main["xy"] and math.dist(s["xy"], main["xy"]) < 4 and not pics(s) & pics(main)]; C = {}
+        for s in same:
+            for i, x0, y0, x1, y1 in s["o"]:
+                m = I.get(i)
+                if not m or m.get("camera_type") in ("spherical", "equirectangular"): continue
+                w, h = (x1 - x0) * m["width"], (y1 - y0) * m["height"]; t = dt.datetime.fromtimestamp(m["captured_at"] / 1000, dt.UTC); must = i == f["photo"] or i in force[f["no"]]
+                if not must and (h < 24 or w < 40 or not 4 <= t.hour <= 17): continue
+                whole = min(x0, y0, 1 - x1, 1 - y1) >= .004; sc = math.sqrt(min(w * h, 250000)) * (1 if whole else .4) * ((m.get("quality_score") or .5) * .5 + .5) * (1 if s is main else .8)
+                c = ((m.get("computed_geometry") or m.get("geometry") or {}).get("coordinates")) or [0, 0]
+                v = dict(photo=i, day=str(t.date()), px=round(h), whole=whole, score=round(sc, 1), sign=s["id"], must=must, b=(x0, y0, x1, y1), at=(c[0] * K, c[1] * M), to=m.get("computed_compass_angle") or m.get("compass_angle") or 0)
+                if i not in C or C[i]["score"] < sc: C[i] = v
+        if not C: continue
+        V = [v for v in C.values() if v["must"]]; top = max(v["score"] for v in C.values()); rest = [v for v in C.values() if not v["must"] and v["score"] > .25 * top]
+        def worth(v):                                          # less for a photo that shows nearly the same as one that's in already
+            k = 1
+            for u in V:
+                near = math.dist(u["at"], v["at"]) < 4 and abs((u["to"] - v["to"] + 180) % 360 - 180) < 20
+                k = min(k, .25 if near and u["day"] == v["day"] else .6 if near or u["day"] == v["day"] else 1)
+            return v["score"] * k
+        while rest and len(V) < most: best = max(rest, key=worth); V.append(best); rest.remove(best)
+        out[f["no"]] = V
+        for v in V: jobs[v["photo"]].append((f["no"], v))
+    os.makedirs(D + "/sign_views", exist_ok=True); done = set()
+    for x in os.listdir(D + "/sign_views"): os.remove(f"{D}/sign_views/{x}")
+    def save(i):
+        im = photo(i)
+        if im is None: return
+        for n, v in jobs[i]:
+            x0, y0, x1, y1 = v["b"]; b = (x0 * im.width, y0 * im.height, x1 * im.width, y1 * im.height); w, h = b[2] - b[0], b[3] - b[1]; q = max(w, 420); c = Image.new("RGB", (W, H - 26), (20, 22, 27))
+            c.paste(cut(im, (b[0] - w * .12, b[1] - h * .25, b[2] + w * .12, b[3] + h * .25), W, 220), (0, 0)); c.paste(cut(im, (b[0] - q * .45, b[1] - q * .35, b[2] + q * .45, b[3] + q * .75), W, H - 250), (0, 224)); c.save(f"{D}/sign_views/{n}_{i}.webp", quality=66); done.add((n, i))
+    many(save, list(jobs), 6); keep = ("photo", "day", "px", "whole", "score", "sign"); res = {n: [{k: v[k] for k in keep} for v in V if (n, v["photo"]) in done] for n, V in out.items()}
+    json.dump(res, open(D + "/sign_views.json", "w"), indent=0); L = [len(v) for v in res.values()]
+    print(f"several views: {sum(L)} pictures of {len(res)} of {len(fronts)} signs, from {len(jobs)} photos | views per sign: {dict(sorted(collections.Counter(L).items()))} | more than one day: {sum(len({v['day'] for v in V}) > 1 for V in res.values())} | couldn't be fetched: {sum(map(len, jobs.values())) - len(done)}")
+if ONLY: several(OLD); sys.exit()
 # 4. signs of the same front together, then the best view of each
 G = []
 for sd in ("left", "right"):
@@ -78,13 +141,6 @@ for g in G:
     if v: R.append(dict(g=g, v=v[0], alt=v[1], days=v[2]))
 R.sort(key=lambda r: (r["g"][0]["side"], np.median([s["a"] for s in r["g"]]))); print(len(G), "fronts with signs,", len(R), "with a usable view")
 # 5. cut them out
-def photo(i):
-    for k in range(4):
-        d = get(i, fields="thumb_original_url")
-        try: return Image.open(io.BytesIO(urllib.request.urlopen(d["thumb_original_url"], timeout=90).read())).convert("RGB")
-        except Exception: time.sleep(2 ** k)
-def cut(im, b, w, h):
-    x0, y0, x1, y1 = b; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; bw, bh = max(x1 - x0, (y1 - y0) * w / h), max(y1 - y0, (x1 - x0) * h / w); c = im.crop([round(q) for q in (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)]); return c.resize((w, h), Image.LANCZOS)
 need = sorted({r["v"][1] for r in R}); cells = {}
 def work(i):
     im = photo(i)
@@ -102,3 +158,4 @@ for n in range(0, len(R), PER):
     sh.save(f"{D}/signs/sheet_{n // PER + 1:02d}.jpg", quality=84)
 json.dump(dict(section=no, name=sec["n"], name_en=sec["en"], length=sec["m"], made=str(dt.date.today()), signs_found=len(S), fronts=out), open(D + "/signs.json", "w"), ensure_ascii=False, indent=1)
 print(len(out), "cut-outs on", math.ceil(len(out) / PER), "sheets | dates", min(r["date"] for r in out), "to", max(r["date"] for r in out), "| sign height px, middle:", int(np.median([r["height_px"] for r in out])))
+several(out)
