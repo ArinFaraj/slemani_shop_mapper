@@ -26,7 +26,9 @@ Jobs "osm shops and streets", "shop signs", "front photos" (also with `198 drive
 ## Where the work stands (30 Dec 2026)
 The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . It reads OSM each time. By-hand jobs come from `data/<id>/todo.json`; `publish_section.py` copies it and keeps the list of sections.
 - Section 198: buildings and older entries done, 64 of 68 shops in OSM. Box for OSM: `45.3939 35.5761 45.4016 35.5818`.
-- Section 291: prepared by Gemini in five steps, checked by Claude; the mapper is uploading its buildings.
+- Section 291: goes to the end of the block since 30 Dec (`road.geojson` is 255 m; the claim map still says 212). 16 buildings in OSM at 13:05; the mapper checks R1, R2, L14 and R15 to R25 next, then 52 shops. What was wrong and how it was settled: `data/s291/front_report.md`, `checked.md`.
+- Making the right street picture of 291 again: `front_picture.py s291`, then `front_gap.py s291 right <folder>`. The folder needs the photos named in `front_gap_right.json`; fetch them with the job "look up photos" (branch `previews`, overwritten by every run).
+- Section 198 has no `checked.md` yet, so `publish_section.py s198` refuses until someone writes it.
 - Pages: `index.html` home, `road.html` Jamal Erfan, `section.html` buildings, `shops.html` shops, `types.json` the list of types. The editor works alike on `road.html` and `shops.html`; keep it so.
 - **"Check a road" has never run on a pull request.** GitHub blocks `pull_request_target` on public repositories by default (every run says "startup failure"). `check_road.py` itself works when started by hand. Until it's repaired, run it by hand on every pull request.
 - **Code from others that is merged into `tools` runs in jobs that hold the Mapillary token.** Read every line first.
