@@ -195,7 +195,7 @@
   "signs": [
    32
   ],
-  "ask": "Is this company really in the yard, or is it only an advert?",
+  "ask": "Is the company really in this yard? It looks like it (big sign over the gate), but nobody has been there to check.",
   "note": "Sign #32 | Big sign on the wall over the gate of a walled yard. The line below is about B.R.C (steel mesh) of all kinds, then a phone number that can't be read."
  },
  {
@@ -338,8 +338,8 @@
   "lat": 35.5847733,
   "lon": 45.4269498,
   "existing_node": null,
-  "name": "",
-  "name:ckb": "",
+  "name": "شوێنکاری مام فائق",
+  "name:ckb": "شوێنکاری مام فائق",
   "name:ar": "",
   "name:en": "",
   "tag": "shop=car_repair",
@@ -351,10 +351,10 @@
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
-  "sure": false,
+  "sure": true,
   "signs": [],
-  "ask": "What is the first word on the board? It reads شو?نکاری مام فائق, one or two letters aren't clear, so the name is left empty.",
-  "note": "Grey board with an engine, a gear, a wrench and logos of car brands; the end مام فائق is clear. The board still hangs there on 9 November 2026. No cut-out of its sign."
+  "ask": "",
+  "note": "Grey board with an engine, a gear, a wrench and logos of car brands. The first word was read from the photo by ArinFaraj. The board still hangs there on 9 November 2026. No cut-out of its sign."
  },
  {
   "id": "s468_R08",
@@ -443,8 +443,8 @@
   "lat": 35.5848106,
   "lon": 45.4275551,
   "existing_node": null,
-  "name": "دەرمانخانەی بی ئەند ئاڕ",
-  "name:ckb": "دەرمانخانەی بی ئەند ئاڕ",
+  "name": "دەرمانخانەی بی ئاند ئاڕ",
+  "name:ckb": "دەرمانخانەی بی ئاند ئاڕ",
   "name:ar": "",
   "name:en": "",
   "tag": "amenity=pharmacy",
@@ -456,13 +456,13 @@
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
-  "sure": false,
+  "sure": true,
   "signs": [
    49,
    50
   ],
-  "ask": "Is the name spelled بی ئەند ئاڕ on the sign? It is B&R written in Kurdish letters, small differences (ئاند, ئار) are possible.",
-  "note": "Signs #49, #50 | White board over the door: دەرمانخانەی, then B&R in Kurdish letters in white on red, صيدلية and Pharmacy. The letters on the lawn say the same: دەرمانخانەی beside a green logo made of B and R."
+  "ask": "",
+  "note": "Signs #49, #50 | White board over the door: دەرمانخانەی, then B&R in Kurdish letters in white on red, صيدلية and Pharmacy. The spelling ئاند was read from the photo by ArinFaraj. The letters on the lawn say the same: دەرمانخانەی beside a green logo made of B and R."
  },
  {
   "id": "s468_R12",

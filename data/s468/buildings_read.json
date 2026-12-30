@@ -366,10 +366,10 @@
   "shops": [],
   "extra": [
    {
-    "name": "شو?نکاری مام فائق",
+    "name": "شوێنکاری مام فائق",
     "tag": "shop=car_repair",
     "floor": "0",
-    "sure": false
+    "sure": true
    },
    {
     "name": "",

@@ -445,7 +445,7 @@
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "Big sign over the gate of a walled yard, below it a line about B.R.C (steel mesh) of all kinds, then a phone number that can't be read. It may be only an advert on the wall."
+  "note": "Big sign over the gate of a walled yard, below it a line about B.R.C (steel mesh) of all kinds, then a phone number that can't be read."
  },
  {
   "no": 33,
@@ -571,7 +571,7 @@
   "phone": "0770 158 6634",
   "sure": true,
   "same_as": null,
-  "note": "SIRWAN CARSERVICE under the round logo, CAR SERVICE beside the name, with car brand logos. MISSED: beside Neon, مێگا فیڵد (Mega Field), خزمەتگوزاری کارەبایی (electrical service) until August 2026, a white board there since October; MISSED: grey board with a gear and a wrench between that one and the workshop, شو?نکاری مام فائق, one letter not clear; MISSED: beside the workshop, مریشکۆ with two chicken legs in July 2026, a reddish brown board there in November, not readable"
+  "note": "SIRWAN CARSERVICE under the round logo, CAR SERVICE beside the name, with car brand logos. MISSED: beside Neon, مێگا فیڵد (Mega Field), خزمەتگوزاری کارەبایی (electrical service) until August 2026, a white board there since October; MISSED: grey board with a gear and a wrench between that one and the workshop, شوێنکاری مام فائق; MISSED: beside the workshop, مریشکۆ with two chicken legs in July 2026, a reddish brown board there in November, not readable"
  },
  {
   "no": 42,
@@ -674,28 +674,28 @@
  {
   "no": 49,
   "shop": true,
-  "name": "دەرمانخانەی بی ئەند ئاڕ",
-  "ku": "دەرمانخانەی بی ئەند ئاڕ",
+  "name": "دەرمانخانەی بی ئاند ئاڕ",
+  "ku": "دەرمانخانەی بی ئاند ئاڕ",
   "ar": "",
   "en": "",
   "tag": "amenity=pharmacy",
   "floor": "0",
   "phone": "",
-  "sure": false,
+  "sure": true,
   "same_as": null,
-  "note": "White board: دەرمانخانەی, then بی ئەند ئاڕ (B&R) in white on red, صيدلية and Pharmacy; the letters on the lawn say the same beside a green logo of B and R. Not sure whether the end is ئاڕ or ئار. MISSED: a clinic, white standing board with an S and Hair Removal by the entrance, name not readable"
+  "note": "White board: دەرمانخانەی, then بی ئاند ئاڕ (B&R) in white on red, صيدلية and Pharmacy; the letters on the lawn say the same beside a green logo of B and R. MISSED: a clinic, white standing board with an S and Hair Removal by the entrance, name not readable"
  },
  {
   "no": 50,
   "shop": true,
-  "name": "دەرمانخانەی بی ئەند ئاڕ",
-  "ku": "دەرمانخانەی بی ئەند ئاڕ",
+  "name": "دەرمانخانەی بی ئاند ئاڕ",
+  "ku": "دەرمانخانەی بی ئاند ئاڕ",
   "ar": "",
   "en": "",
   "tag": "amenity=pharmacy",
   "floor": "0",
   "phone": "",
-  "sure": false,
+  "sure": true,
   "same_as": 49,
   "note": ""
  },
