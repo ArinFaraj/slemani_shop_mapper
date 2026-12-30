@@ -291,7 +291,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { sh
   S.sort((a, b) => a.side.localeCompare(b.side) || a.lon - b.lon);
   S.forEach((s, n) => $("pick").add(new Option("", n)));
   go(load(KEY + "_at", 0));
-  try { await readOsm(); if (state(S[i]) === "up") photos(S[i]); draw(); } catch (e) { toast("Couldn't read OSM. Older points aren't shown.", 8000); }
+  try { await readOsm(); const n = Number(new URLSearchParams(location.search).get("node")), k = n ? S.findIndex((s) => nodeOf(s) === n) : -1; if (k >= 0 && k !== i) go(k); if (state(S[i]) === "up") photos(S[i]); draw(); } catch (e) { toast("Couldn't read OSM. Older points aren't shown.", 8000); }
 })();
 </script>
 </body>
