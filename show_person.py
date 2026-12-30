@@ -28,6 +28,8 @@ if step == 1:
     for s in sorted(by):
         print(f"### [Sheet {s}]({WEB}signs/sheet_{s:02d}.jpg)\n")
         table(["No.", "Name", "Type", "Floor", "Phone", "Sure", "Not clear", "Also in"], [[x["no"], x["name"], x["tag"], x["floor"], x["phone"], sure(x), "" if x["sure"] else x["note"], ", ".join(map(str, same[x["no"]]))] for x in by[s]])
+    missed = [(x["no"], x["note"].split("MISSED:", 1)[1]) for x in R if "MISSED:" in x["note"]]
+    if missed: print("### Shops without a cut-out, seen beside a sign. The next step looks for them\n"); table(["Beside no.", "What"], missed)
     out = [x for x in R if not x["shop"] and x.get("same_as") is None]
     if out: print("### Left out, because they are no shops or are gone\n"); table(["No.", "Sheet", "Why"], [[x["no"], f"[{sheet[x['no']]}]({WEB}signs/sheet_{sheet[x['no']]:02d}.jpg)" if x["no"] in sheet else "", x["note"]] for x in out])
     end("Compare each name letter by letter with the sign, first the ones marked NO. Easy to mix up: ر ڕ, گ ک, ی ێ, و ۆ, ل ڵ.", "Compare every digit of the phone numbers.", "Is something left out that is a shop?")

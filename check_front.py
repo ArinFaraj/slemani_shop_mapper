@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Checks the picture of the street fronts and packs it for handing in (playbook/front-picture.md).
-  python3 check_front.py s198                  complete? then packs front_s198.zip
+"""Checks the picture of the street fronts (playbook/front-picture.md).
+  python3 check_front.py s198                  complete?
   python3 check_front.py s198 <other front/>   also: how far is it from another picture of the same section, every 5 m
 It can't see whether the fronts fill their boxes. That takes eyes: /tmp/f_<section>/look/."""
-import collections, glob, json, os, re, sys, zipfile
+import collections, glob, json, os, re, sys
 import cv2, numpy as np
 from section_geo import Line, sec_id, xy
 sid = sec_id(sys.argv[1]); D = f"data/{sid}/"; G = Line(sid); bad = 0
@@ -50,6 +50,4 @@ elif PIN:
     n = [f"{p[1]:g}" for s in ("left", "right") for p in PIN.get(s, []) if f"{p[1]:g}" not in txt] + [k for k in PIN.get("move", {}) if k not in txt]
     if n: say("WRONG", "the report doesn't say why these pins are there:", ", ".join(n))
 if bad: sys.exit(f"RESULT: {bad} things to repair")
-Z = f"front_{sid}.zip"
-with zipfile.ZipFile(Z, "w", zipfile.ZIP_DEFLATED) as z: [z.write(p) for p in sorted(glob.glob(D + "front/*")) + [D + "front_left_check.jpg", D + "front_right_check.jpg", rep] + [D + "pins.json"] * os.path.exists(D + "pins.json")]
-print(f"RESULT: complete. Hand in {Z} ({os.path.getsize(Z) / 1e6:.1f} MB). Now a person or another AI looks whether the fronts fill their boxes.")
+print("RESULT: complete. Save it as next_step.py says. Now a person or another AI looks whether the fronts fill their boxes.")

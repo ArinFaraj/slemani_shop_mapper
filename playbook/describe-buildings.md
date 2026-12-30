@@ -1,6 +1,6 @@
 # Describe the buildings of a section (for Gemini or another AI)
 
-Replace `198` with the number of your section everywhere. You don't draw anything: you say which buildings stand there, in order, and what they look like. Somebody else draws the outlines from your list.
+Where it says `198`, use the number of your section. You don't draw anything: you say which buildings stand there, in order, and what they look like. Somebody else draws the outlines from your list.
 
 **In:**
 - `data/s198/fronts/left_01.jpg` ... and `right_01.jpg` ...: three places on a sheet, 20 m apart. Each place has a wide view from across the road, a nearer view of another day, and a view along the road for counting floors. In the view along the road, your place is about 30 m ahead, on whichever side the caption names or, if the car drives the other way, on the other side.
@@ -23,7 +23,7 @@ Replace `198` with the number of your section everywhere. You don't draw anythin
 - `colour`: the main colour of the front as a hex value, taken in daylight, not in shade.
 - `osm_way`: the number from `in_osm` if this building is already there, else null.
 - `shops`: the numbers from `read.json` that are in this building. Use only the main entries (`same_as` is null).
-- `extra`: shops you can read here that have no number: `{"name": "", "tag": "", "floor": "", "sure": false}`. The rules for names are in `playbook/read-signs.md`.
+- `extra`: shops you can read here that have no number: `{"name": "", "tag": "", "floor": "", "sure": false}`. The rules for names are in `playbook/read-signs.md`. Step 1 wrote the ones it saw into `note` in `read.json`, after `MISSED:`. Look for each of them and put it here.
 - For a gap leave `kind`, `colour` and `name` empty, `floors` null.
 
 Take one sheet at a time and save after each. Then walk each side once more from 0 m and look for buildings you skipped or listed twice.
@@ -34,7 +34,7 @@ Take one sheet at a time and save after each. Then walk each side once more from
 **Learned from section 291 (Gemini, 28 Dec 2026):** the order and most floors were right.
 - **The metres of the signs can be 15 m off.** Before you give a building its `osm_way`, compare the neighbours, the gaps and the side streets too, not only the metres. The tall tower got the outline of the low building next to it.
 - **Two fronts of different height are two buildings,** also if both are small. A house behind a kiosk counts too.
-- **Whole blocks only (Rawaz, 30 Dec 2026).** The section's line reaches the next side street at both ends, as far as OSM knows the streets. Go on to the corner building on both sides of the road, even if the line stops before it, and end each side at a side street. If a block goes on more than about 120 m, stop, and say so in the last note and in `stuck.md`: "the block goes on". A mapper has to be able to count the buildings from a side street.
+- **Whole blocks only (Rawaz, 30 Dec 2026).** The section's line reaches the next side street at both ends, as far as OSM knows the streets. So go on to the corner building on both sides of the road and end each side at a side street, up to 30 m past the end of the line (or down to -30 before its start). Does the block go on further than that? Then stop there, and say so in the last note and in `stuck.md`: "the block goes on". There are no photos and no grid further out. A mapper has to be able to count the buildings from a side street.
 - **Count from both ends of the block** and find one roof on the satellite picture that can't be mistaken (solar panels, a big white roof) near each end. In section 291 six buildings were named one too far, because the section stopped before the corner.
 - **A building past the ends of the section** belongs in the list if one of our signs is on it. Give it metres below 0 (down to -30) or past the end, or its shops fall between two sections.
 - Count floors on the photo that shows the whole front, also an old one. In a building shell, count the openings between the slabs.

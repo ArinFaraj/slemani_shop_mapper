@@ -13,6 +13,7 @@ E = J("osm_now.json"); N = {e["id"]: e for e in E if e["type"] == "node"}
 POI = [dict(id=e["id"], xy=xy(e["lon"], e["lat"]), t=e["tags"]) for e in N.values() if any(k in e.get("tags", {}) for k in MAIN) and e["tags"].get("amenity") not in NOT]
 OSM = {w["id"]: (Polygon([xy(N[n]["lon"], N[n]["lat"]) for n in w["nodes"]]).buffer(0), w["tags"].get("building:levels")) for w in E if w["type"] == "way" and "building" in w.get("tags", {}) and len(w["nodes"]) > 3 and all(n in N for n in w["nodes"])}
 DRAWN = {f["properties"]["id"]: (Polygon([xy(*p) for p in f["geometry"]["coordinates"][0]]).buffer(0), f["properties"]["building:levels"]) for f in J("outlines.geojson")["features"]}
+NOFLOOR = "Which floor? The photos didn't show it."
 norm = lambda s: re.sub(r"[\W_]+", "", str(s or "").lower().translate(str.maketrans("يىكةۀ", "ییکەە")))
 names = lambda t: {norm(t.get(k)) for k in ("name", "name:ckb", "name:ar", "name:en")} - {""}
 alike = lambda a, b: any(x == y or (min(len(x), len(y)) > 3 and (x in y or y in x)) for x in names(a) for y in names(b))
@@ -35,9 +36,11 @@ def draft():
     def add(b, along, x, signs, photo, day, note):
         p, home = place(b, along); lon, lat = lonlat(*p); tag = x["tag"] or "shop=yes"; ask = []
         if not home: ask.append("Its building isn't drawn, so the point is only roughly right.")
+        if not x["floor"]: ask.append(NOFLOOR)
+        note = re.sub(r"\s*(\| )?MISSED:.*", "", note, flags=re.S)
         t = {"name": x["name"], "name:ckb": x["ku"], "name:ar": x["ar"], "name:en": x["en"]}
         old = sorted((math.dist(p, o["xy"]), o["id"]) for o in POI if math.dist(p, o["xy"]) < 25 and alike(o["t"], t))
-        shops.append((b["side"], along, {"id": "", "side": b["side"], "lat": lat, "lon": lon, "existing_node": old[0][1] if old else None, **t, "tag": tag, "level": x["floor"] or "0", "phone": x["phone"], "mapillary": str(photo), "check_date": day,
+        shops.append((b["side"], along, {"id": "", "side": b["side"], "lat": lat, "lon": lon, "existing_node": old[0][1] if old else None, **t, "tag": tag, "level": x["floor"], "phone": x["phone"], "mapillary": str(photo), "check_date": day,
             "addr:street": SG.get("name") or "", "addr:street:en": SG.get("name_en") or "", "addr:city": "سلێمانی", "addr:postcode": "46001", "sure": bool(x["sure"] and x["tag"]), "signs": signs, "ask": " ".join(ask), "note": note}))
     for b in LIST:
         if b["what"] != "building" and not b["shops"] and not b["extra"]: continue
@@ -71,7 +74,9 @@ def check():
         if s["sure"] and not s["name"]: b("sure, but no name")
         if s["name:ar"] and KU.search(s["name:ar"]): l(f"letters that Arabic doesn't have, is it Kurdish? {s['name:ar']}")
         if any(x and not AR.search(x) for x in (s["name:ckb"], s["name:ar"])) or (s["name:en"] and AR.search(s["name:en"])): b("a name is in the field of another script")
-        if not re.fullmatch(r"-?\d", s["level"]): b("level is a number, street level is 0")
+        if not s["level"]: (l if "floor" in s.get("ask", "").lower() else b)("no floor. Look for its entrance and its windows in the photos. Still not clear? Leave level empty and ask in ask: \"Which floor?\" Never guess 0")
+        elif not re.fullmatch(r"-?\d", s["level"]): b("level is a number, street level is 0")
+        elif "Which floor?" in s.get("ask", ""): b("has a floor now, so take the question \"Which floor?\" out of ask")
         elif homes and str(homes[0][1] or "").isdigit() and int(s["level"]) >= int(homes[0][1]): b(f"floor {s['level']}, but its building has {homes[0][1]} floors, counted from 0")
         if not re.fullmatch(r"\d+", s["mapillary"]): b("mapillary has to be the number of a photo that shows the shop")
         if not re.fullmatch(r"20\d\d-\d\d-\d\d", s["check_date"]) or s["check_date"] > today: b("check_date is the day of the newest photo that shows the shop")

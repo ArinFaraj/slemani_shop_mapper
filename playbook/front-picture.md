@@ -12,7 +12,7 @@ One long picture per side, to scale, 30 pixels per metre, lined up with the map.
 | `data/s198/cameras.json` | where each photo was taken and which way it looks (COLMAP) |
 | `data/s198/outlines.geojson` | the buildings, read off the satellite picture |
 | `data/s198/buildings_read.json` | names, floors and colours of the buildings, to recognise them |
-| branch `photos-<section>` (section 198: `photos`) | 340 photos; the script fetches them itself, 143 MB |
+| branch `photos-s198` | a few hundred photos; the script fetches them itself, up to about 150 MB |
 
 If `cameras.json` or the photos are missing, see "Before that" at the end.
 
@@ -69,7 +69,7 @@ Stop when every front fills its box within 1.5 m, or when you can't do better. B
 5. What you didn't do or couldn't see.
 
 ## 5. Hand in
-`python3 check_front.py s198` packs `front_s198.zip` once everything is there. Give that file and the last lines of the output. If you can't make a zip available, give `pins.json` and the report as text: the picture can be made again from them exactly.
+`python3 check_front.py s198` has to end with "RESULT: complete". Then `python3 next_step.py 198` and save as it says under SAVE: that packs this step together with the earlier ones, and the next chat needs all of them. Tell the person the last lines of the check.
 
 ## How it's judged
 By a person or another AI, with the pictures in `look/` side by side with the photos, not from the report.

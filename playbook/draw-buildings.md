@@ -1,6 +1,6 @@
 # Draw the buildings of a section (for Gemini or another AI)
 
-Replace `s198` with your section everywhere. **You don't place corners and you don't draw. You read numbers off a satellite picture with a metre grid on it, and a script draws.** No token or key is needed: the picture is the Mapbox layer that OpenStreetMap's editor iD offers to mappers.
+Where it says `s198`, use your section. **You don't place corners and you don't draw. You read numbers off a satellite picture with a metre grid on it, and a script draws.** No token or key is needed: the picture is the Mapbox layer that OpenStreetMap's editor iD offers to mappers.
 
 ## Before you start
 You need a browser that shows you pictures of a page. Open the first link in `data/s198/satellite.md` and close the welcome window. You should see roofs with a pink grid and labels like `R120/40`.
@@ -18,7 +18,7 @@ The grid starts 30 m before the section and ends 30 m after it: `L-20/40` is 20 
 
 ## In and out
 - **In:** `data/s198/buildings_read.json` (which buildings, in which order, with floors), the photos in `data/s198/fronts/`, the links in `data/s198/satellite.md`.
-- **Out:** `data/s198/outline.json`. `next_step.py` begins it (or `python3 outline_start.py s198`): the rows and the side streets are in, `null` and `[]` are what you fill in. `data/s198/outline.json` is a finished example. Check `street` and the words in `between`: they go into OSM as a note. Change nothing else, except where you can see that a front or back line is wrong; then say so in `note`.
+- **Out:** `data/s198/outline.json`. `next_step.py` begins it (or `python3 outline_start.py s198`): the rows and the side streets are in, `null` and `[]` are what you fill in. A finished example, of another section: `data/s291/outline.json`. Check `street` and the words in `between`: they go into OSM as a note. Change nothing else, except where you can see that a front or back line is wrong; then say so in `note`.
 
 | Field | What it is |
 |---|---|

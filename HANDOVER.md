@@ -9,7 +9,7 @@ Attach the repo with push access, then clone both branches to exactly these fold
 /home/claude/slemani_shop_mapper    branch main, the live site
 /home/claude/slemani_shop_tools     branch tools, with:  ln -s ../slemani_shop_mapper shop_mapper
 ```
-`bash setup.sh` installs the Python packages. Check: `python3 road.py` prints road39, `python3 check_reading.py s198` ends with "the file is complete".
+`bash setup.sh` installs the Python packages. Check: `python3 road.py` prints road39, `python3 next_step.py 198` says that the section is finished.
 
 - The shell reaches GitHub but not Mapillary, OpenStreetMap or github.io. Those go through GitHub jobs (`fetch.sh`) or, for the live site, the cloud browser.
 - After a push to `main` the site needs about 75 s. Every job commits to `tools`, so `git pull --rebase` before you commit.
@@ -44,6 +44,7 @@ The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . 
 - The outlines and points overlap nothing only as long as OSM hasn't changed. Fetch OSM again before a mapper uploads.
 - **Tried on section 291** (212 m) with Gemini doing all five steps from the one sentence. Every step needed corrections that the checks did not find, most in the outlines (9 of 26, then more walls), so an experienced person has to look before a mapper gets it. Its right side has no photos from 140 to 200 m on 15 October; since then the job adds a second day.
 
+- **Repairs after Arin Abdulmajeed's notes (30 Dec):** `next_step.py` names only the preparer's own files under SAVE (before, `cameras.json`, `job.json` and newer sheets went along, and `check_road.py` refuses them), no longer cuts the history of a whole copy, stops at finished sections, and `stuck.md` can't hand on a step that was hardly begun. An unknown floor stays empty with the question "Which floor?" in `ask`; before, it became 0. Missed shops go into `note` after `MISSED:`. The picture step has no zip of its own any more. **Not solved:** the checks can't see swapped names, a wrong type for all shops, or floors that are too high; he offers an extra check for some of that.
 - **What the preparer checks (30 Dec):** `show_person.py <no> <step>` prints the AI's list as tables with links to the sheets or photos. `next_step.py` and `AGENTS.md` tell the assistant to paste it into the chat; the explanation for people is in `CONTRIBUTING.md`, "How to check what the AI made". Tried on the data of 198 and 291, not yet by a real preparer.
 
 ## Traps we fell into

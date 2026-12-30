@@ -43,6 +43,8 @@ for side in ("left", "right"):
             if set(x) != {"name", "tag", "floor", "sure"}: bad.append(f"{t}: an extra shop needs name, tag, floor, sure")
     if end is None or not -15 <= end - F["length"] <= 30: bad.append(f"{side}: ends at {end} m, the section is {F['length']} m long")
 bad += [f"sign {n} is in {c} buildings" for n, c in seen.items() if c > 1]; miss = [n for n, r in R.items() if r["shop"] and r["same_as"] is None and r["name"] and n not in seen]; used = {b.get("osm_way") for b in L}
+MISSED = {n: m[1].strip() for n, r in R.items() if (m := re.search(r"MISSED:(.*)", r["note"], re.S))}
+if MISSED: look.append("shops without a cut-out that step 1 saw. Is each one in extra? " + "; ".join(f"beside {n}: {v}" for n, v in MISSED.items()))
 if miss: look.append("shops without a building: " + ", ".join(f"{n} {R[n]['name']}" for n in miss))
 if set(ways) - used: look.append("buildings of OpenStreetMap that nobody used: " + ", ".join(f"{w} ({ways[w]['side']} {ways[w]['from_m']} to {ways[w]['to_m']} m)" for w in ways if w not in used))
 B = [b for b in L if b.get("what") == "building"]; print(f"{len(B)} buildings ({sum(b['side'] == 'left' for b in B)} left, {sum(b['side'] == 'right' for b in B)} right), {len(L) - len(B)} gaps; floors sure for {sum(bool(b.get('floors_sure')) for b in B)}; {len(seen)} shops placed, {sum(len(b.get('extra') or []) for b in B)} new ones found")

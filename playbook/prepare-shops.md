@@ -1,6 +1,6 @@
 # Prepare the shops of a section (for Gemini or another AI)
 
-The last step before a mapper takes over. Replace `s198` with your section everywhere. **A script makes the list; you compare it with the photos and fill the gaps.** The buildings don't have to be in OpenStreetMap yet: the points stand in your own outlines.
+The last step before a mapper takes over. Where it says `s198`, use your section. **A script makes the list; you compare it with the photos and fill the gaps.** The buildings don't have to be in OpenStreetMap yet: the points stand in your own outlines.
 
 **In:** `read.json`, `buildings_read.json`, `outlines.geojson`, the sign sheets in `data/s198/signs/`, the front sheets in `data/s198/fronts/`.
 **Out:** `data/s198/shops_checked.json` and `data/s198/shops_report.md`.
@@ -13,7 +13,7 @@ The last step before a mapper takes over. Replace `s198` with your section every
 - **Letter by letter,** Kurdish and Arabic too. ر or ڕ, ی or ي, ێ or ی: look twice. Not certain? `"sure": false`, and put the question in `ask`; the mapper sees it on the shop's card.
 - `name` is the main name on the sign, the same text again in `name:ckb`, `name:ar` or `name:en`. The other two only if the sign shows them. Don't translate.
 - `tag`: `shop=yes` only if neither the sign nor the window tells what is sold.
-- `level`: street level is `"0"`. A sign between two floors belongs to the shop behind it; look for its entrance.
+- `level`: street level is `"0"`. Empty means that nobody could tell. Look for it in the photos: found, then fill it in and take "Which floor?" out of `ask`; not found, then leave both as they are, and the mapper decides. Never put `"0"` as a guess. A sign between two floors belongs to the shop behind it; look for its entrance.
 - One shop twice in the list? Keep one, and add the other's sign numbers to its `signs`.
 
 ## 3. Look for shops that were missed

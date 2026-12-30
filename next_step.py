@@ -19,9 +19,13 @@ if len(sys.argv) > 2:
     print("Taken in:", sys.argv[2])
 job = lambda: json.load(open(D + "job.json")) if have("job.json") else {}
 if not have("signs.json", "fronts.json", "grid.geojson") or not have("cameras.json") and job().get("picture") != "failed":      # photos fetched after this copy was made
-    if not subprocess.run(["git", "fetch", "-q", "--depth", "1", UP, "tools"], capture_output=True).returncode:
+    thin = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], capture_output=True, text=True).stdout.strip() == "true"      # --depth in a whole copy would cut its history, and it couldn't be synced any more
+    if not subprocess.run(["git", "fetch", "-q", *["--depth", "1"] * thin, UP, "tools"], capture_output=True).returncode:
         L = subprocess.run(["git", "ls-tree", "-r", "--name-only", "FETCH_HEAD", D, f"data/around_{sid}.json"], capture_output=True, text=True).stdout.split("\n"); L = [f for f in L if f and not MINE.fullmatch(f.removeprefix(D))]
-        if L: subprocess.run(["git", "checkout", "-q", "FETCH_HEAD", "--", *L]); print(f"Got {len(L)} files of {sid} from {UP}")
+        if L: subprocess.run(["git", "checkout", "-q", "FETCH_HEAD", "--", *L]); subprocess.run(["git", "reset", "-q", "--", *L], capture_output=True); print(f"Got {len(L)} files of {sid} from {UP}")
+by = json.load(open(D + "outlines.geojson", encoding="utf-8")).get("by") if have("outlines.geojson") else None
+if by: sys.exit(f"Section {no} is finished and in OpenStreetMap, mapped by {by}. There is nothing to prepare. Its files are a good example.")
+if have("checked.md"): sys.exit(f"Section {no} is prepared, checked and with the mapper. There is nothing to prepare. Its files are a good example.")
 if not have("signs.json", "fronts.json", "grid.geojson"): sys.exit(f"STOP: the photos and signs of section {no} aren't there yet. They come by themselves a few minutes after the claim is approved; a comment on the claim says so.")
 try: import shapely, numpy, cv2
 except ImportError: sys.exit("First: bash setup.sh   then this again.")
@@ -36,6 +40,15 @@ STEPS = [
     ("Prepare the shops", "playbook/prepare-shops.md", ["shops_checked.json", "shops_report.md"], ["section_shops.py", "check", sid], "the list is complete", f"{D}shops_checked.json is drafted. Compare every shop with its photo, look for missed ones, write {D}shops_report.md."),
 ]
 show = lambda k: print(f"\nDid you do step {k} in this chat? Then show the person what to compare with the photos: python3 show_person.py {no} {k}   Paste ALL of its output into the chat, tables and links, correct what the person finds wrong, run the check again, and save after that.")
+def begun(n):                                               # stuck.md may hand on a step with a few open points, not one that was hardly begun
+    try:
+        J = lambda f: json.load(open(D + f, encoding="utf-8"))
+        if n == 1: return {f["no"] for f in J("signs.json")["fronts"]} <= {r["no"] for r in J("read.json")}
+        if n == 2: return {b["side"] for b in J("buildings_read.json")} >= {"left", "right"}
+        if n == 3: return len(J("outlines.geojson")["features"]) >= .5 * sum(b["what"] == "building" for b in J("buildings_read.json"))
+        if n == 5: return len(J("shops_checked.json")) >= .5 * sum(r["shop"] and r["same_as"] is None for r in J("read.json"))
+        return True
+    except (OSError, ValueError, KeyError, TypeError, AttributeError): return False
 wait = ""
 print(f"Section {no}")
 for n, (what, page, files, check, good, todo) in enumerate(STEPS, 1):
@@ -48,7 +61,8 @@ for n, (what, page, files, check, good, todo) in enumerate(STEPS, 1):
     r = run(*check) if have(*files) else None
     if r and ok(r, good): print(f" ok {n} {what}"); continue
     why = re.search(rf"(?mi)^\W*step {n}\W+(.{{25,}})$", open(D + "stuck.md", encoding="utf-8").read()) if r and have("stuck.md") else None
-    if why: print(f" !! {n} {what}: handed on unfinished. {why[1]}"); continue
+    if why and begun(n): print(f" !! {n} {what}: handed on unfinished. {why[1]}"); continue
+    if why: print(f" >> {n}: stuck.md can't hand on this step yet, because most of it is still missing.")
     print(f" >> {n} {what}" + (": begun, not finished. The check says:\n" + tail(r) if r else ""))
     if n > 1: show(n - 1)
     print(f"\nNEXT, step {n} of 5: {what}.\n(Did you just finish another step in this chat? Then save, and STOP: this one needs a new chat with the same sentence.)\n1. Read {page}. Where it says s198 or 198, use {sid} or {no}.\n2. {todo}\n3. Do only this step. Then run: python3 next_step.py {no}\n4. Save the work, or the next chat can't see it (see SAVE).\nThe check still says WRONG after an honest try, and the pictures show you're right? Then write one line into {D}stuck.md, \"step {n}: what is wrong and what you saw\", and the mapper decides. Never to skip work.")
@@ -57,8 +71,9 @@ else:
     n = 6
     show(5)
     if wait: print("\n" + wait + " Everything else is done. Come back later with the same sentence.")
-    else: print(f"\nALL DONE. Hand in: one pull request into the branch tools of {UP}, with only files in {D}. Its text: what you weren't sure about, and roughly how much of your AI plan it took. No pull request possible? Then the person attaches {Z} to the claim as a comment.")
+    else: print(f"\nALL DONE. Hand in: in the person's copy open the branch tools on GitHub and press 'Sync fork' first. Then one pull request into the branch tools of {UP}, with only the files named under SAVE. Its text: what you weren't sure about, and roughly how much of your AI plan it took. No pull request possible? Then the person attaches {Z} to the claim as a comment.")
 made = [os.path.join(p, f) for p, _, F in os.walk(D) for f in F if MINE.fullmatch(os.path.relpath(os.path.join(p, f), D))]
 if made:
+    front = [f for f in made if f.startswith(D + "front/")]; mine = " ".join(sorted(set(made) - set(front)) + [D + "front"] * bool(front))      # never the files of the job (signs, photos, cameras): a pull request with them is refused
     with zipfile.ZipFile(Z, "w", zipfile.ZIP_DEFLATED) as z: [z.write(f) for f in sorted(made)]
-    print(f"\nSAVE. If you can push to the person's own copy: git add {D} && git commit -m \"Section {no}, work so far\" && git push origin HEAD:tools   (never to rawazrauf's repo)\nIf you can't: give the person {Z} ({os.path.getsize(Z) / 1e6:.1f} MB) and say: \"Attach this file to the next chat, together with the same sentence.\"")
+    print(f"\nSAVE. If you can push to the person's own copy: git add {mine} && git commit -m \"Section {no}, work so far\" -- {mine} && git push origin HEAD:tools   (never to rawazrauf's repo; only these files, no others from {D})\nIf you can't: give the person {Z} ({os.path.getsize(Z) / 1e6:.1f} MB) and say: \"Attach this file to the next chat, together with the same sentence.\"")
