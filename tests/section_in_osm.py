@@ -29,6 +29,7 @@ with sync_playwright() as p:
     ok("its list says so", "finished, 37 buildings" in g.inner_text("#selBld option >> nth=0")); ok("no upload", g.is_disabled("#bUp")); ok("the street picture is there", g.evaluate("document.querySelectorAll('#long img').length") > 2 and g.evaluate("document.querySelectorAll('.fb').length") > 5)
     W = {e["id"]: e for e in X if e["type"] == "way"}; N = {e["id"]: e for e in X if e["type"] == "node"}
     r2 = g.evaluate("(()=>{const b=B.find(b=>b.id==='R2');return [b.way,b.pts,b.nm,String(b.lv)]})()"); w = W[r2[0]]; ok("R2 has the shape and tags of OSM", r2[1] == [[N[n]["lat"], N[n]["lon"]] for n in w["nodes"][:-1]] and r2[2] == w["tags"].get("name", "") and r2[3] == w["tags"].get("building:levels", ""), str(r2[0]))
+    ok("the release can be downloaded", g.evaluate("(document.querySelector('#fin a[href*=\"/releases/tag/section-198\"]')||{}).textContent") == "Download the data and photos")
     if OUT: g.screenshot(path=OUT + "/finished.png")
     g.evaluate("select(B.find(b=>b.id==='L4'))"); g.wait_for_timeout(500); t = g.inner_text("#card"); ok("a building's card", "Already in OSM" in t and "Next to check" not in t and "Looks right" not in t); ok("its photo can still be changed", g.query_selector("#fPic") is not None)
     if OUT: g.screenshot(path=OUT + "/card.png")

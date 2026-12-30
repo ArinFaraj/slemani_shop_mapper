@@ -46,10 +46,10 @@ with sync_playwright() as p:
     def send(g): g.click("#bPh"); g.wait_for_selector("#phDlg[open]"); g.click("#phDlg [data-ok]"); g.wait_for_timeout(900)
     bar = lambda g: g.inner_text("#bPh") if g.is_visible("#bPh") else ""
     # shops
-    S = json.load(open(ROOT + "/shop_mapper/sections/s198/shops.json")); V = json.load(open(ROOT + "/shop_mapper/sections/s198/views.json")); s = next(x for x in S if len(x.get("views") or []) > 2)
+    S = json.load(open(ROOT + "/shop_mapper/sections/s291/shops.json")); V = json.load(open(ROOT + "/shop_mapper/sections/s291/views.json")); s = next(x for x in S if len(x.get("views") or []) > 2)
     pt = {"type": "node", "id": 501, "lat": s["lat"], "lon": s["lon"], "tags": {"name": s["name"], "shop": "clothes", "check_date": "2020-01-01", "mapillary": s["mapillary"], "phone": "+964 1"}}
     for size in ((1180, 820), (390, 844)):
-        o = Osm([json.loads(json.dumps(pt))]); g = page(o, "shops.html?s=s198", size); g.evaluate("id=>go(S.findIndex(s=>s.id===id))", s["id"]); g.wait_for_timeout(300)
+        o = Osm([json.loads(json.dumps(pt))]); g = page(o, "shops.html?s=s291", size); g.evaluate("id=>go(S.findIndex(s=>s.id===id))", s["id"]); g.wait_for_timeout(300)
         ok("the shop is in OSM", g.evaluate("state(S[i])") == "up"); ok("no button yet", bar(g) == "")
         w = g.evaluate("S[i].views.find(v=>v.p!==S[i].mapillary)"); g.click(f'.views [data-p="{w["p"]}"]'); ok("a view tapped is noted", bar(g) == "Put 1 new photo into OSM" and g.input_value("#fPic") == w["p"] and not o.up)
         g.click(f'.views [data-p="{s["mapillary"]}"]'); ok("back to OSM's photo", bar(g) == "")
