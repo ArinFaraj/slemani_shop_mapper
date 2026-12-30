@@ -34,5 +34,7 @@ Take one sheet at a time and save after each. Then walk each side once more from
 **Learned from section 291 (Gemini, 28 Dec 2026):** the order and most floors were right.
 - **The metres of the signs can be 15 m off.** Before you give a building its `osm_way`, compare the neighbours, the gaps and the side streets too, not only the metres. The tall tower got the outline of the low building next to it.
 - **Two fronts of different height are two buildings,** also if both are small. A house behind a kiosk counts too.
+- **Whole blocks only (Rawaz, 30 Dec 2026).** The section's line reaches the next side street at both ends, as far as OSM knows the streets. Go on to the corner building on both sides of the road, even if the line stops before it, and end each side at a side street. If a block goes on more than about 120 m, stop, and say so in the last note and in `stuck.md`: "the block goes on". A mapper has to be able to count the buildings from a side street.
+- **Count from both ends of the block** and find one roof on the satellite picture that can't be mistaken (solar panels, a big white roof) near each end. In section 291 six buildings were named one too far, because the section stopped before the corner.
 - **A building past the ends of the section** belongs in the list if one of our signs is on it. Give it metres below 0 (down to -30) or past the end, or its shops fall between two sections.
 - Count floors on the photo that shows the whole front, also an old one. In a building shell, count the openings between the slabs.

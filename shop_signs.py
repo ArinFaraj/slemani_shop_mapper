@@ -27,7 +27,7 @@ def many(f, L, n=24):
 sid = sec_id(sys.argv[1]); no = sid[1:]; subprocess.run("git fetch -q --depth 1 origin main", shell=True, check=True)
 sec = next(s for s in json.loads(subprocess.run("git show FETCH_HEAD:sections.json", shell=True, capture_output=True, check=True).stdout)["sections"] if s["id"] == no)
 ONLY = sys.argv[2:] == ["views"]
-line = LineString([(x * K, y * M) for y, x in sec["g"]]); D = f"data/{sid}"; os.makedirs(D + "/signs", exist_ok=True); print(f"Section {no}: {sec['en'] or sec['n'] or 'no name'}, {sec['m']} m, {sec['signs']} sign points on the claim map")
+D = f"data/{sid}"; line = LineString([(x * K, y * M) for x, y in json.load(open(D + "/road.geojson"))["features"][0]["geometry"]["coordinates"]] if os.path.exists(D + "/road.geojson") else [(x * K, y * M) for y, x in sec["g"]])      # start_section.py has made it reach whole blocks; os.makedirs(D + "/signs", exist_ok=True); print(f"Section {no}: {sec['en'] or sec['n'] or 'no name'}, {line.length:.0f} m, {sec['signs']} sign points on the claim map")
 # 1. every store sign on both sides
 F = {}
 if ONLY:                                                       # the signs and their numbers as they were found the first time
@@ -152,6 +152,6 @@ for n in range(0, len(R), PER):
         num = n + j + 1; c = cells[id(r)]; g = r["g"]; a = float(np.median([s["a"] for s in g])); m = I[r["v"][1]]; ImageDraw.Draw(c).text((8, 1), f"{num}   {g[0]['side']}, {a:.0f} m   {r['v'][2][0][6]}", fill=(120, 255, 140), font=font); sh.paste(c, ((j % 4) * (W + 6), (j // 4) * (H + 6)))
         big = max(g, key=lambda s: len(s["o"])); out.append(dict(no=num, sheet=n // PER + 1, side=g[0]["side"], along=round(a, 1), ll=[round(float(np.median([s["ll"][k] for s in g])), 7) for k in (0, 1)], signs=[s["id"] for s in g], photo=r["v"][1], date=r["v"][2][0][6], height_px=round(max(b[5] for b in r["v"][2])), other_photo=r["alt"][1] if r["alt"] else None, first=min(s["first"] for s in g), last=max(s["last"] for s in g), days=r["days"][:8]))
     sh.save(f"{D}/signs/sheet_{n // PER + 1:02d}.jpg", quality=84)
-json.dump(dict(section=no, name=sec["n"], name_en=sec["en"], length=sec["m"], made=str(dt.date.today()), signs_found=len(S), fronts=out), open(D + "/signs.json", "w"), ensure_ascii=False, indent=1)
+json.dump(dict(section=no, name=sec["n"], name_en=sec["en"], length=round(line.length), made=str(dt.date.today()), signs_found=len(S), fronts=out), open(D + "/signs.json", "w"), ensure_ascii=False, indent=1)
 print(len(out), "cut-outs on", math.ceil(len(out) / PER), "sheets | dates", min(r["date"] for r in out), "to", max(r["date"] for r in out), "| sign height px, middle:", int(np.median([r["height_px"] for r in out])))
 several(out)

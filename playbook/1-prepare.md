@@ -1,5 +1,7 @@
 # 1. Choose the road and fetch
 
+**Sections reach whole blocks.** `start_section.py` lengthens the line of a section to the next side street at both ends (`blocks.py`, up to 120 m; `python3 blocks.py 205` shows it). The claim map keeps its numbers and lines. So two neighbouring sections can share a block: whoever comes second finds its buildings in OSM and doesn't draw them again.
+
 ## Gate: is the road filmed well enough? (Rawaz's idea, 26 Dec 2026)
 `qualify_road.py` counts, for every 10 m, on how many different days Mapillary has a daylight photo of the left side, the right side and the view ahead. Do nothing else for a road until it has passed.
 

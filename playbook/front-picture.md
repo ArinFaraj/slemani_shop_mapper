@@ -57,6 +57,8 @@ When you think you're done, go through all boxes once more and check **both** ed
 
 Stop when every front fills its box within 1.5 m, or when you can't do better. Buildings that stand at an angle to the road may be up to 3 m off.
 
+**Never pin the wall you want to find out.** Pin at buildings that are certain, at both ends of the block, and see where the ones in between come out.
+
 **A black stretch?** Say so in the report, with the metres. Then look in `views.json` for photos of other days that look at that side there. `front_gap.py` puts single photos into the picture; `data/s291/front_gap_right.json` is an example. A section with a black stretch isn't ready for the mapper.
 
 ## 4. Report: `data/s198/front_report.md`
