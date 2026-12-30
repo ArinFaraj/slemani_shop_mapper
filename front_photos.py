@@ -37,7 +37,9 @@ for x in P.values():
     t = dt.datetime.fromtimestamp(x["captured_at"] / 1000, dt.UTC)
     ang = x.get("computed_compass_angle"); solved = ang is not None; ang = ang if solved else x.get("compass_angle")      # the camera's own angle is the car's, wrong for side windows
     if ang is None or x.get("camera_type") in ("spherical", "equirectangular") or not 5 <= t.hour <= 16 or (x.get("quality_score") or .5) < .25: continue
-    lo, la = (x.get("computed_geometry") or x["geometry"])["coordinates"]; a, off, br = at(lo * K, la * M)
+    where = (x.get("computed_geometry") or x.get("geometry") or {}).get("coordinates")
+    if not where: continue
+    lo, la = where; a, off, br = at(lo * K, la * M)
     if abs(off) < 48: V.append(dict(id=x["id"], a=a, off=off, look=(ang - br) % 360, solved=solved, day=str(t.date()), q=x.get("quality_score") or .5))
 print(len(P), "photos around,", len(V), "usable in daylight"); new = (dt.date.today() - dt.timedelta(days=210)).isoformat(); ROW = []
 rec = lambda d: max(0, 1 - (dt.date.today() - dt.date.fromisoformat(d)).days / 420)

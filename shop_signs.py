@@ -38,6 +38,13 @@ else:
         d = get("map_features", object_values="object--sign--store", bbox=",".join(f"{v:.6f}" for v in b), fields="id,geometry,first_seen_at,last_seen_at,images", limit=2000)
         if "error" in d: sys.exit("map_features: " + d["error"])
         for f in d["data"]: F[f["id"]] = f
+    # now and then Mapillary leaves out a sign's position (section 468, 30 Dec 2026): ask for that sign alone, else go on without it
+    bare = [i for i, f in F.items() if not (f.get("geometry") or {}).get("coordinates")]
+    for i in bare:
+        f = get(i, fields="id,geometry,first_seen_at,last_seen_at,images")
+        if (f.get("geometry") or {}).get("coordinates"): F[i] = f
+        else: del F[i]
+    if bare: print(len(bare), "signs came without a position,", sum(i not in F for i in bare), "of them left out")
     S = []
     for f in F.values():
         lo, la = f["geometry"]["coordinates"]; p = Point(lo * K, la * M); a = line.project(p); q0, q1 = line.interpolate(max(0, a - 3)), line.interpolate(min(line.length, a + 3)); off = (q1.x - q0.x) * (p.y - q0.y) - (q1.y - q0.y) * (p.x - q0.x)
