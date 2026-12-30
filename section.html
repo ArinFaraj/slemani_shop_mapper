@@ -328,6 +328,8 @@ const open = (b) => !b.st;
 const fixed = (b) => b.st === "up";
 const flLabel = (b) => (b.lv ? `${b.lv}${b.lvOk ? "" : "?"} fl` : "? fl");
 
+const pics = (b) => (b.own && !b.photos.includes(b.own) ? [...b.photos, b.own] : b.photos);   // the listed photos, then the one the mapper pasted
+
 function tagsOf(b) {
   const t = { building: b.t || "yes" };
   if (b.lv && b.lvOk) t["building:levels"] = String(b.lv);
@@ -343,7 +345,7 @@ function save() {
   for (const b of B) {
     out[b.id] = {
       src: b.src, pts: b.pts, t: b.t, lv: b.lv, lvOk: b.lvOk, c: b.c,
-      nm: b.nm, ph: b.ph, st: b.st, way: b.way, cs: b.cs, why: b.why
+      nm: b.nm, ph: b.ph, own: b.own, st: b.st, way: b.way, cs: b.cs, why: b.why
     };
   }
   store(SAVE_KEY, { v: 1, b: out });
@@ -351,7 +353,7 @@ function save() {
 
 function snap() {
   undo.push(JSON.stringify({
-    b: B.map((b) => ({ id: b.id, pts: b.pts, t: b.t, lv: b.lv, lvOk: b.lvOk, c: b.c, nm: b.nm, ph: b.ph, st: b.st, why: b.why })),
+    b: B.map((b) => ({ id: b.id, pts: b.pts, t: b.t, lv: b.lv, lvOk: b.lvOk, c: b.c, nm: b.nm, ph: b.ph, own: b.own, st: b.st, why: b.why })),
     s: sel ? sel.id : null
   }));
   if (undo.length > 40) undo.shift();
@@ -367,9 +369,10 @@ $("undo").onclick = () => {
   for (const b of B) {
     if (b.st === "up") continue;
     const prev = byId.get(b.id);
-    if (prev) Object.assign(b, { pts: prev.pts, t: prev.t, lv: prev.lv, lvOk: prev.lvOk, c: prev.c, nm: prev.nm, ph: prev.ph, st: prev.st, why: prev.why });
+    if (prev) Object.assign(b, { pts: prev.pts, t: prev.t, lv: prev.lv, lvOk: prev.lvOk, c: prev.c, nm: prev.nm, ph: prev.ph, own: prev.own, st: prev.st, why: prev.why });
   }
   sel = B.find((b) => b.id === p.s) || null;
+  if (sel) picIdx = Math.max(0, pics(sel).indexOf(sel.ph));
   $("undo").disabled = !undo.length;
   save();
   draw();
@@ -645,12 +648,13 @@ function card() {
 
   const f = fixed(b);
   const areaM2 = Math.round(polyArea(b.pts.map(xy)));
-  const pic = b.photos[picIdx] || b.ph || "";
+  const P = pics(b);
+  const pic = P[picIdx] || b.ph || "";
   const mlyLink = pic ? `<a href="https://www.mapillary.com/app/?pKey=${esc(pic)}&focus=photo" target="_blank" rel="noopener" style="color:inherit">Open photo in Mapillary</a>` : "";
   const photoHtml = pic
     ? `<iframe title="The front, from the street" src="https://www.mapillary.com/embed?image_key=${esc(pic)}&style=photo" style="border:0;border-radius:9px;width:100%;height:200px;flex:none"></iframe>
-       <p class="mut">${mlyLink}${b.photos.length > 1 ? ` · Photo ${picIdx + 1} of ${b.photos.length}. The one you see here goes into OSM` : ""}</p>
-       ${b.photos.length > 1 ? `<div class="pics">${b.photos.map((p, i) => `<button class="b${i === picIdx ? " on" : ""}" data-pi="${i}">${i === 0 ? "Wide" : `Photo ${i + 1}`}</button>`).join("")}</div>` : ""}`
+       <p class="mut">${mlyLink}${P.length > 1 ? ` · Photo ${picIdx + 1} of ${P.length}. The one you see here goes into OSM` : ""}</p>
+       ${P.length > 1 ? `<div class="pics">${P.map((p, i) => `<button class="b${i === picIdx ? " on" : ""}" data-pi="${i}">${i === 0 ? "Wide" : p === b.own ? "Yours" : `Photo ${i + 1}`}</button>`).join("")}</div>` : ""}`
     : `<p class="mut">No Mapillary photo listed.</p>`;
 
   const kindOpts = KINDS.some(([v]) => v === b.t) ? KINDS : [[b.t, b.t], ...KINDS];
@@ -672,6 +676,7 @@ function card() {
     ${b.remark ? `<div class="note">${esc(b.remark)}</div>` : ""}
     ${!f && b.guess ? `<p class="mut">Drag a yellow dot to move a corner. A shared corner moves in both buildings.</p>` : ""}
     ${f ? "" : `
+      <label class="f"><span>Photo</span><input type="text" id="fPic" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste a Mapillary link or number" value="${esc(b.ph)}"></label>
       <label class="f"><span>Type</span>
         <select id="kd">${kindOpts.map(([v, l]) => `<option value="${esc(v)}"${v === b.t ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
       </label>
@@ -706,12 +711,24 @@ function card() {
     `}`;
 
   c.querySelectorAll("[data-pi]").forEach((btn) => {
-    btn.onclick = () => { picIdx = Number(btn.dataset.pi); if (!f) { snap(); b.ph = b.photos[picIdx]; save(); } card(); };
+    btn.onclick = () => { picIdx = Number(btn.dataset.pi); if (!f) { snap(); b.ph = pics(b)[picIdx]; save(); } card(); };
   });
   if ($("back")) $("back").onclick = () => { sel = null; draw(); };
   if ($("nx2")) $("nx2").onclick = () => nextBuilding(false);
   if (f) return;
 
+  $("fPic").onfocus = (e) => e.target.select();
+  $("fPic").onchange = (e) => {
+    const v = e.target.value.trim(), id = (v.match(/(?:pKey|image_key)=(\d{10,})/) || v.match(/^(\d{10,})$/) || [])[1];
+    if (!id) { e.target.value = b.ph; return toast("That isn't a link to a Mapillary photo"); }
+    if (id === b.ph) { e.target.value = b.ph; return; }
+    snap();
+    if (!b.photos.includes(id)) b.own = id;
+    b.ph = id;
+    picIdx = pics(b).indexOf(id);
+    save();
+    card();
+  };
   $("kd").onchange = (e) => { snap(); b.t = e.target.value; save(); draw(); };
   $("fl").onclick = (e) => {
     const n = e.target.dataset.n;
@@ -743,7 +760,7 @@ function card() {
 
 function select(b) {
   sel = b;
-  picIdx = Math.max(0, b.photos.indexOf(b.ph));
+  picIdx = Math.max(0, pics(b).indexOf(b.ph));
   draw();
   map.fitBounds(L.latLngBounds(displayRing(b)).pad(0.6), { animate: true, maxZoom: 21.5 });
   $("card").scrollTop = 0;
@@ -1125,6 +1142,7 @@ async function send(ok, now, comment) {
         src: JSON.stringify(pts),
         photos,
         ph: photos[0] || "",
+        own: "",
         pts,
         st: "",
         way: 0,
@@ -1139,7 +1157,8 @@ async function send(ok, now, comment) {
         if (s.lvOk !== undefined) b.lvOk = !!s.lvOk;
         if (s.c !== undefined) b.c = s.c;
         if (s.nm !== undefined) b.nm = s.nm;
-        if (s.ph !== undefined) b.ph = s.ph;
+        if (s.own) b.own = s.own;
+        if (s.ph !== undefined && !(p.picked && s.own === undefined)) b.ph = s.ph;   // "picked": the photo Rawaz chose, listed first since; ticks saved before that still hold the old one
         if (s.st !== undefined) b.st = s.st;
         if (s.way) b.way = s.way;
         if (s.cs) b.cs = s.cs;
