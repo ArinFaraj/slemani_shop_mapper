@@ -60,7 +60,7 @@ function card() {
   else if (k === "taken") h += `<p>${s.ok === false ? "Asked for by" : s.who ? "Being prepared by" : "Reserved for"} ${who}.</p>`;
   else if (k === "check") { checkPage(s); const secLink = hasPage.get(s.id) ? `<a class="b" href="section.html?s=s${s.id}"><b>Open section page</b><small>Check the buildings and street picture.</small></a>` : "";
     h += `<p>Prepared by ${who}. An experienced OpenStreetMap mapper can check it and upload it now.</p><div class="go">${canMap ? `<a class="b main" target="_blank" rel="noopener" href="${esc(s.url)}"><b>Map it</b><small>Say so in the comments of this claim.</small></a>` : ""}${secLink}</div>`; }
-  else { checkPage(s); const secLink = hasPage.get(s.id) ? `<p><a href="section.html?s=s${s.id}">Open section page</a></p>` : "";
+  else { checkPage(s); const page = hasPage.get(s.id) ? `section.html?s=s${s.id}` : k === "done" && (s.n || "").includes("عیرفان ٣٩") ? "road.html" : "", secLink = page ? `<p><a href="${page}">Open section page</a></p>` : "";   // Jamal Erfan was done before sections had pages of their own
     h += `<p>Mapped by ${who}.</p>${secLink}<p>Do you have a phone? <a href="${GUIDE}#3-street-checkers">Check the shops there with Fotoshi</a>.</p>`; }
   c.innerHTML = h; c.scrollTop = 0;
 }
