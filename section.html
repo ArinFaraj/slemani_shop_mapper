@@ -206,7 +206,7 @@ let bg = "";
 let osm = [];            // existing OSM buildings from last readOsm
 let undo = [];
 let uploading = false;
-let refLat = 35.579, refLon = 45.397, street = "", openNotes = [], lean = {};
+let refLat = 35.579, refLon = 45.397, street = "", openNotes = [], lean = {}, by = "", asked = "wait";   // asked: has OSM been read? wait, ok or fail
 
 // ---------- local planar geometry in metres ----------
 const MLAT = 110950;
@@ -328,6 +328,7 @@ function displayOsmRing(o) {
 // ---------- building state & tags ----------
 const cls = (b) => (b.st === "up" ? "up" : b.st === "q" ? "q" : b.st === "no" ? "no" : (b.guess || !b.lvOk || b.why) ? "look" : "new");
 const open = (b) => !b.st;
+const finished = () => asked === "ok" && B.some(fixed) && B.every((b) => fixed(b) || b.st === "no");
 const fixed = (b) => b.st === "up";
 const flLabel = (b) => (b.lv ? `${b.lv}${b.lvOk ? "" : "?"} fl` : "? fl");
 
@@ -338,6 +339,28 @@ function inMap(b) {
   if (b.way) return osm.find((o) => o.id === b.way) || { id: b.way, tags: {} };
   const a = polyArea(b.pts.map(xy));
   return osm.find((o) => { if (o.part) return false; const v = overlapAreaM2(b.pts, o.ll); return v > 0.7 * a && v > 0.7 * polyArea(o.ll.map(xy)); });
+}
+// Which buildings are in OSM, whoever uploaded them: those that lie at least half on one of OSM's, the same measure as on the home page. They are shown as OSM has them.
+// b.live holds what this device had kept about the building; it is saved again unchanged
+function marks(o, first) {
+  osm = o; asked = "ok"; const L = o.filter((x) => !x.part), hit = new Map();
+  for (const b of B) {
+    if (b.st === "no") continue;
+    const a = polyArea(b.pts.map(xy)); let x = b.way && L.find((x) => x.id === b.way), v = 0;
+    if (!x) for (const y of L) { const w = overlapAreaM2(b.pts, y.ll); if (w > v && w >= 0.5 * a) { v = w; x = y; } }
+    if (x) hit.set(b, x); else if (first && b.st === "up" && b.way) Object.assign(b, { st: "", way: 0, cs: "" });   // uploaded from here once, taken out of OSM since
+  }
+  const n = new Map(); for (const x of hit.values()) n.set(x.id, (n.get(x.id) || 0) + 1);
+  for (const [b, x] of hit) {
+    if (!b.live) b.live = kept(b);
+    Object.assign(b, { st: "up", way: x.id, why: "" }); if (n.get(x.id) > 1) continue;   // one outline over several of ours: only its number
+    const t = x.tags; Object.assign(b, { pts: x.ll.map((p) => [...p]), t: t.building, lv: t["building:levels"] ? Number(t["building:levels"]) || "" : "", lvOk: !!t["building:levels"], c: t["building:colour"] || "", nm: t.name || "" });
+  }
+}
+function readAll(first) {
+  if (!B.length) return;
+  readOsm(B).then((o) => { marks(o, first); drawOld(); drawShapes(); drawGrips(); drawFront(); count(); }, () => { if (asked !== "ok") asked = "fail"; })
+    .then(() => { if (!$("card").contains(document.activeElement) || !sel) card(); });
 }
 const photoOf = (b) => { const o = inMap(b); return (o && (PHOTO.get("way/" + o.id) || o.tags.mapillary)) || b.ph; };
 function choosePhoto(b, id) {
@@ -360,14 +383,10 @@ function tagsOf(b) {
   return t;
 }
 
+const kept = (b) => ({ src: b.src, pts: b.pts, t: b.t, lv: b.lv, lvOk: b.lvOk, c: b.c, nm: b.nm, ph: b.ph, own: b.own, st: b.st, way: b.way, cs: b.cs, why: b.why });
 function save() {
   const out = {};
-  for (const b of B) {
-    out[b.id] = {
-      src: b.src, pts: b.pts, t: b.t, lv: b.lv, lvOk: b.lvOk, c: b.c,
-      nm: b.nm, ph: b.ph, own: b.own, st: b.st, way: b.way, cs: b.cs, why: b.why
-    };
-  }
+  for (const b of B) out[b.id] = b.live || kept(b);
   store(SAVE_KEY, { v: 1, b: out });
 }
 
@@ -688,11 +707,22 @@ function card() {
     const up = B.filter((x) => x.st === "up");
     const no = B.filter((x) => x.st === "no");
     const left = good.length + look.length;
-    const dot = (k) => `<i style="background:${COL[k]}"></i>`;
+    const dot = (k) => `<i style="background:${COL[k]}"></i>`, n = (k) => `${k} building${k === 1 ? "" : "s"}`;
+    if (finished()) {
+      c.innerHTML = `
+        <h1>${esc(street || "Section")}, ${esc(sid)}</h1>
+        <div class="note in" id="fin"><p><b>Finished ✓</b> ${n(up.length)} in OpenStreetMap${by ? `, mapped by <a href="${CONFIG.OSM_URL}/user/${encodeURIComponent(by)}" target="_blank" rel="noopener" style="color:inherit"><bdi>${esc(by)}</bdi></a>` : ""}.</p></div>
+        <p class="mut">Tap a building in the street picture or on the map to see its photo and what OpenStreetMap says about it. Each one is filled with the colour of its front.</p>
+        ${openNotes.map((x) => `<p class="mut">${esc(x)}</p>`).join("")}
+        ${MBX.key() ? "" : `<p class="mut">You can show Mapbox Satellite here using your token.</p><div class="row"><button class="b" id="mb">Set up Mapbox</button></div>`}`;
+      if ($("mb")) $("mb").onclick = () => setBg("Mapbox");
+      return;
+    }
     c.innerHTML = `
       <h1>${esc(street || "Section")}, ${esc(sid)}</h1>
       ${MBX.key() ? "" : `<div class="note"><p style="margin:0 0 8px">You can show Mapbox Satellite here using your token.</p><button class="b" id="mb">Set up Mapbox</button></div>`}
-      <p>${left ? `${left} building${left === 1 ? "" : "s"} to check` : "All checked"}</p>
+      <p>${asked === "wait" ? `${n(B.length)}. Reading which are in OpenStreetMap…` : left ? `${n(left)} to check` : "All checked"}</p>
+      ${asked === "fail" ? `<div class="note">Couldn't read OpenStreetMap, so buildings that are there already may be missing from the last column. Reload the page to try again.</div>` : ""}
       <table id="tab">
         <tr><th></th><th>${dot("new")}Good</th><th>${dot("look")}Look</th><th>${dot("q")}Ready</th><th>${dot("up")}In OSM</th></tr>
         <tr><td>All (${B.length})</td><td>${good.length}</td><td>${look.length}</td><td>${ready.length}</td><td>${up.length}</td></tr>
@@ -737,7 +767,7 @@ function card() {
 
   const upNote = f
     ? `<div class="note in"><p><b>Already in OSM ✓</b>${b.way ? ` Way ${esc(b.way)}: <a href="${CONFIG.OSM_URL}/way/${esc(b.way)}" target="_blank" rel="noopener" style="color:inherit">see tags</a> or <a href="${CONFIG.OSM_URL}/edit?editor=id&way=${esc(b.way)}" target="_blank" rel="noopener" style="color:inherit">edit in iD</a>.` : ""}</p>
-       <div class="row" style="margin-top:8px"><button class="b pri" id="nx2">Next to check</button><button class="b" id="back">All buildings</button></div></div>`
+       <div class="row" style="margin-top:8px">${finished() ? "" : `<button class="b pri" id="nx2">Next to check</button>`}<button class="b" id="back">All buildings</button></div></div>`
     : "";
 
   c.innerHTML = `
@@ -746,7 +776,7 @@ function card() {
     ${upNote}
     ${photoHtml}
     ${b.why ? `<div class="note">${esc(b.why)}</div>` : ""}
-    ${b.remark ? `<div class="note">${esc(b.remark)}</div>` : ""}
+    ${b.remark && !f ? `<div class="note">${esc(b.remark)}</div>` : ""}
     ${!f ? `<p class="mut">Drag a yellow dot to move a corner, or a small white dot to add one. Tap a yellow dot to remove it. A shared wall changes in both buildings.</p>` : ""}
     ${!f && rec ? `<div class="note">OSM already has a building here (<a href="${CONFIG.OSM_URL}/way/${rec.id}" target="_blank" rel="noopener" style="color:inherit">way ${rec.id}</a>). A photo you choose goes to that one.</div>` : ""}
     ${f && !rec ? "" : fld}
@@ -863,7 +893,7 @@ function count() {
   $("bUp").disabled = !q || uploading;
   const e = $("selBld");
   const left = B.filter(open).length;
-  e.innerHTML = `<option value="all">${esc(sid)} (${left} left of ${B.length})</option>` +
+  e.innerHTML = `<option value="all">${esc(sid)} (${finished() ? `finished, ${B.filter(fixed).length} buildings` : asked === "wait" ? `${B.length} buildings` : `${left} left of ${B.length}`})</option>` +
     B.map((b) => {
       const k = cls(b);
       const tag = k === "up" ? "✓" : k === "q" ? "●" : k === "no" ? "×" : k === "look" ? "!" : "";
@@ -1161,7 +1191,7 @@ async function send(ok, now, comment) {
     uploading = false;
     sel = null;
     draw();
-    readOsm(B).then((o) => { osm = o; drawOld(); if (sel && !$("card").contains(document.activeElement)) card(); }).catch(() => {});
+    readAll(false);
   }
 }
 
@@ -1185,6 +1215,7 @@ async function send(ok, now, comment) {
 
   street = String(fc.street || "");
   openNotes = Array.isArray(fc.open) ? fc.open.map(String) : [];
+  by = typeof fc.by === "string" ? fc.by : "";             // the OSM name of who mapped the section
   lean = fc.lean && typeof fc.lean === "object" ? fc.lean : {};
   const saved = (load(SAVE_KEY, null) || {}).b || {};
   B = (fc.features || [])
@@ -1257,9 +1288,7 @@ async function send(ok, now, comment) {
     rt = setTimeout(() => { map.invalidateSize(); drawFront(); }, 150);
   });
 
-  if (B.length) {
-    readOsm(B).then((o) => { osm = o; drawOld(); if (sel && !$("card").contains(document.activeElement)) card(); }).catch(() => {});
-  }
+  readAll(true);
 })();
 </script>
 </body>
