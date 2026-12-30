@@ -253,7 +253,7 @@
    "right_01"
   ],
   "sure": false,
-  "note": "Orange and beige house. The painted sign of number 32 is on its side wall, over the yard."
+  "note": "Orange and beige house. The painted sign of number 32 is on its side wall, over the yard. Red letters on its roof read کۆمپانیای یەعقوب, an older sign of the company next door."
  },
  {
   "side": "right",
@@ -285,7 +285,7 @@
   "name": "",
   "kind": "office",
   "floors": 7,
-  "floors_sure": false,
+  "floors_sure": true,
   "colour": "#77777a",
   "osm_way": null,
   "shops": [
@@ -372,8 +372,8 @@
     "sure": false
    },
    {
-    "name": "مریشکۆ",
-    "tag": "amenity=fast_food",
+    "name": "",
+    "tag": "shop=yes",
     "floor": "0",
     "sure": false
    }
@@ -382,7 +382,7 @@
    "right_02"
   ],
   "sure": false,
-  "note": "Low shops with their signs in front, and behind them a grey building without windows, with water tanks on its roof. The satellite picture still shows a yard there. The two shops are مریشکۆ (beside the workshop) and a car body shop (beside Mega Field)."
+  "note": "Low shops with their signs in front, and behind them a grey building without windows, with water tanks on its roof. The satellite picture still shows a yard there. The two shops are a car body shop and, beside the workshop, one with a new board since autumn 2026 (مریشکۆ in July)."
  },
  {
   "side": "right",
@@ -401,8 +401,8 @@
   ],
   "extra": [
    {
-    "name": "مێگا فیڵد",
-    "tag": "craft=electrician",
+    "name": "",
+    "tag": "shop=yes",
     "floor": "0",
     "sure": false
    }
@@ -412,7 +412,7 @@
    "right_03"
   ],
   "sure": true,
-  "note": "Dark box of NEON COMPANY with a metal hall behind it. Mega Field has the narrow part on the side of the workshop."
+  "note": "Dark box of NEON COMPANY with a metal hall behind it. The narrow part on the side of the workshop was مێگا فیڵد (Mega Field) until August 2026; since October a white board hangs there."
  },
  {
   "side": "right",
@@ -440,7 +440,7 @@
   "what": "building",
   "from_m": 141,
   "to_m": 193,
-  "name": "B&R DENTAL CENTER",
+  "name": "تەلاری B&R",
   "kind": "commercial",
   "floors": 8,
   "floors_sure": true,
@@ -465,7 +465,7 @@
    "right_04"
   ],
   "sure": true,
-  "note": "Glass front with a tower of white bands."
+  "note": "Glass front with a tower of white bands. تەلاری B&R stands over the door; B&R DENTAL CENTER is the biggest sign on it."
  },
  {
   "side": "right",

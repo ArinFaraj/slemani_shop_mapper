@@ -72,7 +72,7 @@
      31.5
     ],
     [
-     85.2,
+     87.2,
      29.8
     ],
     [
@@ -116,8 +116,8 @@
      75.4
     ],
     [
-     85.2,
-     85.6
+     87.2,
+     87.5
     ],
     [
      98.9,
@@ -132,7 +132,7 @@
      128.4
     ]
    ],
-   "note": "Read clearly: 3|4, 4|5 and the outer wall of 8. 5|6: the white roof goes to 81 m and a grey strip beside it to 85 m; both together are the hotel, because its front measures about 9 m in the photos. Guesses: the depth of 7, and the back corner of 8, where a narrow lower part ends at 43 m.",
+   "note": "Read clearly: 3|4, 4|5 and the outer wall of 8. 5|6 is not clear on the satellite picture (a white roof to 81 m, then darker strips to 88 m); it was measured from eight drive photos, with 3|4 and 4|5 as the ruler: the hotel's front is 11.5 m wide, give or take 1 m. Guesses: the depth of 7, and the back corner of 8, where a narrow lower part ends at 43 m.",
    "fronts": {
     "2": 29.3,
     "3": 33.2,
@@ -437,7 +437,7 @@
  "remarks": {
   "L4": "OpenStreetMap has 4 floors; the front has no windows to check that.",
   "R2": "The sign کۆمپانیای بناغە is painted on its side wall. It may be only an advert.",
-  "R5": "Its east wall was a guess first. Measured again from the photos with known camera positions: the front is about 9 m wide. A narrow strip with stairs lies between the hotel and the house; it is drawn with the house.",
+  "R5": "Its east wall comes from the photos, not from the satellite picture: 11.5 m from the wall of YAAQUB, give or take 1 m.",
   "R7": "Low shops, depth guessed.",
   "R12": "Hidden behind a wall in every photo. Leave it out if you are not sure."
  },

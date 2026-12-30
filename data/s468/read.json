@@ -445,7 +445,7 @@
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "Red letters on the wall of a yard, below it B.R.O (or B.R.C) and a line about all kinds of it, then a phone number that can't be read. It may be only an advert on the wall."
+  "note": "Red letters on the wall of a yard, below it a line about B.R.C (steel mesh) of all kinds, then a phone number that can't be read. It may be only an advert on the wall."
  },
  {
   "no": 33,
@@ -571,7 +571,7 @@
   "phone": "",
   "sure": true,
   "same_as": null,
-  "note": "SIRWAN CARSERVICE under the round logo, CAR SERVICE beside the name, with car brand logos. MISSED: مێگا فیڵد (Mega Field), yellow letters on black beside Neon, below it خزمەتگوزاری کارەبایی (electrical service); MISSED: grey board with a gear and a wrench between Mega Field and the workshop, شو?نکاری مام فائق, one letter not clear; MISSED: black board with two chicken legs between that one and the workshop, مریشکۆ, also on a round sign"
+  "note": "SIRWAN CARSERVICE under the round logo, CAR SERVICE beside the name, with car brand logos. MISSED: beside Neon, مێگا فیڵد (Mega Field), خزمەتگوزاری کارەبایی (electrical service) until August 2026, a white board there since October; MISSED: grey board with a gear and a wrench between that one and the workshop, شو?نکاری مام فائق, one letter not clear; MISSED: beside the workshop, مریشکۆ with two chicken legs in July 2026, a reddish brown board there in November, not readable"
  },
  {
   "no": 42,
@@ -613,7 +613,7 @@
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "White advert board with a list and a picture, not readable. It hangs where Mega Field's board is, probably its other side."
+  "note": "White board with a picture of solar panels, text not readable. It hangs since October 2026 where مێگا فیڵد (Mega Field) was until August."
  },
  {
   "no": 45,
@@ -674,8 +674,8 @@
  {
   "no": 49,
   "shop": true,
-  "name": "دەرمانخانەی BR",
-  "ku": "دەرمانخانەی BR",
+  "name": "دەرمانخانەی بی ئەند ئاڕ",
+  "ku": "دەرمانخانەی بی ئەند ئاڕ",
   "ar": "",
   "en": "",
   "tag": "amenity=pharmacy",
@@ -683,13 +683,13 @@
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "The big letters on the lawn read دەرمانخانەی beside a green sign made of B and R, so the name is probably B&R Pharmacy. The sign behind says only صيدلية / PHARMACY. MISSED: white standing board with an S by the entrance, name not readable"
+  "note": "White board: دەرمانخانەی, then بی ئەند ئاڕ (B&R) in white on red, صيدلية and Pharmacy; the letters on the lawn say the same beside a green logo of B and R. Not sure whether the end is ئاڕ or ئار. MISSED: white standing board with an S by the entrance, name not readable"
  },
  {
   "no": 50,
   "shop": true,
-  "name": "دەرمانخانەی BR",
-  "ku": "دەرمانخانەی BR",
+  "name": "دەرمانخانەی بی ئەند ئاڕ",
+  "ku": "دەرمانخانەی بی ئەند ئاڕ",
   "ar": "",
   "en": "",
   "tag": "amenity=pharmacy",
