@@ -473,7 +473,7 @@
   "lon": 45.4059398,
   "existing_node": null,
   "name": "ZIRAK DECOR",
-  "name:ckb": "",
+  "name:ckb": "زیرەک دیکۆر",
   "name:ar": "",
   "name:en": "ZIRAK DECOR",
   "tag": "shop=interior_decoration",
@@ -491,8 +491,9 @@
    28,
    29
   ],
-  "ask": "OSM already has this shop on an outline in the wrong place (way 1564081818, by another mapper). If you move that outline here, leave this one out.",
-  "note": "Signs #27, #28, #29 | Claude: still there, right_01 at 10 m (28 Jul and 15 Oct 2026). Neighbour with the red board: کۆمپانیای اسماعیل طیفور, decor and building materials | Blue Kurdish text on left of fascia is too angled/blurry to read every letter; rooftop sign reads ZIRAK (#28, #29)."
+  "ask": "OSM has this shop a second time, on an old outline in the wrong place (way 1564081818, by another mapper). Its Kurdish name, e-mail, hours and Instagram page are copied here. Upload this shop, then delete that outline in iD.",
+  "note": "Signs #27, #28, #29 | Claude: still there, right_01 at 10 m (28 Jul and 15 Oct 2026). Neighbour with the red board: کۆمپانیای اسماعیل طیفور, decor and building materials | Blue Kurdish text on left of fascia is too angled/blurry to read every letter; rooftop sign reads ZIRAK (#28, #29).",
+  "more": "website=https://www.instagram.com/zirak.decor/\nemail=zirak.decor@gmail.com\nopening_hours=Sa-Th 09:00-22:00"
  },
  {
   "id": "s291_R05",

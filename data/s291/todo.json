@@ -22,8 +22,8 @@
   {
    "way": 1564081818,
    "since": "2026-12-28T18:30:00Z",
-   "text": "Move Zirak Decor's outline onto its own building",
-   "more": "It's about 15 m too far west, on two neighbours. Then leave out R3 and the shop ZIRAK DECOR."
+   "text": "Delete the old Zirak Decor outline",
+   "more": "Its building (R3) is in OSM now. First upload the shop ZIRAK DECOR from the shops page, which has the old outline's details. Then delete the outline in iD, and upload R1 and R2."
   },
   {
    "way": 895224010,
