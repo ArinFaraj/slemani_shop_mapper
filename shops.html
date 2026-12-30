@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="mapbox.js?v=3"></script>
+<script src="photo.js?v=1"></script>
 <style>
 :root{--bg:#17191e;--panel:#1f2229;--line:#363b46;--fg:#f1f2f4;--mut:#a3a9b5;--acc:#3f86f5;--ok:#1f9d55;--warn:#f0b429;--sel:#ffe14d}
 *{box-sizing:border-box;min-width:0}
@@ -99,6 +100,9 @@ function inOsm(s) {
   const t = tagsOf(s), d = cur(s);
   return osm.nodes.find((e) => e.id === d.node) || osm.nodes.find((e) => e.tags.check_date && isShop(e.tags) && ((e.tags.mapillary === d.mapillary && e.tags.name === t.name) || (away(e, d) < 15 && alike(e.tags, t))));
 }
+// the photo in use: for a shop in OSM the one noted for it, else the one OSM has
+const nodeOf = (s) => (inOsm(s) || {}).id || cur(s).node || 0, osmPic = (s) => ((inOsm(s) || { tags: {} }).tags.mapillary) || "";
+const used = (s) => (state(s) === "up" ? PHOTO.get("node/" + nodeOf(s)) || osmPic(s) : "") || cur(s).mapillary;
 const state = (s) => (inOsm(s) || cur(s).v === "up" ? "up" : cur(s).v || (s.why ? "look" : ""));
 
 // ---------- map ----------
@@ -130,17 +134,18 @@ const button = (t, f, c = "") => { const b = document.createElement("button"); b
 const mapillary = (id) => { const a = document.createElement("a"); a.className = "b"; a.href = "https://www.mapillary.com/app/?pKey=" + encodeURIComponent(id) + "&focus=photo"; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Mapillary ↗"; return a; };
 const rowOf = () => { const r = document.createElement("div"); r.className = "mut prow"; return r; };
 const cutout = (f) => { const im = new Image(); im.src = `sections/${sid}/${f}.webp`; im.alt = "Sign cut out of a street photo"; return im; };
-function several(s, shown) {   // the same sign in several photos: tap one and it becomes the shop's photo. On a shop that is in OSM it only shows larger
-  const d = cur(s), V = s.views || [], up = state(s) === "up", R = document.createElement("div"); R.className = "views"; R.setAttribute("role", "group"); R.setAttribute("aria-label", "Several views of this sign");
-  const L = V.some((v) => v.p === s.mapillary) ? V : [{ p: s.mapillary, day: takenOn(s.mapillary) }, ...V];
-  for (const v of L) { const b = document.createElement("button"), used = v.p === d.mapillary; b.className = (used ? "on" : "") + (v === shown ? " big" : ""); b.setAttribute("aria-pressed", used); b.dataset.p = v.p;
+function several(s, shown) {   // the same sign in several photos: tap one and it becomes the shop's photo, also on a shop that is in OSM
+  const now = used(s), V = s.views || [], has = state(s) === "up" ? osmPic(s) : "", R = document.createElement("div"); R.className = "views"; R.setAttribute("role", "group"); R.setAttribute("aria-label", "Several views of this sign");
+  const L = V.some((v) => v.p === s.mapillary) ? [...V] : [{ p: s.mapillary, day: takenOn(s.mapillary) }, ...V];
+  for (const p of new Set([has, now])) if (p && !L.some((v) => v.p === p)) L.push({ p, day: takenOn(p) });
+  for (const v of L) { const b = document.createElement("button"), on = v.p === now; b.className = (on ? "on" : "") + (v === shown ? " big" : ""); b.setAttribute("aria-pressed", on); b.dataset.p = v.p;
     if (v.n) b.append(cutout(`sign_views/${v.n}_${v.p}`)); else { const x = document.createElement("div"); x.className = "none"; x.textContent = "Whole photo"; b.append(x); }
-    const t = document.createElement("b"); t.textContent = [used && "✓ Used", v.p === s.mapillary && "Claude's"].filter(Boolean).join(" · "); b.append(t, v.day ? dayName(v.day) : "");
-    b.onclick = () => { const x = R.scrollLeft; if (!up && !used) { link(s, v.p, v.day); draw(); } photos(s, v); const n = $("pics").querySelector(".views"); if (n) n.scrollLeft = x; }; R.append(b); }
+    const t = document.createElement("b"); t.textContent = [on && "✓ Used", v.p === has && has !== now && "In OSM", v.p === s.mapillary && "Claude's"].filter(Boolean).join(" · "); b.append(t, v.day ? dayName(v.day) : "");
+    b.onclick = () => { const x = R.scrollLeft; if (!on) { link(s, v.p, v.day); draw(); } photos(s, v); const n = $("pics").querySelector(".views"); if (n) n.scrollLeft = x; }; R.append(b); }
   return R;
 }
 function photos(s, look) {
-  const P = $("pics"), d = cur(s), V = s.views || [], own = d.mapillary !== s.mapillary, v = look && look.n ? look : V.find((x) => x.p === d.mapillary), id = look ? look.p : d.mapillary; P.innerHTML = "";
+  const P = $("pics"), now = used(s), V = s.views || [], own = now !== s.mapillary, v = look && look.n ? look : V.find((x) => x.p === now), id = look ? look.p : now; P.innerHTML = "";
   const special = !own && !look && s.signs.find((n) => typeof n === "string"), rest = s.signs.filter((n) => n !== special && !(v && n === v.n)), whole = look ? !v : !v && (own || !s.signs.length);
   if (special) P.append(cutout("signs/" + special)); else if (v) P.append(cutout(`sign_views/${v.n}_${v.p}`)); else if (whole) P.append(embed(id)); else P.append(cutout("signs/" + rest.shift()));
   if (V.length > 1 || (V.length && !V.some((x) => x.p === s.mapillary))) P.append(several(s, special ? null : v));
@@ -148,13 +153,15 @@ function photos(s, look) {
   row.append(button("Other photos", () => choose(s)), mapillary(id), "Photos: Mapillary, CC BY-SA"); P.append(row); for (const n of rest.slice(0, 2)) P.append(cutout("signs/" + n));
 }
 function choose(s, at) {   // step through the photos of a day, change the day, take the one that shows the shop best
-  const d = cur(s), G = views(d), P = $("pics"); if (!VIEWS) return toast("The list of photos hasn't loaded yet. Try again in a moment."); if (!G.length) return toast("No other photos of this spot");
+  const d = { ...cur(s), mapillary: used(s) }, G = views(d), P = $("pics"); if (!VIEWS) return toast("The list of photos hasn't loaded yet. Try again in a moment."); if (!G.length) return toast("No other photos of this spot");
   let [g, j] = at || [G.findIndex((x) => x.p.includes(d.mapillary)), 0]; if (!at) { if (g < 0) g = Math.max(0, G.findIndex((x) => x.score < 40)); j = G[g].p.includes(d.mapillary) ? G[g].p.indexOf(d.mapillary) : G[g].best; }
-  const q = G[g], id = q.p[j], up = state(s) === "up", sel = document.createElement("select"); sel.id = "vDay"; sel.setAttribute("aria-label", "Day of the photo"); G.forEach((x, n) => sel.add(new Option(dayName(x.day) + (x.score < 40 ? " · close" : ""), n, false, n === g))); sel.onchange = () => choose(s, [+sel.value, G[sel.value].best]);
-  const row = rowOf(), back = button("‹", () => choose(s, [g, j - 1])), on = button("›", () => choose(s, [g, j + 1])), use = button(id === d.mapillary ? "This one is used ✓" : "Use this photo", () => { link(s, id); photos(s); draw(); }, "ok"); use.id = "vUse"; use.disabled = up || id === d.mapillary; back.setAttribute("aria-label", "Photo before"); on.setAttribute("aria-label", "Next photo"); back.disabled = !j; on.disabled = j === q.p.length - 1;
+  const q = G[g], id = q.p[j], sel = document.createElement("select"); sel.id = "vDay"; sel.setAttribute("aria-label", "Day of the photo"); G.forEach((x, n) => sel.add(new Option(dayName(x.day) + (x.score < 40 ? " · close" : ""), n, false, n === g))); sel.onchange = () => choose(s, [+sel.value, G[sel.value].best]);
+  const row = rowOf(), back = button("‹", () => choose(s, [g, j - 1])), on = button("›", () => choose(s, [g, j + 1])), use = button(id === d.mapillary ? "This one is used ✓" : "Use this photo", () => { link(s, id); photos(s); draw(); }, "ok"); use.id = "vUse"; use.disabled = id === d.mapillary; back.setAttribute("aria-label", "Photo before"); on.setAttribute("aria-label", "Next photo"); back.disabled = !j; on.disabled = j === q.p.length - 1;
   const row2 = rowOf(); row.append(sel, back, `${j + 1} of ${q.p.length}`, on); row2.append(use, button("Close", () => photos(s)), mapillary(id)); P.innerHTML = ""; P.append(embed(id), row, row2);
 }
-function link(s, id, on) { const d = cur(s), day = on || takenOn(id); set(s, { mapillary: id, check_date: newer(d.check_date, day), v: "" }); toast(day ? `Photo of ${dayName(day)} linked` : "Photo linked. If it's newer than “Last seen”, change that date too.", 5000); }
+function link(s, id, on) { const d = cur(s), day = on || takenOn(id);
+  if (state(s) === "up") { const n = nodeOf(s); if (!n) return toast("OSM hasn't been read yet. Try again in a moment."); if (d.node !== n) set(s, { node: n }); return PHOTO.put("node/" + n, { photo: id, was: osmPic(s), day, label: d.name || d.tag }); }
+  set(s, { mapillary: id, check_date: newer(d.check_date, day), v: "" }); toast(day ? `Photo of ${dayName(day)} linked` : "Photo linked. If it's newer than “Last seen”, change that date too.", 5000); }
 const LABEL = { name: "name=", "name:ckb": "Kurdish", "name:ar": "Arabic", "name:en": "English", tag: "Type", level: "Floor", phone: "Phone", more: "More tags", check_date: "Last seen", mapillary: "Photo" };
 function panel(s) {
   const d = cur(s), e = inOsm(s), up = state(s) === "up", was = s.existing_node && osm.N.get(s.existing_node);
@@ -173,13 +180,13 @@ function panel(s) {
   const dis = up ? "disabled" : "", ti = typeOf(d.tag), g = {}; TYPES.forEach((t, n) => (g[t.g] = g[t.g] || []).push([n, t]));
   const input = (k, more = "") => `<input data-k="${k}" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(d[k])}" ${dis} ${more}>`;
   const FIELD = { tag: () => `<label class="f"><span>Type</span><select id="fType" ${dis}><option value="">Choose a type…</option>${Object.entries(g).map(([k, v]) => `<optgroup label="${esc(k)}">${v.map(([n, t]) => `<option value="${n}">${esc(t.l)}</option>`).join("")}</optgroup>`).join("")}<option value="x">Other tag…</option></select></label><label class="f" id="oRow"><span></span>${input("tag", 'placeholder="key=value" aria-label="Other tag"')}</label>`,
-    check_date: () => `<label class="f"><span>${LABEL.check_date}</span><input type="date" id="fSeen" min="2015-01-01" value="${esc(d.check_date)}" ${dis}></label>`, mapillary: () => `<label class="f"><span>${LABEL.mapillary}</span><input id="fPic" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste a Mapillary link or number" value="${esc(d.mapillary)}" ${dis}></label>`,
+    check_date: () => `<label class="f"><span>${LABEL.check_date}</span><input type="date" id="fSeen" min="2015-01-01" value="${esc(d.check_date)}" ${dis}></label>`, mapillary: () => `<label class="f"><span>${LABEL.mapillary}</span><input id="fPic" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste a Mapillary link or number" value="${esc(used(s))}"></label>`,
     level: () => `<div class="f"><span>Floor</span><div id="lv" role="group" aria-label="Floor"></div></div>`, more: () => `<label class="f"><span>${LABEL.more}</span><textarea data-k="more" rows="1" autocapitalize="off" spellcheck="false" placeholder="one key=value per line" ${dis}>${esc(d.more)}</textarea></label>` };
   $("form").innerHTML = FIELDS.map((k) => (FIELD[k] ? FIELD[k]() : `<label class="f"><span>${LABEL[k]}</span>${input(k)}</label>`)).join("");
   const put = (o) => { set(s, { ...o, v: "" }); $("bOk").textContent = "Right: tick, next"; pre(s); count(); }, other = (on) => ($("oRow").style.display = on ? "" : "none");
   for (const x of $("form").querySelectorAll("[data-k]")) x.oninput = () => put({ [x.dataset.k]: x.value });
   $("fSeen").onchange = (e) => put({ check_date: e.target.value || s.check_date });
-  $("fPic").onfocus = (e) => e.target.select(); $("fPic").onchange = (e) => { const v = e.target.value.trim(), id = v ? (v.match(/(?:pKey|image_key)=(\d{10,})/) || v.match(/^(\d{10,})$/) || [])[1] : s.mapillary; if (!id) { e.target.value = cur(s).mapillary; return toast("That isn't a link to a Mapillary photo"); } if (id !== cur(s).mapillary) { link(s, id); photos(s); draw(); } };
+  $("fPic").onfocus = (e) => e.target.select(); $("fPic").onchange = (e) => { const v = e.target.value.trim(), id = v ? PHOTO.id(v) : (state(s) === "up" && osmPic(s)) || s.mapillary; if (!id) { e.target.value = used(s); return toast("That isn't a link to a Mapillary photo"); } if (id !== used(s)) { link(s, id); photos(s); } draw(); };
   const T = $("fType"), O = $("oRow").querySelector("input"); T.value = ti >= 0 ? ti : d.tag ? "x" : ""; other(T.value === "x");
   T.onchange = () => { const x = T.value === "x"; O.value = x || T.value === "" ? "" : typeStr(TYPES[T.value].t); other(x); put({ tag: O.value }); if (x) O.focus(); };
   const lv = () => { const now = cur(s).level, L = ["", "-1", "0", "1", "2", "3"]; if (!L.includes(now)) L.push(now); $("lv").innerHTML = ""; for (const v of L) { const b = document.createElement("button"); b.textContent = v || "?"; b.setAttribute("aria-pressed", v === now); b.className = v === now ? "on" : ""; b.disabled = up; b.onclick = () => { put({ level: v }); lv(); }; $("lv").append(b); } }; lv();
@@ -187,7 +194,7 @@ function panel(s) {
   $("bOk").textContent = d.v === "q" ? "Ticked ✓ next" : "Right: tick, next";
   pre(s);
 }
-const pre = (s) => ($("pre").textContent = Object.entries(tagsOf(s)).map(([k, v]) => k + "=" + v).join("\n"));
+const pre = (s) => ($("pre").textContent = Object.entries({ ...tagsOf(s), mapillary: used(s) }).map(([k, v]) => k + "=" + v).join("\n"));
 function count() {
   const q = S.filter((s) => state(s) === "q").length, up = S.filter((s) => state(s) === "up").length, left = S.filter((s) => ["", "look"].includes(state(s))).length;
   $("bUp").textContent = q ? `Upload ${q}` : "Upload"; $("bUp").disabled = !q || uploading; $("prog").textContent = `${left} to check${up ? `, ${up} in OSM` : ""}`;
@@ -271,6 +278,7 @@ async function send(ok, comment) {
     uploading = false; await readOsm().catch(() => {}); draw();
   }
 }
+document.addEventListener("photos-in-osm", async () => { await readOsm().catch(() => {}); photos(S[i]); draw(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { showLogin(); if (S.length && !uploading) readOsm().then(() => { count(); drawMap(); }).catch(() => {}); } });
 
 (async () => {
@@ -283,7 +291,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { sh
   S.sort((a, b) => a.side.localeCompare(b.side) || a.lon - b.lon);
   S.forEach((s, n) => $("pick").add(new Option("", n)));
   go(load(KEY + "_at", 0));
-  try { await readOsm(); draw(); } catch (e) { toast("Couldn't read OSM. Older points aren't shown.", 8000); }
+  try { await readOsm(); if (state(S[i]) === "up") photos(S[i]); draw(); } catch (e) { toast("Couldn't read OSM. Older points aren't shown.", 8000); }
 })();
 </script>
 </body>

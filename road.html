@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="roads.js"></script><script src="mapbox.js?v=3"></script>
-<script src="osmshop.js?v=1"></script>
+<script src="photo.js?v=1"></script>
+<script src="osmshop.js?v=2"></script>
 <style>
 :root{--bg:#17191e;--panel:#1f2229;--line:#363b46;--fg:#f1f2f4;--mut:#a3a9b5;--acc:#3f86f5;--ok:#1f9d55;--warn:#f0b429;--bad:#d95050}
 *{box-sizing:border-box;min-width:0}
@@ -427,6 +428,7 @@ const SIDE = load("ssm_side", "") === "south" ? "south" : "";   // each side of 
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => drawStrip(true), 150); });
   view(roofs); try { await refresh(); } catch (e) { toast("Couldn't load what's already in OSM. Uploading will check again.", 5000); }
 })();
+document.addEventListener("photos-in-osm", (e) => { for (const [ref, id] of Object.entries(e.detail)) for (const x of pois) if ((x.way ? "way/" + x.way : "node/" + x.id) === ref) x.tags = { ...x.tags, mapillary: id }; draw(); });
 </script>
 </body>
 </html>

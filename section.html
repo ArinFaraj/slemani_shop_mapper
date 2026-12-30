@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="mapbox.js"></script>
+<script src="photo.js?v=1"></script>
 <style>
 :root{--bg:#17191e;--panel:#1f2229;--line:#363b46;--fg:#f1f2f4;--mut:#a3a9b5;--acc:#3f86f5;--ok:#1f9d55;--warn:#f0b429;--sel:#ffe14d}
 *{box-sizing:border-box;min-width:0}
@@ -330,6 +331,23 @@ const flLabel = (b) => (b.lv ? `${b.lv}${b.lvOk ? "" : "?"} fl` : "? fl");
 
 const pics = (b) => (b.own && !b.photos.includes(b.own) ? [...b.photos, b.own] : b.photos);   // the listed photos, then the one the mapper pasted
 
+// this building as OSM has it: uploaded from here, or an outline that covers the same ground. Not a part of a relation, whose tags sit elsewhere
+function inMap(b) {
+  if (b.way) return osm.find((o) => o.id === b.way) || { id: b.way, tags: {} };
+  const a = polyArea(b.pts.map(xy));
+  return osm.find((o) => { if (o.part) return false; const v = overlapAreaM2(b.pts, o.ll); return v > 0.7 * a && v > 0.7 * polyArea(o.ll.map(xy)); });
+}
+const photoOf = (b) => { const o = inMap(b); return (o && (PHOTO.get("way/" + o.id) || o.tags.mapillary)) || b.ph; };
+function choosePhoto(b, id) {
+  const o = inMap(b);
+  if (id === photoOf(b)) return;
+  if (o) return PHOTO.put("way/" + o.id, { photo: id, was: o.tags.mapillary, label: `${b.id}${b.nm ? ` · ${b.nm}` : ""}` });
+  snap();
+  if (!b.photos.includes(id)) b.own = id;
+  b.ph = id;
+  save();
+}
+
 function tagsOf(b) {
   const t = { building: b.t || "yes" };
   if (b.lv && b.lvOk) t["building:levels"] = String(b.lv);
@@ -372,7 +390,6 @@ $("undo").onclick = () => {
     if (prev) Object.assign(b, { pts: prev.pts, t: prev.t, lv: prev.lv, lvOk: prev.lvOk, c: prev.c, nm: prev.nm, ph: prev.ph, own: prev.own, st: prev.st, why: prev.why });
   }
   sel = B.find((b) => b.id === p.s) || null;
-  if (sel) picIdx = Math.max(0, pics(sel).indexOf(sel.ph));
   $("undo").disabled = !undo.length;
   save();
   draw();
@@ -648,14 +665,17 @@ function card() {
 
   const f = fixed(b);
   const areaM2 = Math.round(polyArea(b.pts.map(xy)));
-  const P = pics(b);
-  const pic = P[picIdx] || b.ph || "";
+  const rec = inMap(b), now = photoOf(b), P = [...new Set([...pics(b), rec && rec.tags.mapillary, now].filter(Boolean))];   // rec: this building as OSM has it. Its photo can always be changed
+  picIdx = Math.max(0, P.indexOf(now));
+  const pic = P[picIdx] || "";
   const mlyLink = pic ? `<a href="https://www.mapillary.com/app/?pKey=${esc(pic)}&focus=photo" target="_blank" rel="noopener" style="color:inherit">Open photo in Mapillary</a>` : "";
   const photoHtml = pic
     ? `<iframe title="The front, from the street" src="https://www.mapillary.com/embed?image_key=${esc(pic)}&style=photo" style="border:0;border-radius:9px;width:100%;height:200px;flex:none"></iframe>
        <p class="mut">${mlyLink}${P.length > 1 ? ` · Photo ${picIdx + 1} of ${P.length}. The one you see here goes into OSM` : ""}</p>
-       ${P.length > 1 ? `<div class="pics">${P.map((p, i) => `<button class="b${i === picIdx ? " on" : ""}" data-pi="${i}">${i === 0 ? "Wide" : p === b.own ? "Yours" : `Photo ${i + 1}`}</button>`).join("")}</div>` : ""}`
+       ${P.length > 1 ? `<div class="pics">${P.map((p, i) => `<button class="b${i === picIdx ? " on" : ""}" data-pi="${i}">${i === 0 ? "Wide" : !b.photos.includes(p) ? (rec && p === rec.tags.mapillary ? "In OSM" : "Yours") : `Photo ${i + 1}`}</button>`).join("")}</div>` : ""}`
     : `<p class="mut">No Mapillary photo listed.</p>`;
+
+  const fld = `<label class="f"><span>Photo</span><input type="text" id="fPic" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste a Mapillary link or number" value="${esc(now)}"></label>`;
 
   const kindOpts = KINDS.some(([v]) => v === b.t) ? KINDS : [[b.t, b.t], ...KINDS];
   const flVals = ["?", 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -675,8 +695,9 @@ function card() {
     ${b.why ? `<div class="note">${esc(b.why)}</div>` : ""}
     ${b.remark ? `<div class="note">${esc(b.remark)}</div>` : ""}
     ${!f && b.guess ? `<p class="mut">Drag a yellow dot to move a corner. A shared corner moves in both buildings.</p>` : ""}
+    ${!f && rec ? `<div class="note">OSM already has a building here (<a href="${CONFIG.OSM_URL}/way/${rec.id}" target="_blank" rel="noopener" style="color:inherit">way ${rec.id}</a>). A photo you choose goes to that one.</div>` : ""}
+    ${f && !rec ? "" : fld}
     ${f ? "" : `
-      <label class="f"><span>Photo</span><input type="text" id="fPic" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="paste a Mapillary link or number" value="${esc(b.ph)}"></label>
       <label class="f"><span>Type</span>
         <select id="kd">${kindOpts.map(([v, l]) => `<option value="${esc(v)}"${v === b.t ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
       </label>
@@ -711,24 +732,16 @@ function card() {
     `}`;
 
   c.querySelectorAll("[data-pi]").forEach((btn) => {
-    btn.onclick = () => { picIdx = Number(btn.dataset.pi); if (!f) { snap(); b.ph = pics(b)[picIdx]; save(); } card(); };
+    btn.onclick = () => { const y = c.scrollTop; choosePhoto(b, P[Number(btn.dataset.pi)]); card(); c.scrollTop = y; };
   });
+  if ($("fPic")) {
+    $("fPic").onfocus = (e) => e.target.select();
+    $("fPic").onchange = (e) => { const id = PHOTO.id(e.target.value); if (!id) toast("That isn't a link to a Mapillary photo"); else choosePhoto(b, id); card(); };
+  }
   if ($("back")) $("back").onclick = () => { sel = null; draw(); };
   if ($("nx2")) $("nx2").onclick = () => nextBuilding(false);
   if (f) return;
 
-  $("fPic").onfocus = (e) => e.target.select();
-  $("fPic").onchange = (e) => {
-    const v = e.target.value.trim(), id = (v.match(/(?:pKey|image_key)=(\d{10,})/) || v.match(/^(\d{10,})$/) || [])[1];
-    if (!id) { e.target.value = b.ph; return toast("That isn't a link to a Mapillary photo"); }
-    if (id === b.ph) { e.target.value = b.ph; return; }
-    snap();
-    if (!b.photos.includes(id)) b.own = id;
-    b.ph = id;
-    picIdx = pics(b).indexOf(id);
-    save();
-    card();
-  };
   $("kd").onchange = (e) => { snap(); b.t = e.target.value; save(); draw(); };
   $("fl").onclick = (e) => {
     const n = e.target.dataset.n;
@@ -760,7 +773,6 @@ function card() {
 
 function select(b) {
   sel = b;
-  picIdx = Math.max(0, pics(b).indexOf(b.ph));
   draw();
   map.fitBounds(L.latLngBounds(displayRing(b)).pad(0.6), { animate: true, maxZoom: 21.5 });
   $("card").scrollTop = 0;
@@ -845,6 +857,10 @@ async function login() {
 }
 $("login").onclick = async () => { const t = await who().catch(() => load(CONFIG.TOKEN_KEY, null)); t ? toast("You're logged in to OSM") : login(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) showLogin(); });
+document.addEventListener("photos-in-osm", (e) => {
+  for (const [ref, id] of Object.entries(e.detail)) { const o = osm.find((x) => "way/" + x.id === ref), b = B.find((x) => "way/" + x.way === ref); if (o) o.tags = { ...o.tags, mapillary: id }; if (b) b.ph = id; }
+  save(); card();
+});
 function needLogin() {
   dialog(
     `<h2>Log in to OpenStreetMap</h2>
@@ -883,12 +899,12 @@ async function readOsm(list) {
   const N = new Map(E.filter((e) => e.type === "node").map((e) => [e.id, e]));
   const parts = new Map(E.filter((e) => e.type === "relation" && e.tags && e.tags.building).flatMap((e) => e.members.filter((m) => m.type === "way" && m.role !== "inner").map((m) => [m.ref, e.tags])));
   return E
-    .map((w) => (w.type === "way" && !(w.tags && w.tags.building) && parts.has(w.id) ? { ...w, tags: parts.get(w.id) } : w))
+    .map((w) => (w.type === "way" && !(w.tags && w.tags.building) && parts.has(w.id) ? { ...w, tags: parts.get(w.id), part: true } : w))
     .filter((w) => w.type === "way" && w.tags && w.tags.building && Array.isArray(w.nodes) && w.nodes.length >= 4 && w.nodes.every((n) => N.has(n)))
     .map((w) => {
       const nodes = w.nodes.map((id) => N.get(id));
       const openNodes = nodes[0].id === nodes[nodes.length - 1].id ? nodes.slice(0, -1) : nodes;
-      return { id: w.id, version: w.version, tags: w.tags, nodes: openNodes, ll: openNodes.map((n) => [n.lat, n.lon]) };
+      return { id: w.id, part: !!w.part, version: w.version, tags: w.tags, nodes: openNodes, ll: openNodes.map((n) => [n.lat, n.lon]) };
     });
 }
 
@@ -1092,7 +1108,7 @@ async function send(ok, now, comment) {
     uploading = false;
     sel = null;
     draw();
-    readOsm(B).then((o) => { osm = o; drawOld(); }).catch(() => {});
+    readOsm(B).then((o) => { osm = o; drawOld(); if (sel && !$("card").contains(document.activeElement)) card(); }).catch(() => {});
   }
 }
 
@@ -1189,7 +1205,7 @@ async function send(ok, now, comment) {
   });
 
   if (B.length) {
-    readOsm(B).then((o) => { osm = o; drawOld(); }).catch(() => {});
+    readOsm(B).then((o) => { osm = o; drawOld(); if (sel && !$("card").contains(document.activeElement)) card(); }).catch(() => {});
   }
 })();
 </script>
