@@ -31,6 +31,7 @@ Every step makes Claude read the whole chat again. In the last stretch of Road 3
 
 ## Rules that don't change
 - The mapper uploads to OSM, under their own login. Never upload, never log in to OSM, never press an upload or correction button.
+- **A mapper can always change the Mapillary photo, of buildings and of shops, also when they are in OSM already (Rawaz, 30 Dec 2026).** Finding a better shot by hand takes long, so no page may lock the photo or leave it out.
 - Buildings first, then shops. Both sides of the road complete before they are asked to check anything.
 - Tags follow the OSM wiki. Every shop has: name (as on the sign), `name:ckb`/`name:ar`/`name:en` where the sign has them, a type, `level` (street level 0), `mapillary`, `check_date` (day of the newest photo showing the shop), `addr:street`, `addr:street:en`, `addr:city=سلێمانی`, `addr:postcode=46001`. شەقام is Street.
 - Never invent a name, spelling or phone number. Compare letter by letter with the sign. If it can't be read, leave it empty and say so.
