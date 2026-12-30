@@ -210,7 +210,7 @@ let bg = "";
 let osm = [];            // existing OSM buildings from last readOsm
 let undo = [];
 let uploading = false;
-let refLat = 35.579, refLon = 45.397, street = "", openNotes = [], lean = {}, by = "", asked = "wait", points = [], SH = [], picked = null, TYPES = [], DRAFTS = [];   // asked: has OSM been read? wait, ok or fail
+let refLat = 35.579, refLon = 45.397, street = "", openNotes = [], lean = {}, by = "", release = "", asked = "wait", points = [], SH = [], picked = null, TYPES = [], DRAFTS = [];   // asked: has OSM been read? wait, ok or fail
 
 // ---------- local planar geometry in metres ----------
 const MLAT = 110950;
@@ -790,7 +790,7 @@ function card() {
     if (finished()) {
       c.innerHTML = `
         <h1>${esc(street || "Section")}, ${esc(sid)}</h1>
-        <div class="note in" id="fin"><p><b>Finished ✓</b> ${n(up.length)}${SH.length ? ` and ${SH.length} shop${SH.length === 1 ? "" : "s"}` : ""} in OpenStreetMap${by ? `, mapped by <a href="${CONFIG.OSM_URL}/user/${encodeURIComponent(by)}" target="_blank" rel="noopener" style="color:inherit"><bdi>${esc(by)}</bdi></a>` : ""}.</p></div>
+        <div class="note in" id="fin"><p><b>Finished ✓</b> ${n(up.length)}${SH.length ? ` and ${SH.length} shop${SH.length === 1 ? "" : "s"}` : ""} in OpenStreetMap${by ? `, mapped by <a href="${CONFIG.OSM_URL}/user/${encodeURIComponent(by)}" target="_blank" rel="noopener" style="color:inherit"><bdi>${esc(by)}</bdi></a>` : ""}.</p>${release ? `<p><a href="${esc(release)}" target="_blank" rel="noopener" style="color:var(--sel)">Download the data and photos</a></p>` : ""}</div>
         <p class="mut">Tap a shop or a building in the street picture, on the map or in the list. Each building is filled with the colour of its front.</p>
         ${SH.length ? `<div class="sl">${byHouse()}</div>` : ""}
         ${openNotes.map((x) => `<p class="mut">${esc(x)}</p>`).join("")}
@@ -1301,6 +1301,7 @@ async function send(ok, now, comment) {
 
   street = String(fc.street || "");
   openNotes = Array.isArray(fc.open) ? fc.open.map(String) : [];
+  release = /^https:\/\/github\.com\/rawazrauf\/slemani_shop_mapper\/releases\/tag\/[\w.-]+$/.test(fc.release) ? fc.release : "";   // data and photos of a finished section, to download
   by = typeof fc.by === "string" ? fc.by : "";             // the OSM name of who mapped the section
   lean = fc.lean && typeof fc.lean === "object" ? fc.lean : {};
   const saved = (load(SAVE_KEY, null) || {}).b || {};
