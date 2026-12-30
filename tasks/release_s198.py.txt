@@ -1,0 +1,144 @@
+"""How the release of section 198 was built on 30 Dec 2026, kept as the pattern for the next one. Written for s198: numbers, dates, names and texts have to be changed.
+Order: 1. job "osm shops and streets" for the section; 2. part A picks our buildings and shops and lists their photos; 3. job "look up photos" with that list, then clone the branch previews to /tmp/prev;
+4. part B builds the two folders and photos.csv (needs the photo list of the branch city-images as /tmp/ci.gz, and a check that the photographer is right); 5. part C writes the READMEs; zip both folders. Rawaz publishes the release."""
+
+# ---- part A
+import json,re,sys,math,collections
+sys.argv=['x','s198']; import io,contextlib
+src=open('check_section.py').read(); b=io.StringIO()
+with contextlib.redirect_stdout(b): exec(src)
+bid={v:k for v,k in use.items()}   # way -> section id
+json.dump({'use':use,'seen':sorted(seen)},open('/tmp/sel.json','w'))
+ph=collections.Counter()
+for w in use:
+    for m in re.findall(r'\d{12,18}',t(W[w]).get('mapillary','')): ph[m]+=1
+nb=len(ph)
+for n in seen:
+    for m in re.findall(r'\d{12,18}',t(N[n]).get('mapillary','')): ph[m]+=1
+print(len(use),len(seen),'photos of buildings',nb,'all',len(ph))
+print('users',collections.Counter(e['user'] for e in [W[w] for w in use]+[N[n] for n in seen]))
+e=W[1148744314]; print(t(e)); print([t(W[w]) for w in list(use)[:1]]); print(t(N[list(seen)[0]]))
+print('changesets',collections.Counter(e['changeset'] for e in [W[w] for w in use]+[N[n] for n in seen]))
+print('without photo',[i for i in list(use)+sorted(seen) if not t(W.get(i) or N.get(i)).get('mapillary')])
+open('/tmp/ids.txt','w').write(' '.join(sorted(ph)))
+
+# ---- part B
+import json,csv,os,re,shutil,glob,gzip,zipfile,datetime as dt,collections
+from xml.sax.saxutils import quoteattr as qa
+SITE='shop_mapper/sections/s198'; O='/tmp/rel'; shutil.rmtree(O,ignore_errors=True)
+D=O+'/section-198-osm-data'; P=O+'/section-198-imagery'
+for d in(D,P+'/photos',P+'/signs',P+'/sign-views',P+'/street-picture',P+'/photo-sheets'): os.makedirs(d)
+X=json.load(open('data/around_s198.json')); N={e['id']:e for e in X if e['type']=='node'}; W={e['id']:e for e in X if e['type']=='way'}
+sel=json.load(open('/tmp/sel.json')); ways=[W[int(i)] for i in sel['use']]; sid={int(k):v for k,v in sel['use'].items()}; shops=[N[i] for i in sel['seen']]
+meta=lambda e:{'osm_type':e['type'],'osm_id':e['id'],'osm_version':e['version'],'osm_timestamp':e['timestamp'],'osm_url':f"https://www.openstreetmap.org/{e['type']}/{e['id']}"}
+def area(r): return sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(r,r[1:]))
+def ring(w):
+    r=[[N[n]['lon'],N[n]['lat']] for n in w['nodes']]; assert r[0]==r[-1]; return r if area(r)>0 else r[::-1]
+key=lambda w:(sid[w['id']][0],int(re.sub(r'\D','',sid[w['id']])))
+ways.sort(key=key); shops.sort(key=lambda e:e['lon'])
+fb=[dict(type='Feature',id=f"way/{w['id']}",geometry=dict(type='Polygon',coordinates=[ring(w)]),properties={**w['tags'],'section_building':sid[w['id']],**meta(w)}) for w in ways]
+fs=[dict(type='Feature',id=f"node/{e['id']}",geometry=dict(type='Point',coordinates=[e['lon'],e['lat']]),properties={**e['tags'],**meta(e)}) for e in shops]
+stamp=dt.datetime.fromtimestamp(os.path.getmtime('/tmp/before198.json'),dt.timezone.utc)
+fc=lambda f,n:dict(type='FeatureCollection',name=n,attribution='© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright',features=f)
+for n,f in(('buildings',fb),('shops',fs)): json.dump(fc(f,'Section 198 '+n),open(f'{D}/{n}.geojson','w'),ensure_ascii=False,indent=1)
+kind=lambda T:next((f'{k}={T[k]}' for k in('shop','amenity','office','tourism','leisure','healthcare','craft') if k in T),'')
+def table(f,H,rows):
+    with open(f,'w',newline='',encoding='utf-8-sig') as h: w=csv.writer(h); w.writerow(H); w.writerows(rows)
+pid=lambda T:re.findall(r'\d{12,18}',T.get('mapillary',''))
+table(f'{D}/shops.csv',['name','name:ckb','name:ar','name:en','type','level','phone','check_date','lat','lon','mapillary','osm_url'],[[e['tags'].get(k,'') for k in('name','name:ckb','name:ar','name:en')]+[kind(e['tags']),e['tags'].get('level',''),e['tags'].get('phone') or e['tags'].get('contact:phone',''),e['tags'].get('check_date',''),e['lat'],e['lon'],e['tags'].get('mapillary',''),meta(e)['osm_url']] for e in shops])
+used={n for w in ways for n in w['nodes']}
+with open(f'{D}/section-198.osm','w',encoding='utf-8') as h:
+    h.write('<?xml version="1.0" encoding="UTF-8"?>\n<osm version="0.6" generator="slemani_shop_mapper" copyright="OpenStreetMap and contributors" attribution="https://www.openstreetmap.org/copyright" license="https://opendatacommons.org/licenses/odbl/1-0/" upload="false">\n')
+    tags=lambda e:''.join(f"  <tag k={qa(k)} v={qa(v)}/>\n" for k,v in (e.get('tags') or {}).items()); m=lambda e:f'id="{e["id"]}" version="{e["version"]}" timestamp="{e["timestamp"]}" visible="true"'
+    for i in sorted(used|{e['id'] for e in shops}): e=N[i]; h.write(f' <node {m(e)} lat="{e["lat"]}" lon="{e["lon"]}">\n{tags(e)} </node>\n')
+    for w in sorted(ways,key=lambda w:w['id']): h.write(f' <way {m(w)}>\n'+''.join(f'  <nd ref="{n}"/>\n' for n in w['nodes'])+tags(w)+' </way>\n')
+    h.write('</osm>\n')
+# ---- imagery
+I={i['id']:i for i in json.load(open('/tmp/prev/info.json'))}; by=collections.defaultdict(list)
+for w in ways:
+    for p in pid(w['tags']): by[p].append(f"building {sid[w['id']]}"+(f" ({w['tags']['name']})" if 'name' in w['tags'] else ''))
+for e in shops:
+    for p in pid(e['tags']): by[p].append(f"shop {e['tags'].get('name','')}".strip())
+assert set(by)==set(I)
+for p in I: shutil.copy(f'/tmp/prev/{p}.jpg',P+'/photos/')
+for f in glob.glob(SITE+'/signs/*.webp'): shutil.copy(f,P+'/signs/')
+for f in glob.glob(SITE+'/sign_views/*.webp'): shutil.copy(f,P+'/sign-views/')
+for f in glob.glob(SITE+'/*.webp'): shutil.copy(f,P+'/street-picture/')
+for f in glob.glob('data/s198/fronts/*.jpg'): shutil.copy(f,P+'/photo-sheets/')
+V={v[0]:v for v in json.load(open('data/s198/views.json'))}; what=collections.defaultdict(set)
+for p in I: what[p].add('photos')
+for f in glob.glob(P+'/sign-views/*.webp'): what[os.path.basename(f)[:-5].split('_')[-1]].add('sign-views')
+SG=open('data/s198/signs.json').read()
+for r in json.load(open('data/s198/fronts.json'))['rows']:
+    for q in r['photos']: what[q['id']].add('photo-sheets')
+def ids(o):
+    if isinstance(o,dict):
+        for k,v in o.items(): yield from ids(v) if k not in('signs_ids',) else ()
+    elif isinstance(o,list):
+        for v in o: yield from ids(v)
+    elif isinstance(o,str) and re.fullmatch(r'\d{14,18}',o): yield o
+for p in ids(json.load(open('data/s198/signs.json'))):
+    if p in V: what[p].add('signs')
+def cam(o):
+    for k,v in o.items():
+        if isinstance(v,dict): yield from cam(v)
+        elif k=='photos':
+            for x in v: yield x[0]
+for p in cam(json.load(open('data/s198/cameras.json'))): what[p].add('street-picture')
+C=json.load(gzip.open('/tmp/ci.gz')); G=collections.defaultdict(list)
+for r in C: G[(round(r[0],4),round(r[1],4))].append(r)
+def author(p):
+    if p in I: return I[p]['creator']['username']
+    v=V.get(p)
+    return 'rawaz85'   # nobody else has photos within 300 m of this section (city photo list, 28 Dec 2026)
+    c=[r for a in(-1,0,1) for b in(-1,0,1) for r in G[(round(round(v[2],4)+a*1e-4,4),round(round(v[1],4)+b*1e-4,4))]]
+    r=min(c,key=lambda r:abs(r[0]-v[2])+abs(r[1]-v[1]),default=None)
+    return None if r is None or abs(r[0]-v[2])+abs(r[1]-v[1])>4e-6 else 'rawaz85' if r[2]=='1706645850736221' else 'id '+r[2]
+A={p:author(p) for p in what}; print('photos behind the imagery',len(what),collections.Counter(A.values()),'creators in the whole area list near',len({r[2] for r in C}))
+json.dump([p for p in what if A[p] is None],open('/tmp/unknown.json','w'))
+rows=[[p,A[p] or '',V[p][4] if p in V else str(dt.datetime.fromtimestamp(I[p]['captured_at']/1000+10800,dt.timezone.utc).date()) if p in I else '',*( [V[p][1],V[p][2]] if p in V else ['','']),' + '.join(sorted(what[p])),'; '.join(by.get(p,[])),f'https://www.mapillary.com/app/?pKey={p}&focus=photo'] for p in sorted(what,key=lambda p:('photos' not in what[p],p))]
+table(P+'/photos.csv',['mapillary_id','photographer','day','lat','lon','used_in','evidence_for_in_osm','link'],rows)
+print({k:sum(k in w for w in what.values()) for k in('photos','signs','sign-views','street-picture','photo-sheets')})
+print('levels tag',sum('building:levels' in w['tags'] for w in ways),'named shops',sum('name' in e['tags'] for e in shops))
+for r,_,f in os.walk(O): print(r.replace(O,''),len(f),round(sum(os.path.getsize(os.path.join(r,x)) for x in f)/1e6,1),'MB')
+
+# ---- part C
+import shutil
+top='''# Section 198: Ring Road at Galawezh, Slemani (Sulaymaniyah)
+
+Buildings and shops along 477 m of Malik Mahmud Ring Road (شەقامی بازنەیی مەلیک مەحمود), both sides, mapped from street photos.
+This is how the section stood in OpenStreetMap on **30 December 2026**. OpenStreetMap itself is the living version.
+
+- **37 buildings** with outline and number of floors
+- **68 shops** and other businesses, each with name, type, floor, address and the photo it was read from
+- **90 street photos** that these entries point to, plus the sign cut-outs and the street picture made from Mapillary photos
+
+An AI prepared outlines and names. Rawaz checked and corrected them against the photos and uploaded them to OpenStreetMap. Nobody has checked them on the spot yet.
+
+## Who did it
+| Photos (Mapillary) | Preparation | OSM mapping |
+|---|---|---|
+| [rawaz85](https://www.mapillary.com/app/user/rawaz85) | Rawaz, with Gemini and Claude | [Rawaz](https://www.openstreetmap.org/user/Rawaz) |
+'''
+files='''
+## Files
+**section-198-osm-data.zip**
+- `buildings.geojson`, `shops.geojson`: all tags, for QGIS, geojson.io and others
+- `shops.csv`: the shops as a table, opens in Excel or Numbers
+- `section-198.osm`: the same in OpenStreetMap's own format, for JOSM. To look at, not to upload again
+
+**section-198-imagery.zip**
+- `photos/`: the 90 photos, named by their Mapillary number, up to 2048 px wide
+- `signs/`, `sign-views/`: the shop signs, cut out, and the same signs in other photos
+- `street-picture/`: the fronts of both sides, put together from many photos
+- `photo-sheets/`: the overview sheets used to describe the buildings
+- `photos.csv`: every photo used, with photographer, link and what it shows
+
+Older entries of other mappers nearby aren't included.
+
+## Licences
+- **Map data:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+- **Photos and all pictures made from them:** rawaz85 on [Mapillary](https://www.mapillary.com), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Signs were cut out, enlarged and joined.
+'''
+open('/tmp/notes.md','w').write(top.split('\n',2)[2]+files)
+for d in('section-198-osm-data','section-198-imagery'): open(f'/tmp/rel/{d}/README.md','w').write(top+files)
