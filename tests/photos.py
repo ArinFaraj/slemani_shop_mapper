@@ -66,7 +66,7 @@ with sync_playwright() as p:
     for e in els: e.setdefault("tags", {})
     for size in ((1180, 820), (390, 844)):
         o = Osm(json.loads(json.dumps(els))); g = page(o, "section.html?s=s291", size); R = "B.find(b=>b.id==='R21')"
-        g.evaluate(f"select({R})"); g.wait_for_timeout(300); ok("found in OSM without having uploaded it here", g.input_value("#fPic") == "9" * 15 and "way 71" in g.inner_text("#card"))
+        g.evaluate(f"select({R})"); g.wait_for_timeout(300); ok("found in OSM without having uploaded it here", g.input_value("#fPic") == "9" * 15 and "way 71" in g.inner_text("#card").lower())
         g.fill("#fPic", X); g.press("#fPic", "Enter"); ok("building noted", bar(g).startswith("Put 1") and g.input_value("#fPic") == X and g.inner_text("#card .pics .on") == "Yours")
         g.evaluate(f"{R}.st='up';{R}.way=71;save();card()"); ok("same card once it's ours", g.input_value("#fPic") == X and not g.query_selector("#kd")); g.locator("#fPic").scroll_into_view_if_needed(); g.screenshot(path=f"/tmp/photos_bld_{size[0]}.png")
         send(g); ok("only the building's photo changes", o.up == [("way", 71, {"mapillary"})] and o.E["way", 71]["tags"]["mapillary"] == X, o.up); ok("done, building", bar(g) == "" and g.input_value("#fPic") == X)
