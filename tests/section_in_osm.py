@@ -8,6 +8,9 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), partial(Q, directory=SITE)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 bad = []; ok = lambda n, c, d="": (print("ok  " if c else "FAIL", n, d), bad.append(n) if not c else None)
+def box(E, u):   # as OSM answers: the points in the box, the ways that have one there, and all points of those ways
+    w, so, e, n = map(float, u.split("bbox=")[1].split(",")); I = {x["id"] for x in E if x["type"] == "node" and so <= x["lat"] <= n and w <= x["lon"] <= e}; L = [x for x in E if x["type"] == "way" and I & set(x["nodes"])]; I |= {i for x in L for i in x["nodes"]}
+    return [x for x in E if x["type"] == "node" and x["id"] in I] + L
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome") or None, args=["--no-sandbox"])
     def page(sid, E, saved=None, status=200, size=(390, 844)):
@@ -15,7 +18,7 @@ with sync_playwright() as p:
         def route(r):
             u = r.request.url; h = u.split("/")[2]
             if h.startswith("127.0.0.1"): return r.continue_()
-            if h == "api.openstreetmap.org": assert r.request.method == "GET"; return r.fulfill(status=status, json={"elements": E})
+            if h == "api.openstreetmap.org": assert r.request.method == "GET"; return r.fulfill(status=status, json={"elements": box(E, u)})
             if "leaflet@1.9.4" in u: return r.fulfill(path="/tmp/leaf/package/dist/" + u.split("/dist/")[1])
             return r.abort()
         c.route("**/*", route); g = c.new_page(); g.errs = []; g.on("pageerror", lambda e: g.errs.append(str(e)))
