@@ -4,6 +4,7 @@
 Writes the check picture data/<section>/front_<side>_check.jpg with the walls of outlines.geojson, the same in 80 m parts to look at (/tmp/f_<section>/look/), and for the page data/<section>/front/ (tiles, and <side>.json: metres <-> pixels, which photo is where).
 data/<section>/pins.json lines the picture up with the map; read it off the check picture, where every front should fill its yellow box:
   "move": {"r3/2": 6.5}      metres to move one solved piece along the road (the names are printed), where something shows twice or is missing
+  "depth": {"r2/0": -8}      how far the fronts are from where the map has them, for one piece, where the script's own guess (printed as "fronts at") jumps about and signs show twice; try a few and take the one with clean joins
   "left": [[61.5, 62], [140, 142.5]]      metres in the picture, metres on the map, for walls that are certain on the satellite picture. In between it is stretched evenly.
 Use few pins, 30 m or more apart: a wall you didn't pin that still fits is a real confirmation."""
 import glob, json, math, os, sys
@@ -14,10 +15,15 @@ sid, side, PH = sec_id(sys.argv[1]), sys.argv[2], sys.argv[3]; WD = f"/tmp/f_{si
 UPC = np.array([.002, -.998, .062]); VIEW = {v["id"]: v for v in json.load(open(PH + "/views.json"))["photos"]}; PIN = json.load(open(D + "pins.json")) if os.path.exists(D + "pins.json") else {}
 S = np.arange(0, G.L, 1 / PX); H = np.arange(TOP, LOW, -1 / PX)
 F = [f for f in json.load(open(D + "outlines.geojson"))["features"] if f["properties"]["side"] == side]
+if not F:                                                 # no new building on this side: the ones OpenStreetMap has, or a plain line; pins.json may say how far away it is: "front": {"left": 45}
+    N_ = {e["id"]: e for e in json.load(open(D + "osm_now.json")) if e["type"] == "node"}; OW = {w["id"]: w for w in json.load(open(D + "osm_now.json")) if w["type"] == "way"}
+    for b in json.load(open(D + "buildings_read.json")):
+        if b["side"] == side and b["osm_way"] in OW: F.append({"properties": {"id": "in OSM", "building:levels": b["floors"] or "", "levels_sure": True}, "geometry": {"coordinates": [[[N_[i]["lon"], N_[i]["lat"]] for i in OW[b["osm_way"]]["nodes"]]]}})
 def fronts():                                              # c of the building fronts at every metre: each outline's edge nearest the road, straight on across gaps
     pts = []
     for f in F:
         q = [G.sc(xy(*p))[1:] for p in f["geometry"]["coordinates"][0][:-1]]; e = min(((a, b) for a, b in zip(q, q[1:] + q[:1]) if abs(a[0] - b[0]) > 4), key=lambda e: e[0][1] + e[1][1]); a, b = sorted(e); pts += [(a[0] + .05, a[1]), (b[0] - .05, b[1])]; f["w"] = (a[0], b[0])
+    if side in PIN.get("front", {}) or not pts: return np.full(len(S), float(PIN.get("front", {}).get(side, 35)))
     pts.sort(); return np.interp(S, [p[0] for p in pts], [p[1] for p in pts])
 CF = fronts(); FR = np.array([G.out(side, s, c) for s, c in zip(S, CF)])                                                  # the picture surface on the map, metres
 def project(c, s, h):                                      # picture surface at columns s, heights h -> photo pixels
@@ -37,7 +43,7 @@ def depth(V, n):                                           # how far the fronts 
             m = P[0][1] & P[1][1]; x, y = P[0][0][m], P[1][0][m]; sc_.append((x * y).sum() / np.sqrt((x * x).sum() * (y * y).sum() + 1) if m.sum() > 3000 else 0)
         tot += np.array(sc_); cnt += 1
     tot = gaussian_filter1d(tot / max(cnt, 1), .8); return float(E[tot.argmax()]), float(tot.max() - np.median(tot))
-RAW, KEY = WD + f"raw_{side}.npz", json.dumps([PIN.get("move", {}), CF.round(2).tolist()[::300], CAMS]); old = np.load(RAW) if os.path.exists(RAW) else None; again = old is not None and str(old["key"]) == KEY      # only pins of walls changed: the picture itself is kept
+RAW, KEY = WD + f"raw_{side}.npz", json.dumps([PIN.get("move", {}), PIN.get("depth", {}), PIN.get("front", {}), CF.round(2).tolist()[::300], CAMS]); old = np.load(RAW) if os.path.exists(RAW) else None; again = old is not None and str(old["key"]) == KEY      # only pins of walls changed: the picture itself is kept
 CAM = []
 for w in [] if again else sorted(k for k in CAMS if k[0] == side[0]):
     for m in sorted(CAMS[w]):
@@ -59,6 +65,8 @@ for w in [] if again else sorted(k for k in CAMS if k[0] == side[0]):
         for x in mids:
             L_ = [v for v in V if abs(v["s"] - x) < 24]; n_ = np.array(G.out(side, x, 1)) - np.array(G.out(side, x, 0)); got.append((x, *depth(L_, n_)))
         w_ = np.array([max(1e-3, g[2] - .015) for g in got]); D_ = np.array([g[1] for g in got])
+        far = PIN.get("depth", {}).get(os.path.basename(w) + "/" + os.path.basename(m))
+        if far is not None: D_ = np.full(len(got), float(far)); w_ = np.ones(len(got))
         for v in V: q = w_ * np.exp(-((mids - v["s"]) / 18) ** 2 / 2); dc = float(q @ D_ / q.sum()); n_ = np.array(G.out(side, v["s"], 1)) - np.array(G.out(side, v["s"], 0)); v["C"][:2] -= n_ * dc
         print(os.path.basename(w), os.path.basename(m), len(I), "photos,", round(lo), "to", round(hi), "m, off the map by", round(float(n_err), 1), "m, pin", pin, "| fronts at:", " ".join(f"{x:.0f}:{d:+.1f}({c:.2f})" for x, d, c in got)); CAM += V
 CAM.sort(key=lambda c: c["s"]); print(*([len(CAM), "photos on the map,", side] if not again else ["only the pins of walls changed", side])); n = len(S)

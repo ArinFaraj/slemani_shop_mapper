@@ -1,0 +1,144 @@
+{
+ "read_by": "AI (Mapbox satellite grid + front photos); right side read again by Claude, 30 Dec 2026",
+ "lean": [
+  0.42,
+  0.0
+ ],
+ "lean_note": "As in section 198: 0.42 m east per floor. The strip of wall east of the terracotta building fits that.",
+ "blocks": [
+  {
+   "side": "right",
+   "buildings": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "front": [
+    [
+     47.7,
+     24
+    ],
+    [
+     138,
+     24
+    ],
+    [
+     160,
+     24.5
+    ]
+   ],
+   "back": [
+    [
+     47.7,
+     34
+    ],
+    [
+     88.8,
+     35.2
+    ],
+    [
+     106.5,
+     37.2
+    ],
+    [
+     138.1,
+     38.5
+    ],
+    [
+     160,
+     39.2
+    ]
+   ],
+   "walls": [
+    47.7,
+    88.8,
+    117.5,
+    138.1,
+    159.8
+   ],
+   "note": "Roofs of 4, 5 and 6 read off the satellite picture. 3 is newer than the picture: its walls come from the street picture and side street 116-78, its depth from the neighbour and the rear alley."
+  },
+  {
+   "side": "right",
+   "buildings": [
+    8
+   ],
+   "front": [
+    [
+     171.2,
+     23
+    ],
+    [
+     267,
+     22
+    ]
+   ],
+   "back": [
+    [
+     173.1,
+     44.2
+    ],
+    [
+     262.1,
+     42
+    ]
+   ],
+   "walls": [
+    [
+     171.2,
+     173.1
+    ],
+    [
+     267,
+     262.1
+    ]
+   ],
+   "note": "One roof from side street 116-82 to the east side street."
+  }
+ ],
+ "own": [],
+ "later": [],
+ "guess": {
+  "left": [],
+  "right": [
+   3
+  ]
+ },
+ "street": "Malik Mahmud Ring Road",
+ "between": [
+  {
+   "side": "right",
+   "buildings": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "text": "between side street 116-78 and side street 116-82"
+  },
+  {
+   "side": "right",
+   "buildings": [
+    8
+   ],
+   "text": "between side street 116-82 and the next side street to the east"
+  }
+ ],
+ "words": {
+  "left": "north side",
+  "right": "south side",
+  "from": "west"
+ },
+ "remarks": {},
+ "open": [
+  "The curved building (R3) is newer than the satellite picture, so its outline is a guess in depth. Compare it with the street picture.",
+  "Inside or in front of the new outlines OSM has four small ones that somebody drew for single shops: Planet Gym (912494685), a nail salon (911571485), shexan pharmacy (911571963) and suli smile center (912494686)."
+ ],
+ "wrong_osm": [
+  912494685,
+  911571485,
+  911571963,
+  912494686
+ ]
+}

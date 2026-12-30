@@ -1,0 +1,379 @@
+[
+ {
+  "side": "left",
+  "order": 1,
+  "what": "gap",
+  "from_m": 0,
+  "to_m": 192,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_01",
+   "left_02",
+   "left_03",
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Continuous concrete retaining wall along elevated Shar Hospital grounds (نەخۆشخانەی شار); no building fronts visible from the road. Internal hospital service roads (893366580, 893366581, 893366579, 1238503577) sit behind the wall."
+ },
+ {
+  "side": "left",
+  "order": 2,
+  "what": "building",
+  "from_m": 192,
+  "to_m": 228,
+  "name": "",
+  "kind": "yes",
+  "floors": 1,
+  "floors_sure": false,
+  "colour": "#9c6b4e",
+  "osm_way": 893366576,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_03",
+   "left_04",
+   "left_05"
+  ],
+  "sure": false,
+  "note": "Low annex/pavilion building inside Shar Hospital grounds behind the retaining wall; only 1 upper level visible above wall. Matches OSM way 893366576."
+ },
+ {
+  "side": "left",
+  "order": 3,
+  "what": "gap",
+  "from_m": 228,
+  "to_m": 236,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Tree-lined courtyard gap behind retaining wall between 893366576 and Shar Hospital front wing 893366575."
+ },
+ {
+  "side": "left",
+  "order": 4,
+  "what": "building",
+  "from_m": 236,
+  "to_m": 276,
+  "name": "SHAR HOSPITAL",
+  "kind": "yes",
+  "floors": 6,
+  "floors_sure": false,
+  "colour": "#d2b68c",
+  "osm_way": 893366575,
+  "shops": [
+   7
+  ],
+  "extra": [],
+  "photos": [
+   "left_04",
+   "left_05"
+  ],
+  "sure": true,
+  "note": "Warm tan stone-clad Shar Hospital wing behind retaining wall; SHAR HOSPITAL sign (#7). Lower floors obscured by wall/trees, floors=6 provisional from OSM building:levels=6. Block continues past both ends of the section."
+ },
+ {
+  "side": "right",
+  "order": 1,
+  "what": "gap",
+  "from_m": 0,
+  "to_m": 43,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_01"
+  ],
+  "sure": true,
+  "note": "Garden, row of pine/cypress trees, shrubs and open edge along the road; cream building set far back does not front the ring road."
+ },
+ {
+  "side": "right",
+  "order": 2,
+  "what": "gap",
+  "from_m": 43,
+  "to_m": 49,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_01",
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Side street 116-78 (OSM way 456442391, 43-47 m)."
+ },
+ {
+  "side": "right",
+  "order": 3,
+  "what": "building",
+  "from_m": 49,
+  "to_m": 92,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#5d6268",
+  "osm_way": null,
+  "shops": [
+   15,
+   18,
+   19,
+   20,
+   21,
+   24,
+   25
+  ],
+  "extra": [],
+  "photos": [
+   "right_01",
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Claude, 30 Dec: 43 m wide, from the corner of side street 116-78 to the grey tower. Newer than the satellite picture, which shows empty ground there; position from the street picture, GPS and the side street. 3-story curved dark-grey commercial/medical corner building east of 116-78."
+ },
+ {
+  "side": "right",
+  "order": 4,
+  "what": "building",
+  "from_m": 92,
+  "to_m": 121,
+  "name": "",
+  "kind": "commercial",
+  "floors": 8,
+  "floors_sure": false,
+  "colour": "#8b8a86",
+  "osm_way": null,
+  "shops": [
+   17
+  ],
+  "extra": [
+   {
+    "name": "SHAR CRISTAL",
+    "tag": "shop=lighting",
+    "floor": "0",
+    "sure": false
+   },
+   {
+    "name": "Heart & Chest Clinic",
+    "tag": "amenity=clinic",
+    "floor": "7",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Claude, 30 Dec: grey and beige tower with a strip of blue glass, a building of its own. Ground floor دەرمانخانەی شێخان and SHAR CRISTAL. The board with blue plates at the entrance lists several doctors (not readable)."
+ },
+ {
+  "side": "right",
+  "order": 5,
+  "what": "building",
+  "from_m": 121,
+  "to_m": 141,
+  "name": "",
+  "kind": "commercial",
+  "floors": 8,
+  "floors_sure": false,
+  "colour": "#b5a07f",
+  "osm_way": null,
+  "shops": [
+   2,
+   3,
+   22
+  ],
+  "extra": [
+   {
+    "name": "LAVENDER center",
+    "tag": "amenity=clinic",
+    "floor": "5",
+    "sure": false
+   },
+   {
+    "name": "",
+    "tag": "amenity=pharmacy",
+    "floor": "0",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_02",
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Claude, 30 Dec: beige building with a dark red band, Suli Smile Center. The outline that OSM has under that name (912494686) is small and about 35 m too far west."
+ },
+ {
+  "side": "right",
+  "order": 6,
+  "what": "building",
+  "from_m": 141,
+  "to_m": 161,
+  "name": "",
+  "kind": "apartments",
+  "floors": 4,
+  "floors_sure": true,
+  "colour": "#c27d6b",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "کۆمپانیای ناوەندی شار",
+    "tag": "office=company",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_02",
+   "right_03"
+  ],
+  "sure": true,
+  "note": "4-story terracotta/salmon-pink and cream apartments/commercial building ending at side street 116-82."
+ },
+ {
+  "side": "right",
+  "order": 7,
+  "what": "gap",
+  "from_m": 161,
+  "to_m": 172,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_03"
+  ],
+  "sure": true,
+  "note": "Side street 116-82 (OSM way 456442403, 163-167 m) between the 4-story terracotta building and Shekhan Mall."
+ },
+ {
+  "side": "right",
+  "order": 8,
+  "what": "building",
+  "from_m": 172,
+  "to_m": 268,
+  "name": "SHEKHAN MALL",
+  "kind": "retail",
+  "floors": 3,
+  "floors_sure": true,
+  "colour": "#8aa3a8",
+  "osm_way": null,
+  "shops": [
+   30,
+   34,
+   37,
+   38,
+   41,
+   42,
+   44,
+   45,
+   46,
+   47,
+   49,
+   51
+  ],
+  "extra": [
+   {
+    "name": "دیکۆراتی تالیا",
+    "tag": "shop=interior_decoration",
+    "floor": "0",
+    "sure": true
+   },
+   {
+    "name": "دیکۆراتی نەریمان",
+    "tag": "shop=interior_decoration",
+    "floor": "0",
+    "sure": true
+   },
+   {
+    "name": "گوڵەباخ",
+    "tag": "shop=carpet",
+    "floor": "0",
+    "sure": true
+   },
+   {
+    "name": "CHITA",
+    "tag": "shop=clothes",
+    "floor": "0",
+    "sure": true
+   },
+   {
+    "name": "اناره",
+    "tag": "shop=lighting",
+    "floor": "0",
+    "sure": true
+   },
+   {
+    "name": "صيدلية ده باشان",
+    "tag": "amenity=pharmacy",
+    "floor": "0",
+    "sure": true
+   },
+   {
+    "name": "دیکۆراتی مەرجان",
+    "tag": "shop=interior_decoration",
+    "floor": "0",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_03",
+   "right_04",
+   "right_05"
+  ],
+  "sure": true,
+  "note": "Continuous 3-story blue-grey glass shopping mall spanning from 116-82 to east side street (599320590). OSM way 912494685 (Planet Gym) only covers part of the east end; ways 911569662, 911571485, 911574761 and side street 116-84 sit behind the mall. Claude, 30 Dec: #35 (برنجی مەحمود) is not in the mall but in a building behind it, on side street 116-82."
+ },
+ {
+  "side": "right",
+  "order": 9,
+  "what": "gap",
+  "from_m": 268,
+  "to_m": 276,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_05"
+  ],
+  "sure": true,
+  "note": "Unnamed east side street (OSM way 599320590, 266-276 m) and open corner east of Shekhan Mall."
+ }
+]

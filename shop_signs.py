@@ -120,6 +120,28 @@ def several(fronts, most=6):
     print(f"several views: {sum(L)} pictures of {len(res)} of {len(fronts)} signs, from {len(jobs)} photos | views per sign: {dict(sorted(collections.Counter(L).items()))} | more than one day: {sum(len({v['day'] for v in V}) > 1 for V in res.values())} | couldn't be fetched: {sum(map(len, jobs.values())) - len(done)}")
 if ONLY: several(OLD); sys.exit()
 # 4. signs of the same front together, then the best view of each
+def camera_side(s, line, images, hfov=75, min_lat=0.5):
+    """Estimate left/right from non-spherical camera heading and box horizontal center; None if ambiguous."""
+    q0, q1 = line.interpolate(max(0, s["a"] - 3)), line.interpolate(min(line.length, s["a"] + 3))
+    tx, ty = q1.x - q0.x, q1.y - q0.y; mag = math.hypot(tx, ty)
+    if not mag: return None
+    lats = []
+    for i, x0, _, x1, _ in s["o"]:
+        m = images.get(i)
+        if not m or m.get("camera_type") in ("spherical", "equirectangular"): continue
+        ang = m.get("computed_compass_angle")
+        if ang is None: ang = m.get("compass_angle")
+        if ang is None: continue
+        ray = math.radians(ang + ((x0 + x1) / 2 - 0.5) * hfov)
+        lats.append((math.sin(ray) * (-ty) + math.cos(ray) * tx) / mag)
+    if not lats: return None
+    ml = sum(lats) / len(lats)
+    return ("left" if ml > 0 else "right") if abs(ml) > min_lat else None
+flipped = 0
+for s in S:
+    cs = camera_side(s, line, I)
+    if cs and cs != s["side"]: s["side"] = cs; flipped += 1
+if flipped: print(f"side flipped from camera ray: {flipped} of {len(S)}")
 G = []
 for sd in ("left", "right"):
     L = [s for s in S if s["side"] == sd and s["o"]]
