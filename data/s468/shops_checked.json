@@ -116,7 +116,7 @@
    27
   ],
   "ask": "",
-  "note": "Signs #22, #27 | Second front in the blue row, its board also covers the floor above."
+  "note": "Signs #22, #27 | Second front in the blue row, its board also covers the floor above. | A side door between Home Style and Lovan has the name in Kurdish letters too (سپۆرت چێک or چیک, not certain, photo 1169947198872762)."
  },
  {
   "id": "s468_L05",
@@ -131,7 +131,7 @@
   "tag": "shop=clothes",
   "level": "0",
   "phone": "",
-  "mapillary": "2007237263272892",
+  "mapillary": "1575238861033679",
   "check_date": "2026-11-09",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
@@ -142,8 +142,8 @@
    23,
    25
   ],
-  "ask": "Is it still open? The windows look covered since October 2026.",
-  "note": "Signs #23, #25 | ALAN BOUTIQUE is under the Kurdish name and in the round logo. Clothes in the windows in July 2026; in October and November the windows look covered with white boards, the sign still hangs."
+  "ask": "",
+  "note": "Signs #23, #25 | ALAN BOUTIQUE is under the Kurdish name and in the round logo. Open on 9 November 2026, with its door open and its own panels beside it."
  },
  {
   "id": "s468_L06",
@@ -157,8 +157,8 @@
   "name:en": "AFREEN SWEETS",
   "tag": "shop=confectionery",
   "level": "0",
-  "phone": "",
-  "mapillary": "1600795054745455",
+  "phone": "0770 465 6664",
+  "mapillary": "1719419569795133",
   "check_date": "2026-11-09",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
@@ -170,7 +170,7 @@
    28
   ],
   "ask": "",
-  "note": "Signs #26, #28 | AFREEN SWEETS is on the pictures above the sign. A phone number is there too, but not every digit can be read."
+  "note": "Signs #26, #28 | AFREEN SWEETS is on the pictures above the sign, with the phone number, twice."
  },
  {
   "id": "s468_R01",
@@ -185,7 +185,7 @@
   "tag": "office=company",
   "level": "0",
   "phone": "",
-  "mapillary": "2598022053989576",
+  "mapillary": "929321440172828",
   "check_date": "2026-07-29",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
@@ -195,8 +195,8 @@
   "signs": [
    32
   ],
-  "ask": "Is there really an office here? The name is painted on the side wall of a house, so it may be only an advert.",
-  "note": "Sign #32 | Red letters on the wall of a yard. The line below is about B.R.C (steel mesh) of all kinds, then a phone number that can't be read."
+  "ask": "Is this company really in the yard, or is it only an advert?",
+  "note": "Sign #32 | Big sign on the wall over the gate of a walled yard. The line below is about B.R.C (steel mesh) of all kinds, then a phone number that can't be read."
  },
  {
   "id": "s468_R02",
@@ -243,16 +243,16 @@
   "tag": "shop=trade",
   "level": "0",
   "phone": "",
-  "mapillary": "1437175074917233",
-  "check_date": "2026-10-15",
+  "mapillary": "3452417094926405",
+  "check_date": "2026-11-09",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
-  "sure": false,
+  "sure": true,
   "signs": [],
-  "ask": "Is this a shop for building and insulation materials? The small Kurdish line seems to say so, and full sacks on pallets stand in front.",
-  "note": "Board on the ground floor of the hotel building, on the side of YAAQUB: Alpha House, ئەلفا هاوس, brand names and two phone numbers that can't be read. No cut-out of its sign."
+  "ask": "",
+  "note": "Ground floor of the hotel building, on the side of YAAQUB. The small line says building materials and insulation against heat and cold (بیناسازی و عەزلی گەرما و سەرما); flags of the brand DRYFIX stand at the door. No cut-out of its sign."
  },
  {
   "id": "s468_R04",
@@ -266,9 +266,9 @@
   "name:en": "HOTEL ALMAZ STAR",
   "tag": "tourism=hotel",
   "level": "",
-  "phone": "",
+  "phone": "0770 974 5558; 0750 829 8235; 0770 802 2620; 0770 910 5060",
   "mapillary": "1457327542904866",
-  "check_date": "2026-11-09",
+  "check_date": "2026-12-03",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
@@ -278,7 +278,7 @@
    39
   ],
   "ask": "Which floor? The photos didn't show it.",
-  "note": "Signs #39 | HOTEL ALMAZ in red letters down the edge of the building, STAR in gold below; the board at the street has all three words."
+  "note": "Sign #39 | HOTEL ALMAZ in red letters down the edge of the building, STAR in gold below. The board at the street has all three words and the four phone numbers (photo 2028497654427230)."
  },
  {
   "id": "s468_R05",
@@ -292,7 +292,7 @@
   "name:en": "SIRWAN CARSERVICE",
   "tag": "shop=car_repair",
   "level": "0",
-  "phone": "",
+  "phone": "0770 158 6634",
   "mapillary": "1547610910223900",
   "check_date": "2026-11-09",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
@@ -306,7 +306,7 @@
    35
   ],
   "ask": "OpenStreetMap calls the point here \"Serwan Electric & Electronic Workshop\". Same workshop?",
-  "note": "Signs #41, #6, #35 | The small line says it repairs car electrics and computers. SIRWAN CARSERVICE stands under the round logo. Two phone numbers, some digits not certain, so they are left out."
+  "note": "Signs #41, #6, #35 | The small line says it repairs car electrics and computers; the board on the pavement offers welding and gas for air conditioning. SIRWAN CARSERVICE stands under the round logo. A second phone number starts with 0750, its end isn't certain, so it is left out."
  },
  {
   "id": "s468_R06",
@@ -321,16 +321,16 @@
   "tag": "shop=yes",
   "level": "0",
   "phone": "",
-  "mapillary": "1653708289569415",
-  "check_date": "2026-11-09",
+  "mapillary": "1713200190525466",
+  "check_date": "2026-12-03",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
   "sure": false,
   "signs": [],
-  "ask": "What is here now? Until summer 2026 it was مریشکۆ (chicken, a logo with two chicken legs).",
-  "note": "Beside the workshop. In July 2026 the board read مریشکۆ clearly (photo 1613352950352666). On 15 October that logo was gone, and on 9 November a reddish brown board with light letters hangs there; the letters can't be read. No cut-out of its sign."
+  "ask": "What is here now? Until summer 2026 it was مریشکۆ, a grilled chicken place.",
+  "note": "Beside the workshop. In June and July 2026 it was مریشکۆ, with a chicken grill at the door (photo 1018605834052811). On 9 November another, reddish brown board hangs there, and on the evening of 3 December the shop is open and lit, with goods stacked in front (photo 1201603142559216). The new name can't be read. No cut-out of its sign."
  },
  {
   "id": "s468_R07",
@@ -345,7 +345,7 @@
   "tag": "shop=car_repair",
   "level": "0",
   "phone": "",
-  "mapillary": "1345771013835282",
+  "mapillary": "1018605834052811",
   "check_date": "2026-11-09",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
@@ -353,8 +353,8 @@
   "addr:postcode": "46001",
   "sure": false,
   "signs": [],
-  "ask": "What is the first word on the board? It reads شو?نکاری مام فائق, one letter isn't clear, so the name is left empty.",
-  "note": "Grey board with a gear, a wrench and logos of car brands; the end مام فائق is clear. The board still hangs there in November 2026. No cut-out of its sign."
+  "ask": "What is the first word on the board? It reads شو?نکاری مام فائق, one or two letters aren't clear, so the name is left empty.",
+  "note": "Grey board with an engine, a gear, a wrench and logos of car brands; the end مام فائق is clear. The board still hangs there on 9 November 2026. No cut-out of its sign."
  },
  {
   "id": "s468_R08",
@@ -369,16 +369,16 @@
   "tag": "shop=yes",
   "level": "0",
   "phone": "",
-  "mapillary": "1746319500253022",
-  "check_date": "2026-11-09",
+  "mapillary": "1713200190525466",
+  "check_date": "2026-12-03",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
   "addr:postcode": "46001",
   "sure": false,
   "signs": [],
-  "ask": "What is here now? Until August 2026 it was مێگا فیڵد (Mega Field, electrical service).",
-  "note": "Sign #44 | Narrow part of the black front, between NEON and the car body shop. مێگا فیڵد was last seen on 12 August 2026 (clear in photo 1352780239679955). Since 15 October a white board with a picture of solar panels hangs there; its text can't be read."
+  "ask": "Is this still مێگا فیڵد (Mega Field)? Its yellow sign was there until August 2026, now a white board with solar panels hangs in its place.",
+  "note": "Sign #44 | Narrow part of the black front, between NEON and the car body shop. In June 2026 the sign read مێگا فیڵد, خزمەتگوزاری کارەبایی (electrical service), and a solar panel stood at the door (photo 2072566733350543). The text of the white board can't be read; it hangs there in October, November and December."
  },
  {
   "id": "s468_R09",
@@ -394,7 +394,7 @@
   "level": "0",
   "phone": "0770 140 6000; 0750 140 6000",
   "mapillary": "1084369741363300",
-  "check_date": "2026-11-09",
+  "check_date": "2026-12-03",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
@@ -425,7 +425,7 @@
   "level": "0",
   "phone": "",
   "mapillary": "1542335537389831",
-  "check_date": "2026-11-09",
+  "check_date": "2026-12-03",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
@@ -450,8 +450,8 @@
   "tag": "amenity=pharmacy",
   "level": "0",
   "phone": "",
-  "mapillary": "1781353936194912",
-  "check_date": "2026-10-15",
+  "mapillary": "2157651325091839",
+  "check_date": "2026-11-09",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
@@ -461,11 +461,35 @@
    49,
    50
   ],
-  "ask": "Is the end of the name written ئاڕ or ئار?",
-  "note": "Signs #49, #50 | White board: دەرمانخانەی, then بی ئەند ئاڕ (B&R) in white on red, صيدلية and Pharmacy. The letters on the lawn say the same: دەرمانخانەی beside a green logo made of B and R."
+  "ask": "Is the name spelled بی ئەند ئاڕ on the sign? It is B&R written in Kurdish letters, small differences (ئاند, ئار) are possible.",
+  "note": "Signs #49, #50 | White board over the door: دەرمانخانەی, then B&R in Kurdish letters in white on red, صيدلية and Pharmacy. The letters on the lawn say the same: دەرمانخانەی beside a green logo made of B and R."
  },
  {
   "id": "s468_R12",
+  "side": "right",
+  "lat": 35.5848257,
+  "lon": 45.4276003,
+  "existing_node": null,
+  "name": "",
+  "name:ckb": "",
+  "name:ar": "",
+  "name:en": "",
+  "tag": "amenity=clinic",
+  "level": "",
+  "phone": "",
+  "mapillary": "997156126435879",
+  "check_date": "2026-11-09",
+  "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
+  "addr:street:en": "Malik Mahmud Ring Road",
+  "addr:city": "سلێمانی",
+  "addr:postcode": "46001",
+  "sure": false,
+  "signs": [],
+  "ask": "What is this clinic called? Which floor?",
+  "note": "White double board at the entrance of the B&R building: a big S, a name that can't be read (the last word looks like Clinic), and Hair Removal. No cut-out of its sign."
+ },
+ {
+  "id": "s468_R13",
   "side": "right",
   "lat": 35.5848378,
   "lon": 45.4276408,
@@ -478,7 +502,7 @@
   "level": "",
   "phone": "",
   "mapillary": "2289618005125229",
-  "check_date": "2026-11-09",
+  "check_date": "2026-12-03",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
@@ -495,20 +519,20 @@
   "note": "Signs #54, #48, #51, #52, #55 | The name is above the third row of windows and again at the top."
  },
  {
-  "id": "s468_R13",
+  "id": "s468_R14",
   "side": "right",
-  "lat": 35.5848376,
-  "lon": 45.4277686,
+  "lat": 35.584841,
+  "lon": 45.4277574,
   "existing_node": null,
-  "name": "",
+  "name": "Filip & Marcus",
   "name:ckb": "",
   "name:ar": "",
-  "name:en": "",
+  "name:en": "Filip & Marcus",
   "tag": "amenity=cafe",
   "level": "0",
   "phone": "",
-  "mapillary": "1365265692247973",
-  "check_date": "2026-08-12",
+  "mapillary": "27912947178298220",
+  "check_date": "2026-11-09",
   "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
   "addr:street:en": "Malik Mahmud Ring Road",
   "addr:city": "سلێمانی",
@@ -517,11 +541,35 @@
   "signs": [
    53
   ],
-  "ask": "What is it called? Two names stand side by side on a round plate, neither can be read.",
-  "note": "Signs #53 | At the far end of the B&R building, with tables outside. The window says COFFEE & and a word that can't be read. White name and a green round logo on the plate, the same two on a post at the street."
+  "ask": "Cafe or bakery? And is it one place together with Frutela?",
+  "note": "Sign #53 | Brown sign, name clear. The post at the street has the two names one above the other (photo 27912947178298220), and both stand side by side on the round plate on the glass, at the far end of the B&R building. The window says BAKERY and COFFEE. Both still there on 9 November 2026."
  },
  {
-  "id": "s468_R14",
+  "id": "s468_R15",
+  "side": "right",
+  "lat": 35.5848319,
+  "lon": 45.4278027,
+  "existing_node": null,
+  "name": "Frutela",
+  "name:ckb": "",
+  "name:ar": "",
+  "name:en": "Frutela",
+  "tag": "amenity=cafe",
+  "level": "0",
+  "phone": "",
+  "mapillary": "27912947178298220",
+  "check_date": "2026-11-09",
+  "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
+  "addr:street:en": "Malik Mahmud Ring Road",
+  "addr:city": "سلێمانی",
+  "addr:postcode": "46001",
+  "sure": false,
+  "signs": [],
+  "ask": "Is it a cafe or a juice bar? And is it one place together with Filip & Marcus?",
+  "note": "Green round sign with two glasses, name clear, also on the big sunshade over the tables. The post at the street has the two names one above the other (photo 27912947178298220), and both stand side by side on the round plate on the glass, at the far end of the B&R building. The window says BAKERY and COFFEE. Both still there on 9 November 2026. No cut-out of its sign."
+ },
+ {
+  "id": "s468_R16",
   "side": "right",
   "lat": 35.5846957,
   "lon": 45.4295448,

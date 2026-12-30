@@ -358,10 +358,10 @@
   "en": "AFREEN SWEETS",
   "tag": "shop=confectionery",
   "floor": "0",
-  "phone": "",
+  "phone": "0770 465 6664",
   "sure": true,
   "same_as": null,
-  "note": "AFREEN SWEETS is on the pictures above the sign. The phone number on the side wall can't be read."
+  "note": "AFREEN SWEETS and the phone number are on the pictures above the sign."
  },
  {
   "no": 27,
@@ -445,7 +445,7 @@
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "Red letters on the wall of a yard, below it a line about B.R.C (steel mesh) of all kinds, then a phone number that can't be read. It may be only an advert on the wall."
+  "note": "Big sign over the gate of a walled yard, below it a line about B.R.C (steel mesh) of all kinds, then a phone number that can't be read. It may be only an advert on the wall."
  },
  {
   "no": 33,
@@ -540,7 +540,7 @@
   "en": "HOTEL ALMAZ STAR",
   "tag": "tourism=hotel",
   "floor": "",
-  "phone": "",
+  "phone": "0770 974 5558; 0750 829 8235; 0770 802 2620; 0770 910 5060",
   "sure": true,
   "same_as": null,
   "note": "HOTEL ALMAZ in red letters down the edge of the building, STAR in gold below; the board at the street has all three words. MISSED: Alpha House, blue and white board on the ground floor of the hotel building, Kurdish or Arabic name beside it partly hidden"
@@ -568,7 +568,7 @@
   "en": "SIRWAN CARSERVICE",
   "tag": "shop=car_repair",
   "floor": "0",
-  "phone": "",
+  "phone": "0770 158 6634",
   "sure": true,
   "same_as": null,
   "note": "SIRWAN CARSERVICE under the round logo, CAR SERVICE beside the name, with car brand logos. MISSED: beside Neon, مێگا فیڵد (Mega Field), خزمەتگوزاری کارەبایی (electrical service) until August 2026, a white board there since October; MISSED: grey board with a gear and a wrench between that one and the workshop, شو?نکاری مام فائق, one letter not clear; MISSED: beside the workshop, مریشکۆ with two chicken legs in July 2026, a reddish brown board there in November, not readable"
@@ -613,7 +613,7 @@
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "White board with a picture of solar panels, text not readable. It hangs since October 2026 where مێگا فیڵد (Mega Field) was until August."
+  "note": "White board with a picture of solar panels, text not readable. It hangs since October 2026 where مێگا فیڵد (Mega Field) was until August, maybe its new board."
  },
  {
   "no": 45,
@@ -683,7 +683,7 @@
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "White board: دەرمانخانەی, then بی ئەند ئاڕ (B&R) in white on red, صيدلية and Pharmacy; the letters on the lawn say the same beside a green logo of B and R. Not sure whether the end is ئاڕ or ئار. MISSED: white standing board with an S by the entrance, name not readable"
+  "note": "White board: دەرمانخانەی, then بی ئەند ئاڕ (B&R) in white on red, صيدلية and Pharmacy; the letters on the lawn say the same beside a green logo of B and R. Not sure whether the end is ئاڕ or ئار. MISSED: a clinic, white standing board with an S and Hair Removal by the entrance, name not readable"
  },
  {
   "no": 50,
@@ -730,16 +730,16 @@
  {
   "no": 53,
   "shop": true,
-  "name": "",
+  "name": "Filip & Marcus",
   "ku": "",
   "ar": "",
-  "en": "",
+  "en": "Filip & Marcus",
   "tag": "amenity=cafe",
   "floor": "0",
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "White name on a round dark plate with a green oval logo, on the glass at the far end of the B&R building. The same green logo is on a post beside the street, under a brown sign. Name not readable. The window says COFFEE & and there are tables outside, so it is a cafe."
+  "note": "Brown sign, clear on the post at the street. MISSED: Frutela, the green round sign with two glasses beside it, also on the post and on the sunshade"
  },
  {
   "no": 54,

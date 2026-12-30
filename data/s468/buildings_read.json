@@ -455,7 +455,13 @@
   "extra": [
    {
     "name": "",
-    "tag": "",
+    "tag": "amenity=clinic",
+    "floor": "",
+    "sure": false
+   },
+   {
+    "name": "Frutela",
+    "tag": "amenity=cafe",
     "floor": "0",
     "sure": false
    }
