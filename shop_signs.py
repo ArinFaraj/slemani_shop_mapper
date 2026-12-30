@@ -89,9 +89,9 @@ def several(fronts, most=6):
                 if not m or m.get("camera_type") in ("spherical", "equirectangular"): continue
                 w, h = (x1 - x0) * m["width"], (y1 - y0) * m["height"]; t = dt.datetime.fromtimestamp(m["captured_at"] / 1000, dt.UTC); must = i == f["photo"] or i in force[f["no"]]
                 if not must and (h < 24 or w < 40 or not 4 <= t.hour <= 17): continue
-                whole = min(x0, y0, 1 - x1, 1 - y1) >= .004; sc = math.sqrt(min(w * h, 250000)) * (1 if whole else .4) * ((m.get("quality_score") or .5) * .5 + .5) * (1 if s is main else .8)
+                whole = bool(min(x0, y0, 1 - x1, 1 - y1) >= .004); sc = math.sqrt(min(w * h, 250000)) * (1 if whole else .4) * ((m.get("quality_score") or .5) * .5 + .5) * (1 if s is main else .8)
                 c = ((m.get("computed_geometry") or m.get("geometry") or {}).get("coordinates")) or [0, 0]
-                v = dict(photo=i, day=str(t.date()), px=round(h), whole=whole, score=round(sc, 1), sign=s["id"], must=must, b=(x0, y0, x1, y1), at=(c[0] * K, c[1] * M), to=m.get("computed_compass_angle") or m.get("compass_angle") or 0)
+                v = dict(photo=i, day=str(t.date()), px=int(round(h)), whole=whole, score=round(float(sc), 1), sign=s["id"], must=must, b=(x0, y0, x1, y1), at=(c[0] * K, c[1] * M), to=m.get("computed_compass_angle") or m.get("compass_angle") or 0)
                 if i not in C or C[i]["score"] < sc: C[i] = v
         if not C: continue
         V = [v for v in C.values() if v["must"]]; top = max(v["score"] for v in C.values()); rest = [v for v in C.values() if not v["must"] and v["score"] > .25 * top]
