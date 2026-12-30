@@ -4,7 +4,7 @@ import os; ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import json,re,subprocess,time
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(["python3","-m","http.server","8769","-d",ROOT+"/shop_mapper"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
-els=json.load(open(ROOT+'/data/s198/osm_now.json'))
+els=[e for e in json.load(open(ROOT+'/data/s198/osm_now.json')) if not (e['type']=='node' and 'check_date' in (e.get('tags') or {}))]   # as it was before the 68 shops went up
 nodes={e['id']:e for e in els if e['type']=='node'}; up=[]; errs=[]
 def osm(r):
     u,m=r.request.url,r.request.method
