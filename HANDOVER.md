@@ -47,6 +47,7 @@ The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . 
 - **What the preparer checks (30 Dec):** `show_person.py <no> <step>` prints the AI's list as tables with links to the sheets or photos. `next_step.py` and `AGENTS.md` tell the assistant to paste it into the chat; the explanation for people is in `CONTRIBUTING.md`, "How to check what the AI made". Tried on the data of 198 and 291, not yet by a real preparer.
 
 ## Traps we fell into
+- **Never put a comment in the middle of a long line of code:** everything behind it is switched off, and nothing says so. Comments go at the end or on a line of their own.
 - Mapillary gives two camera directions. `compass_angle` is the car's and wrong for side windows; use `computed_compass_angle`.
 - Signs within 6 m share one cut-out number, but only the largest was read. The others are the thin white boxes in the front photos, and some of them are shops of their own.
 - Corner buildings slid into side streets on Road 39, because roofs of shop buildings lean more than expected.
@@ -59,4 +60,4 @@ The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . 
 ## To do, not urgent
 - **Counting the claim map again** (done on 28 Dec 2026, about 10 minutes): `bash fetch.sh "whole city"`, `git pull`, `python3 sections.py` (it takes the photo list from the branch `city-images`), compare with the old `sections.json`: numbers and lines must be the same. Then put it on `main`.
 - "Send for review" (`playbook/4-pages.md`), a Kurdish version of the pages, a smaller upload limit for beginners.
-- **Preparing is open (30 Dec 2026, on his word).** `OPEN_PREPARE` is true. No claim has come in yet, so the job "Prepare a section" has never run from the label: watch the first one. Still missing in `CONTRIBUTING.md`: how much of an AI plan a section takes (not measured).
+- **Preparing is open (30 Dec 2026, on his word).** `OPEN_PREPARE` is true. First claim: section 588, mhmd-azeez (issue 10), approved by Rawaz on 30 Dec, 17:25. The job from the label works: signs and photos in about 2 minutes, all done after about 11. Two repairs were needed: `shop_signs.py` no longer made its folder (a comment put in the middle of a line had swallowed the command), and `front_photos.py` refused every photo of the left side (six signs stood on the road). To start a failed job again: `gh api -X POST repos/rawazrauf/slemani_shop_mapper/actions/runs/<id>/rerun`; it takes the newest `tools`. In 588 the cut-outs 1 to 6 say "left" but show shops of the right side; the left side is a long wall with Shar Hospital behind it. Still missing in `CONTRIBUTING.md`: how much of an AI plan a section takes (not measured).
