@@ -1058,7 +1058,7 @@ async function api(method, path, body, token) {
 }
 
 async function readOsm(list) {
-  const pts = list.flatMap((b) => b.pts);
+  const pts = [...list.flatMap((b) => b.pts), ...(list === B ? DRAFTS.map((d) => [Number(d.lat), Number(d.lon)]).filter((p) => p[0] && p[1]) : [])];   // the whole section: its shops too, some stand in buildings that aren't ours
   const lats = pts.map((p) => p[0]), lons = pts.map((p) => p[1]), m = 0.0003;
   const url = `${CONFIG.API_URL}/api/0.6/map.json?bbox=${Math.min(...lons) - m},${Math.min(...lats) - m},${Math.max(...lons) + m},${Math.max(...lats) + m}`;
   const r = await fetch(url, { cache: "no-store" });
