@@ -30,6 +30,168 @@
    "since": "2026-12-28T18:30:00Z",
    "text": "فندق الاناقة: take the hotel tags off the outline",
    "more": "The upload adds the hotel as its own point, so it would be there twice."
+  },
+  {
+   "node": 5740637325,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old point “فندق ١٢٣”",
+   "more": "From 2018, stands in front of SASAN. No such sign in the photos."
+  },
+  {
+   "node": 6035864787,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old point “فندقنا”",
+   "more": "From 2018, stands on the road. No such sign in the photos."
+  },
+  {
+   "node": 7879536905,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old point “قصر كردستان”",
+   "more": "From 2021, stands in front of فندق النجوم. No such sign in the photos."
+  },
+  {
+   "node": 9540524517,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old point “أحمد آل رومية”",
+   "more": "From 2022, a person's name as a hotel, on the Ring Road itself."
+  },
+  {
+   "node": 9316219333,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old point “فندق نوا”",
+   "more": "From 2021, stands by the road at the petrol station. There's no hotel there."
+  },
+  {
+   "node": 9965994017,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old point “كاكو”",
+   "more": "KAKO HOTEL a second time. The other point, 23 m west, has the full name."
+  },
+  {
+   "node": 4352711257,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old “rest area” point",
+   "more": "From 2016, no name. It stands on the motels."
+  },
+  {
+   "way": 777706721,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old outline “SanMarket”",
+   "more": "A marketplace from 2020, on R2. The estate agent's building is there now."
+  },
+  {
+   "way": 837782605,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old petrol station outline",
+   "more": "بەنزینخانەی بینایی is in OSM twice: this outline and the point BINAIY OIL. The canopy has its own outline, L18."
+  },
+  {
+   "node": 8415542417,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Remove the old point “BS Oil car wash”",
+   "more": "It's bs غەسل و ڕۆنگۆڕی a second time, 10 m away. If its phone (0770 244 4339) and hours are still right, copy them to the new point first."
+  },
+  {
+   "way": 1583497367,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "White Hotel: take tourism=hotel off the outline",
+   "more": "The hotel is its own point too (فندق وايت). The outline can keep the name."
+  },
+  {
+   "way": 776779460,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Sulemany Point: take shop and name “Decor home” off this part",
+   "more": "No such sign in the photos. BELLONA stands inside it."
+  },
+  {
+   "way": 776984359,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Sulemany Point: take the name “Bellona_Mondi Mobilya” off this part",
+   "more": "Both shops have their own points now."
+  },
+  {
+   "node": 8554391418,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Move HOTEL STARSKY into its building",
+   "more": "It stands 2 m in front of R5."
+  },
+  {
+   "node": 8661979533,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Move مۆتێل اربیلو into its building",
+   "more": "It belongs in R8, about 7 m east."
+  },
+  {
+   "node": 8863219818,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Move فرۆشگای گەنجان into its building",
+   "more": "It stands in front of the MADO building, R18."
+  },
+  {
+   "node": 7973742629,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Move مۆتێل ناسا into its building",
+   "more": "It stands just in front of R30."
+  },
+  {
+   "node": 14531676817,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Barber: one spelling, سەرتاشخانەی کتو",
+   "more": "The sign says کتو. OSM has کتوو in name and کەتوو in name:ckb."
+  },
+  {
+   "node": 14531676818,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "bs car wash: move “bs car service” to name:en",
+   "more": "It's English, but stands in name:ar."
+  },
+  {
+   "way": 1598135499,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Building R20: Qalli, not Qali",
+   "more": "The sign has two l's."
+  },
+  {
+   "way": 1598130285,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "مندي حضرموت: correct the building's name and colour",
+   "more": "OSM has مندی حضر الموت and “bronze”, which isn't a colour OSM viewers know. The front is green and grey."
+  },
+  {
+   "way": 1598135510,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Canopy L14: بەنزینخانەی, not بەنزیخانەی",
+   "more": "A ن is missing in the name."
+  },
+  {
+   "way": 1148744314,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Move the petrol station's service road off L16",
+   "more": "It cuts 4 m through that building's corner. Drag the point there about 8 m east."
+  },
+  {
+   "way": 1598130284,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "فندق النجوم: check the floors",
+   "more": "OSM has 5. The photo shows 5 rows of windows above the ground floor, and its top is cut off, so at least 6."
+  },
+  {
+   "way": 777695119,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "فندق الاناقة: check the floors",
+   "more": "OSM has 5. The photo shows 5 rows of windows above the ground floor, and its top is cut off, so at least 6."
+  },
+  {
+   "node": 6763365985,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Is there still a “میوانخانەی ئۆژین”?",
+   "more": "It stands in the road in front of R12. No such sign in the photos, but another mapper edited it in April 2026."
+  },
+  {
+   "node": 14407946504,
+   "since": "2026-12-30T10:10:00Z",
+   "text": "Is چێشتخانە کەبابی باخان really here?",
+   "more": "You added it on 23 November, inside the SARAY and شازادە building, 3 m from SARAY. The October photo shows no restaurant there."
   }
  ]
 }
