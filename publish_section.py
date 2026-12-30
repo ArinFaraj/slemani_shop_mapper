@@ -1,8 +1,28 @@
 #!/usr/bin/env python3
 """Puts a prepared section on the site, for whoever looks after the repo: python3 publish_section.py s205, after its pull request into tools was merged. Then commit on main."""
 import glob, json, os, shutil, subprocess, sys
-from section_geo import sec_id
-sid = sec_id(sys.argv[1]); D, S = f"data/{sid}", "shop_mapper/sections"; os.makedirs(f"{S}/{sid}", exist_ok=True)
+import numpy as np
+from PIL import Image
+from section_geo import Line, sec_id, xy
+sid = sec_id(sys.argv[1]); D, S = f"data/{sid}", "shop_mapper/sections"
+
+def problems():
+    """Nothing goes in front of a mapper with a known fault (Rawaz, 30 Dec 2026): no building without its street picture, and every problem the preparer reported is dealt with first."""
+    bad = []; G = Line(sid); F = json.load(open(f"{D}/outlines.geojson"))["features"]
+    for side in ("left", "right"):
+        if not any(f["properties"]["side"] == side for f in F): continue
+        if not os.path.exists(f"{D}/front/{side}.json"): bad.append(f"{side}: no street picture"); continue
+        J = json.load(open(f"{D}/front/{side}.json")); im = np.concatenate([np.array(Image.open(f"{D}/front/{side}_{k}.webp").convert("L")) for k in range(-(-J["w"] // J["tile"]))], 1); im = im[:, ::-1] if J["flip"] else im
+        low = im[-round(8 * J["px"]):]                       # the lowest 8 m; the sky above may be missing
+        for f in F:
+            if f["properties"]["side"] != side: continue
+            s = [G.sc(xy(*p))[1] for p in f["geometry"]["coordinates"][0]]; a, b = max(0, min(s)), min(G.L, max(s)); part = low[:, round(a * J["px"]):round(b * J["px"])]
+            if b - a > 2 and (e := float((part < 30).mean(0).__gt__(.8).mean())) > .15 and e * (b - a) > 1.5: bad.append(f"{f['properties']['id']}: {e:.0%} of its front is black in the street picture")
+    if not os.path.exists(f"{D}/checked.md"): bad.append(f"{D}/checked.md is missing: go through stuck.md, front_report.md and shops_report.md, repair what they report, and write one line for each problem: what was done, or why it can stay")
+    elif "OPEN:" in open(f"{D}/checked.md", encoding="utf-8").read(): bad.append(f"{D}/checked.md still has a line with OPEN:")
+    return bad
+if bad := problems(): sys.exit("NOT PUBLISHED. Repair this first:\n  " + "\n  ".join(bad))
+os.makedirs(f"{S}/{sid}", exist_ok=True)
 shutil.copy(f"{D}/outlines.geojson", f"{S}/{sid}.geojson"); [shutil.copy(f, f"{S}/{sid}/") for f in glob.glob(f"{D}/front/*")]
 if os.path.exists(f"{D}/todo.json"): shutil.copy(f"{D}/todo.json", f"{S}/{sid}/")          # title, what has to be put right in OSM first, and last: the home page shows it until it's done
 json.dump(sorted(f[:-8] for f in os.listdir(S) if f.endswith(".geojson")), open(f"{S}/index.json", "w"))       # the home page's list of sections
