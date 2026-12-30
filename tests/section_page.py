@@ -60,7 +60,7 @@ with sync_playwright() as p:
     ok("overlap area as shapely has it", worst < .01, f"worst {worst:.4f} m2")
     # a real drag with the mouse
     g.evaluate("select(B.find(b=>b.id==='L5'))"); g.wait_for_timeout(700); before = g.evaluate("JSON.stringify(B.map(b=>b.pts))")
-    h = g.query_selector_all(".h")[1].bounding_box(); x, y = h["x"] + 22, h["y"] + 22; g.mouse.move(x, y); g.mouse.down(); g.mouse.move(x + 15, y + 10, steps=4); g.mouse.move(x + 30, y + 14, steps=4); g.mouse.up(); g.wait_for_timeout(200)
+    h = g.query_selector_all(".h:not(.mid)")[1].bounding_box(); x, y = h["x"] + 22, h["y"] + 22; g.mouse.move(x, y); g.mouse.down(); g.mouse.move(x + 15, y + 10, steps=4); g.mouse.move(x + 30, y + 14, steps=4); g.mouse.up(); g.wait_for_timeout(200)
     mv = g.evaluate("(old)=>{old=JSON.parse(old);return B.flatMap((b,i)=>b.pts.flatMap((p,j)=>p[0]!==old[i][j][0]?[[b.id,p[0],p[1]]]:[]))}", before)
     ok("dragging a shared corner moves both", len(mv) == 2 and {m[0] for m in mv} == {"L5", "L6"} and mv[0][1:] == mv[1][1:], str([m[0] for m in mv])); z = g.evaluate("roofs=true,B.filter(b=>[\"L4\",\"L5\",\"L6\",\"L7\",\"L8\"].includes(b.id)).map(b=>displayRing(b)).flat().map(p=>p.map(v=>v.toFixed(7)).join()).filter((p,i,a)=>a.indexOf(p)===i).length"); ok("on the roofs neighbours stay joined", z == 12, f"{z} corners"); # the street fronts
     f = g.evaluate("(()=>{const o={};for(const b of B)o[b.id]=frontOf(b);return o})()"); import subprocess; sys.path.insert(0, "."); from section_geo import Line, xy as XY; G = Line(SID); w = 0
