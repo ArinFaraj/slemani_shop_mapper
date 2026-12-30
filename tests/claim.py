@@ -57,12 +57,13 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome") or None, args=["--no-sandbox"])
     g = open_claim(b, ISS)
 
-    # Free ready section: preparing stays closed with updated note
+    # Free ready section: preparing is open (30 Dec 2026)
     g.evaluate(f"pick(by.get('{ready_free[0]}'))"); g.wait_for_timeout(150)
     txt = g.inner_text("#card")
-    ok("free ready section: Prepare it disabled with Galawezh note",
-       "Preparing opens when Galawezh, the second street, is done." in txt
-       and g.locator("#card .go button[disabled]").count() == 1)
+    ok("free ready section: Prepare it is open, no note",
+       "Preparing opens when" not in txt
+       and g.locator("#card .go button[disabled]").count() == 0
+       and g.locator('#card .go a[href*="template=prepare.yml"]').count() == 1)
 
     # Free usable (amber) section invites street photographers
     g.evaluate(f"pick(by.get('{usable_free}'))"); g.wait_for_timeout(150)

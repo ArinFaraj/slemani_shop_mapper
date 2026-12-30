@@ -57,4 +57,4 @@ The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . 
 ## To do, not urgent
 - **Counting the claim map again** (done on 28 Dec 2026, about 10 minutes): `bash fetch.sh "whole city"`, `git pull`, `python3 sections.py` (it takes the photo list from the branch `city-images`), compare with the old `sections.json`: numbers and lines must be the same. Then put it on `main`.
 - "Send for review" (`playbook/4-pages.md`), a Kurdish version of the pages, a smaller upload limit for beginners.
-- Opening to preparers (section 198 is done; only on his word): set `OPEN_PREPARE = true` in `claim.html`, change "Not yet" for preparers in `CONTRIBUTING.md` and the README, and write there how much of an AI plan a section takes.
+- **Preparing is open (30 Dec 2026, on his word).** `OPEN_PREPARE` is true. No claim has come in yet, so the job "Prepare a section" has never run from the label: watch the first one. Still missing in `CONTRIBUTING.md`: how much of an AI plan a section takes (not measured).
