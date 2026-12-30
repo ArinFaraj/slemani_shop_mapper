@@ -297,7 +297,7 @@
   "order": 14,
   "what": "building",
   "from_m": 206,
-  "to_m": 235,
+  "to_m": 239,
   "name": "",
   "kind": "commercial",
   "floors": 3,
@@ -321,6 +321,26 @@
   ],
   "sure": true,
   "note": "Claude: the satellite picture shows it from about 212 m on, so it lies mostly past the end of the section. Curved glass tower at the corner"
+ },
+ {
+  "side": "left",
+  "order": 15,
+  "what": "gap",
+  "from_m": 239,
+  "to_m": 255,
+  "name": "",
+  "kind": "",
+  "floors": null,
+  "floors_sure": false,
+  "colour": "",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "left_04"
+  ],
+  "sure": true,
+  "note": "Open ground, then side street 142-76. No building at the road (photos of 15 Oct 2026)."
  },
  {
   "side": "right",
@@ -677,7 +697,7 @@
   "side": "right",
   "order": 15,
   "what": "building",
-  "from_m": 144,
+  "from_m": 142,
   "to_m": 153,
   "name": "",
   "kind": "commercial",
@@ -685,7 +705,9 @@
   "floors_sure": true,
   "colour": "#474645",
   "osm_way": null,
-  "shops": [],
+  "shops": [
+   50
+  ],
   "extra": [
    {
     "name": "کافتریای ئۆلیۆ",
@@ -698,36 +720,14 @@
    "right_03"
   ],
   "sure": true,
-  "note": "2-floor dark-clad corner building with Olio Cafe on upper floor."
+  "note": "2 floors: Olio Cafe on the upper floor, its roof goes on behind the prefab with the green board دیکۆراتی ڕێبوار."
  },
  {
   "side": "right",
   "order": 16,
   "what": "building",
   "from_m": 153,
-  "to_m": 160,
-  "name": "",
-  "kind": "commercial",
-  "floors": 1,
-  "floors_sure": false,
-  "colour": "#6f6a66",
-  "osm_way": null,
-  "shops": [
-   50
-  ],
-  "extra": [],
-  "photos": [
-   "right_03"
-  ],
-  "sure": true,
-  "note": "Claude: lower than ئەدەنە هاوس next to it, a prefab stands on its roof. Own roof on the satellite picture"
- },
- {
-  "side": "right",
-  "order": 17,
-  "what": "building",
-  "from_m": 160,
-  "to_m": 167,
+  "to_m": 162,
   "name": "",
   "kind": "commercial",
   "floors": 2,
@@ -747,18 +747,18 @@
    "right_03"
   ],
   "sure": true,
-  "note": "Claude: front with the big blue board"
+  "note": "The front with the big blue board ئەدەنە هاوس."
  },
  {
   "side": "right",
-  "order": 18,
+  "order": 17,
   "what": "building",
-  "from_m": 167,
-  "to_m": 176,
+  "from_m": 162,
+  "to_m": 171,
   "name": "",
   "kind": "commercial",
-  "floors": 3,
-  "floors_sure": false,
+  "floors": 2,
+  "floors_sure": true,
   "colour": "#d8d5ce",
   "osm_way": null,
   "shops": [
@@ -768,18 +768,18 @@
   "photos": [
    "right_03"
   ],
-  "sure": false,
-  "note": "Narrow 3-floor off-white building (formerly BINA, now Kompaniay Darya); partially blocked by trees/truck in newer 2026 photos."
+  "sure": true,
+  "note": "White front, BINA in July 2026, now Kompaniay Darya."
  },
  {
   "side": "right",
-  "order": 19,
+  "order": 18,
   "what": "building",
-  "from_m": 176,
-  "to_m": 190,
+  "from_m": 171,
+  "to_m": 181,
   "name": "",
   "kind": "commercial",
-  "floors": 4,
+  "floors": 5,
   "floors_sure": false,
   "colour": "#343940",
   "osm_way": null,
@@ -788,40 +788,60 @@
   ],
   "extra": [],
   "photos": [
-   "right_03",
-   "right_04"
+   "right_03"
   ],
   "sure": false,
-  "note": "Dark-clad commercial building covered by large Kamal Store signs; floor count (~4) uncertain due to signage and trees."
+  "note": "Dark front covered with the boards of Kamal Store, so the floors can only be guessed."
  },
  {
   "side": "right",
-  "order": 20,
+  "order": 19,
   "what": "building",
-  "from_m": 190,
-  "to_m": 204,
+  "from_m": 181,
+  "to_m": 192,
   "name": "MOTEL SULI STAY",
   "kind": "hotel",
   "floors": 5,
   "floors_sure": false,
-  "colour": "#d8dce0",
+  "colour": "#5f8796",
   "osm_way": null,
   "shops": [
    55
   ],
   "extra": [],
   "photos": [
+   "right_03",
    "right_04"
   ],
   "sure": false,
-  "note": "White and blue-glass motel with red accent strips; heavily obscured by trees in right_04 so floor count (~5) is not fully confirmed across two front sheets."
+  "note": "Curved blue glass front with the motel's upright sign at its left edge."
+ },
+ {
+  "side": "right",
+  "order": 20,
+  "what": "building",
+  "from_m": 192,
+  "to_m": 203,
+  "name": "",
+  "kind": "commercial",
+  "floors": 6,
+  "floors_sure": false,
+  "colour": "#d8dce0",
+  "osm_way": null,
+  "shops": [],
+  "extra": [],
+  "photos": [
+   "right_04"
+  ],
+  "sure": false,
+  "note": "White tower with balconies: street level, four floors with windows and an open one on top."
  },
  {
   "side": "right",
   "order": 21,
   "what": "building",
-  "from_m": 204,
-  "to_m": 212,
+  "from_m": 203,
+  "to_m": 211,
   "name": "",
   "kind": "commercial",
   "floors": 3,
@@ -843,6 +863,114 @@
    "right_04"
   ],
   "sure": false,
-  "note": "Light grey-beige commercial building at end of section; heavily obscured by trees in right_04."
+  "note": "Low building with the green board ئۆرمان وود, between the white tower and the tower تەلاری بڕایان."
+ },
+ {
+  "side": "right",
+  "order": 22,
+  "what": "building",
+  "from_m": 211,
+  "to_m": 222,
+  "name": "تەلاری بڕایان",
+  "kind": "commercial",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#cfc8b4",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "ئەدەنە هاوس",
+    "tag": "shop=trade",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_04"
+  ],
+  "sure": true,
+  "note": "Tower with a brown frame, open on top."
+ },
+ {
+  "side": "right",
+  "order": 23,
+  "what": "building",
+  "from_m": 222,
+  "to_m": 232,
+  "name": "",
+  "kind": "commercial",
+  "floors": 2,
+  "floors_sure": false,
+  "colour": "#1f2a3d",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "BuildTech",
+    "tag": "shop=trade",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_04"
+  ],
+  "sure": true,
+  "note": "Hempel paints on the roof board."
+ },
+ {
+  "side": "right",
+  "order": 24,
+  "what": "building",
+  "from_m": 232,
+  "to_m": 242,
+  "name": "",
+  "kind": "commercial",
+  "floors": 3,
+  "floors_sure": false,
+  "colour": "#4a4a4c",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "LIFE KITCHEN",
+    "tag": "shop=kitchen",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_04"
+  ],
+  "sure": true,
+  "note": ""
+ },
+ {
+  "side": "right",
+  "order": 25,
+  "what": "building",
+  "from_m": 242,
+  "to_m": 253,
+  "name": "",
+  "kind": "commercial",
+  "floors": 5,
+  "floors_sure": false,
+  "colour": "#9aa0a6",
+  "osm_way": null,
+  "shops": [],
+  "extra": [
+   {
+    "name": "Qaya Energy",
+    "tag": "shop=energy",
+    "floor": "0",
+    "sure": true
+   }
+  ],
+  "photos": [
+   "right_04"
+  ],
+  "sure": true,
+  "note": "Last building before the side street, solar panels on the roof."
  }
 ]

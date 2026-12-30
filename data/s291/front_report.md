@@ -44,11 +44,11 @@
 - The tower and the sign TYTAN / نەژاد show partly twice, by about 3.5 m, between 98 and 114 m.
 - R17 to R21 have no photo here, so their walls come from the satellite picture alone. Whether the strip at about 191 m belongs to R19 or R20 is open.
 
-## The gap on the right, filled 30 Dec 2026 (Claude)
-- Cause: the job took one day only; Mapillary had placed none of that drive's side photos between 163 and 212 m, and neither had the second drive. Reported correctly above by Gemini.
-- 128 to 212 m now come from single photos of 15, 21 and 22 July 2026, placed by walls that show in several of them: `front_gap_right.json`, made with `front_gap.py`. **After every run of `front_picture.py` run `python3 front_gap.py s291 right <photos>` again**, or the gap is back.
-- Pinned to the map at 142, 171, 192 and 211 m. The photos alone gave a scale about 12% too short, for the known fronts R11 to R13 as well. Not pinned, and right within 1.5 m: R18|R19 at 181 m, R20|R21 at 203 m.
-- What stands there: R15 Olio Cafe, R16 the green board with the prefab on its roof, R17 the blue board, R18 BINA, R19 Kamal Store, R20 the curved glass front, R21 the white tower.
-- **R16|R17 looks wrong in the outlines:** drawn at 162 m, but the blue board goes on to about 158 m. Not changed.
-- Floors to look at: R18 shows 2, not 3; R21 shows about 5, with an open frame on top, not 3. Not changed.
-- The low building with the green board ئۆرمان وود stands to the left of the white tower, so past R21.
+## The right side from 128 m, and the rest of the block, 30 Dec 2026 (Claude)
+- Cause of the black stretch: the job took days that Mapillary had not placed between 163 and 212 m. Reported correctly above by Gemini.
+- 128 to 255 m come from single photos of 15, 21 and 22 July 2026: `front_gap_right.json`, `front_gap.py`. **Run it again after every `front_picture.py`.** Right of 212 m the photos were placed from walls seen in several of them, held at R11 to R13 and at the corner of the last building. **No wall of R15 to R24 was used**, and all of them fit within 3 m, most within 1.5 m.
+- **My first version of the same day was wrong.** It took R21 for the white tower and pinned it there, so everything from R16 on was named one building too far. Rawaz noticed it, because the section stopped in the middle of the block. Never pin the thing you want to find out.
+- R15 Olio Cafe with the green board, R16 the blue board, R17 white front (BINA, now دەریا), R18 Kamal Store, R19 curved glass front with the motel's sign, R20 white tower, R21 low building ئۆرمان وود, R22 tower تەلاری بڕایان, R23 BuildTech, R24 Life Kitchen, R25 Qaya Energy, then the side street.
+- How it was settled: R25 is the only roof with solar panels, on the corner of the next side street, in the photos and on the satellite picture. Counting back from there gives R21 as the low building.
+- The section now goes to the end of the block, 255 m: R22 to R25 and nine shops are new. On the left L14 is the last building; after it open ground.
+- Not certain: floors of R18, R19, R20, R22 to R25. R22 to R25 were read on a screenshot of the Mapbox picture, to about 1 m.
