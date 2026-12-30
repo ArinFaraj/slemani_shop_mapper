@@ -4,7 +4,7 @@
 - left_02: nothing missed (continuous retaining wall; yellow box #25 is on the right side)
 - left_03: nothing missed (continuous retaining wall; #4 is duplicate of #22 Suli Smile Center on the right side)
 - left_04: nothing missed (retaining wall and low brown annex 893366576 behind wall)
-- left_05: SHAR HOSPITAL (#7, s588_L01) already in list; nothing else missed
+- left_05: nothing missed; SHAR HOSPITAL (#7) is in OSM already
 - right_01: garden and side street 116-78; curved dark-grey building signs (#15, #18–#21, #24, #25) already in list
 - right_02: added SHAR CRISTAL (s588_R10) from ground floor of 7-story tower; #17 (دەرمانخانەی شێخان) and #22 (Suli Smile Center) in list; blurry ground-floor bays #2 and #3 flagged for mapper
 - right_03: added کۆمپانیای ناوەندی شار on 4-story terracotta building; side street 116-82; Shekhan Mall west end (#30, #35, #37, #38) in list; added دیکۆراتی تالیا and دیکۆراتی نەریمان
@@ -21,3 +21,4 @@ Note: `s588_R31`, `R34` and `R36` are ground-floor storefronts below Shekhan Mal
 - برنجی مەحمود (s588_R17) moved out of the mall, to the building behind it on side street 116-82.
 - Suli Smile Center: floor 3, not 2, and it updates the older OSM point 5132232728. د.کەیوان تۆفیق: readable in the street picture, with its phone number.
 - Not listed: a red board کۆمپانیای ... at about 123 m on the 2nd floor of the Suli Smile building, and the blue plates of several doctors at the entrance of the grey tower. Neither can be read.
+- Left out: #7 SHAR HOSPITAL, because OSM has the whole hospital as an area (way 488691998, نەخۆشخانەی شار).

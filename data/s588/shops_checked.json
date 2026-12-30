@@ -1,31 +1,5 @@
 [
  {
-  "id": "s588_L01",
-  "side": "left",
-  "lat": 35.5809451,
-  "lon": 45.4427849,
-  "existing_node": null,
-  "name": "SHAR HOSPITAL",
-  "name:ckb": "",
-  "name:ar": "",
-  "name:en": "SHAR HOSPITAL",
-  "tag": "amenity=hospital",
-  "level": "0",
-  "phone": "",
-  "mapillary": "1727329581660219",
-  "check_date": "2026-10-15",
-  "addr:street": "شەقامی بازنەیی مەلیک مەحمود",
-  "addr:street:en": "Malik Mahmud Ring Road",
-  "addr:city": "سلێمانی",
-  "addr:postcode": "46001",
-  "sure": true,
-  "signs": [
-   7
-  ],
-  "ask": "",
-  "note": "Signs #7 | Large hospital building sign (SHAR horizontal, HOSPITAL vertical) seen clearly in 7_1727329581660219.webp. Only true left-side sign."
- },
- {
   "id": "s588_R01",
   "side": "right",
   "lat": 35.5806405,
