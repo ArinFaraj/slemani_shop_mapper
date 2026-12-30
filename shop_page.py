@@ -19,6 +19,7 @@ def nums(note):
             found += range(int(a), int(b or a) + 1)
     return [n for n in dict.fromkeys(found) if n in signs]
 
+OUT = json.load(open(f"{D}/views_out.json")) if os.path.exists(f"{D}/views_out.json") else {}      # {shop id: ["<number>_<photo>", or "<number>" for all of that cut-out]}: views that show a neighbour's sign, taken out by hand
 VIEWS = json.load(open(f"{D}/sign_views.json")) if os.path.exists(f"{D}/sign_views.json") else {}
 os.makedirs(f"{out}/sign_views", exist_ok=True); [os.remove(f) for f in glob.glob(f"{out}/sign_views/*.webp")]
 
@@ -27,6 +28,7 @@ def views(s, most=6):
     C = {}
     for n in s["signs"]:
         for v in VIEWS.get(str(n), []):
+            if {str(n), f"{n}_{v['photo']}"} & set(OUT.get(s["id"], [])): continue
             if (v["main"] or v["photo"] == s["mapillary"]) and (v["photo"] not in C or C[v["photo"]]["score"] < v["score"]): C[v["photo"]] = {**v, "n": n}
     V = [C.pop(s["mapillary"])] if s["mapillary"] in C else []
     while C and len(V) < most:

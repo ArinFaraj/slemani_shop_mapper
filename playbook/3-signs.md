@@ -22,6 +22,8 @@ API: `https://graph.mapillary.com`, with `MLY_TOKEN`, so it runs as a GitHub job
 
 **The job:** `bash fetch.sh "shop signs" "" "198"`, with the section number from the claim map, does 1 to 5 in about 3 minutes. It writes `data/s198/signs.json` and sheets of 12 cut-outs in `data/s198/signs/`. First run, 26 Dec 2026, section 198: 562 signs, 124 cut-outs, most of them easy to read. One shop can still show up in several cut-outs, also from across the road. Without computer: GitHub, Actions, "Fetch data", Run workflow, task "shop signs", the number in the last box.
 
+**Several views of each sign** (30 Dec 2026): the job also saves up to 6 cut-outs of every sign, from other angles and days: `data/s198/sign_views.json` and `sign_views/<number>_<photo>.webp`. A section that has its numbers already gets only these with `bash fetch.sh "shop signs" "" "198 views"`. **Never run it without `views` once the signs are read: that numbers them anew, and `read.json` refers to the numbers.** `shop_page.py` puts up to 6 per shop on the Shops page; the mapper taps the photo that becomes the `mapillary` tag. Mapillary sometimes ties a neighbour's sign to the wrong one, so look through them before publishing; wrong ones go into `data/<id>/views_out.json`, then run `shop_page.py` again. Test: `tests/sign_views.py`.
+
 ## B. Read them
 1. Read the sheets into `data/s<number>/read.json` (format and rules: `playbook/read-signs.md`; any AI can do it, see `AGENTS.md`) and run `python3 check_reading.py s<number>`. Then fill `walk/<road>_<side>.py`. Mapillary gives no text, no shop type and no floor.
 2. Check each name against the sign again, letter by letter.

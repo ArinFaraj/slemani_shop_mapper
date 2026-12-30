@@ -43,6 +43,7 @@ The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . 
 - Signs within 6 m share one cut-out number, but only the largest was read. The others are the thin white boxes in the front photos, and some of them are shops of their own.
 - Corner buildings slid into side streets on Road 39, because roofs of shop buildings lean more than expected.
 - A removal list made from data a few minutes old deleted a shop. Fetch OSM again right before.
+- **A job runs the script that is on `tools` at GitHub.** Check that the push went through before starting one. On 30 Dec a failed push made the old script number the signs of 198 and 291 anew; undone at once.
 - `tests/t60`, `t240`, `t270`, `t290` stop on the finished Road 39; `home_page`, `shops_page`, `section_page`, `claim` run (30 Dec). `t300`, `t291`, `t250`, `two_roads` open the base address, which is the home page now: change it to `road.html` first. `two_roads.py` needs its pretend site in `/tmp/site`, which has to be made again.
 
 ## To do, not urgent

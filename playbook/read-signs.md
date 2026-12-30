@@ -15,6 +15,7 @@ Replace `198` with the number of your section everywhere.
 - `phone`: as on the sign, in the form `0770 123 4567`; several with `; ` between them. Every digit has to be readable, or leave it out.
 - `sure`: true only if you can read every letter of the name. Otherwise write what you can read, use false, and say in `note` what is unclear.
 - `same_as`: the same shop often shows in several cut-outs, sometimes from across the road. Fill in the clearest one and give its number here in the others.
+- Can't read a sign, or one digit of its phone? Open its other views before you leave it open: `data/s198/sign_views/<number>_*.webp`, days in `sign_views.json`. Check that it's the same sign; now and then a neighbour's is among them.
 - Take one sheet at a time, zoom in on each cut-out, and save after every sheet.
 
 - **Then look at every sheet in `data/s198/fronts/`** (each place about 20 m apart, with newer photos of the same fronts):
