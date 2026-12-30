@@ -16,9 +16,9 @@ Every shop street goes through four pairs of hands. Choose the part that suits y
 
 | Section | Photos (Mapillary) | Preparation | OSM mapping |
 |---|---|---|---|
-| **Jamal Erfan Street (39)**: done, 155 buildings, about 305 shops | [rawaz85](https://www.mapillary.com/app/user/rawaz85) | Rawaz, with Claude | [Rawaz](https://www.openstreetmap.org/user/Rawaz) |
-| **198**, Ring Road at Galawezh: done, 37 buildings, 68 shops | [rawaz85](https://www.mapillary.com/app/user/rawaz85) | Rawaz, with Gemini and Claude | [Rawaz](https://www.openstreetmap.org/user/Rawaz) |
-| **291**, Ring Road at Motel Melad: in progress, 28 of 30 buildings, 0 of 52 shops | [rawaz85](https://www.mapillary.com/app/user/rawaz85) | Rawaz, with Gemini and Claude | [Rawaz](https://www.openstreetmap.org/user/Rawaz) |
+| **Jamal Erfan Street (39)**, sections [148](https://rawazrauf.github.io/slemani_shop_mapper/claim.html?s=148), [184](https://rawazrauf.github.io/slemani_shop_mapper/claim.html?s=184), [223](https://rawazrauf.github.io/slemani_shop_mapper/claim.html?s=223), [268](https://rawazrauf.github.io/slemani_shop_mapper/claim.html?s=268): done, 155 buildings, about 305 shops | [rawaz85](https://www.mapillary.com/app/user/rawaz85) | Rawaz, with Claude | [Rawaz](https://www.openstreetmap.org/user/Rawaz) |
+| **[198](https://rawazrauf.github.io/slemani_shop_mapper/claim.html?s=198)**, Ring Road at Galawezh: done, 37 buildings, 68 shops | [rawaz85](https://www.mapillary.com/app/user/rawaz85) | Rawaz, with Gemini and Claude | [Rawaz](https://www.openstreetmap.org/user/Rawaz) |
+| **[291](https://rawazrauf.github.io/slemani_shop_mapper/claim.html?s=291)**, Ring Road at Motel Melad: in progress, 28 of 30 buildings, 0 of 52 shops | [rawaz85](https://www.mapillary.com/app/user/rawaz85) | Rawaz, with Gemini and Claude | [Rawaz](https://www.openstreetmap.org/user/Rawaz) |
 
 ## Rules for everyone
 - **Never copy anything from Google Maps or another map,** not even a name or a phone number. Use only the street photos, signs you've seen yourself, and what OpenStreetMap already has.
