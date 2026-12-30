@@ -31,11 +31,7 @@ line = LineString([(x * K, y * M) for y, x in sec["g"]]); D = f"data/{sid}"; os.
 # 1. every store sign on both sides
 F = {}
 if ONLY:                                                       # the signs and their numbers as they were found the first time
-    OLD = json.load(open(D + "/signs.json"))["fronts"]; S = [dict(id=i, xy=None) for f in OLD for i in f["signs"]]
-    def where(s):
-        c = (get(s["id"], fields="geometry").get("geometry") or {}).get("coordinates")
-        if c: s["xy"] = (c[0] * K, c[1] * M)
-    many(where, S); print(len(OLD), "fronts,", len(S), "signs, gone from the map:", sum(not s["xy"] for s in S))
+    OLD = json.load(open(D + "/signs.json"))["fronts"]; S = [dict(id=i) for f in OLD for i in f["signs"]]; print(len(OLD), "fronts,", len(S), "signs")
 else:
     for s in np.arange(0, line.length + 60, 60):
         p = line.interpolate(min(s, line.length)); r = SIDE + 35; b = ((p.x - r) / K, (p.y - r) / M, (p.x + r) / K, (p.y + r) / M)
@@ -81,18 +77,18 @@ def several(fronts, most=6):
     for f in fronts:
         g = [by[i] for i in f["signs"]]; A = lambda o: (o[3] - o[1]) * (o[4] - o[2]); here = [(A(o), s["id"]) for s in g for o in s["o"] if o[0] == f["photo"]]
         if not here: continue
-        main = by[max(here)[1]]; pics = lambda s: {o[0] for o in s["o"]}     # the sign that was cut out and read. Another point within 4 m is the same sign seen on another day, unless one photo shows both
-        same = [main] + [s for s in g if s is not main and s["xy"] and main["xy"] and math.dist(s["xy"], main["xy"]) < 4 and not pics(s) & pics(main)]; C = {}
-        for s in same:
+        main = by[max(here)[1]]; C = {}                         # the sign that was cut out and read. Only photos Mapillary ties to this very sign: points close by, tried on 30 Dec 2026, were a neighbour's sign 5 times out of 6
+        for s in g:
             for i, x0, y0, x1, y1 in s["o"]:
                 m = I.get(i)
                 if not m or m.get("camera_type") in ("spherical", "equirectangular"): continue
                 w, h = (x1 - x0) * m["width"], (y1 - y0) * m["height"]; t = dt.datetime.fromtimestamp(m["captured_at"] / 1000, dt.UTC); must = i == f["photo"] or i in force[f["no"]]
+                if s is not main and i not in force[f["no"]]: continue
                 if not must and (h < 24 or w < 40 or not 4 <= t.hour <= 17): continue
-                whole = bool(min(x0, y0, 1 - x1, 1 - y1) >= .004); sc = math.sqrt(min(w * h, 250000)) * (1 if whole else .4) * ((m.get("quality_score") or .5) * .5 + .5) * (1 if s is main else .8)
+                whole = bool(min(x0, y0, 1 - x1, 1 - y1) >= .004); sc = math.sqrt(min(w * h, 250000)) * (1 if whole else .4) * ((m.get("quality_score") or .5) * .5 + .5)
                 c = ((m.get("computed_geometry") or m.get("geometry") or {}).get("coordinates")) or [0, 0]
-                v = dict(photo=i, day=str(t.date()), px=int(round(h)), whole=whole, score=round(float(sc), 1), sign=s["id"], must=must, b=(x0, y0, x1, y1), at=(c[0] * K, c[1] * M), to=m.get("computed_compass_angle") or m.get("compass_angle") or 0)
-                if i not in C or C[i]["score"] < sc: C[i] = v
+                v = dict(photo=i, day=str(t.date()), px=int(round(h)), whole=whole, score=round(float(sc), 1), main=s is main, must=must, b=(x0, y0, x1, y1), at=(c[0] * K, c[1] * M), to=m.get("computed_compass_angle") or m.get("compass_angle") or 0)
+                if i not in C or (v["main"], sc) > (C[i]["main"], C[i]["score"]): C[i] = v
         if not C: continue
         V = [v for v in C.values() if v["must"]]; top = max(v["score"] for v in C.values()); rest = [v for v in C.values() if not v["must"] and v["score"] > .25 * top]
         def worth(v):                                          # less for a photo that shows nearly the same as one that's in already
@@ -112,7 +108,7 @@ def several(fronts, most=6):
         for n, v in jobs[i]:
             x0, y0, x1, y1 = v["b"]; b = (x0 * im.width, y0 * im.height, x1 * im.width, y1 * im.height); w, h = b[2] - b[0], b[3] - b[1]; q = max(w, 420); c = Image.new("RGB", (W, H - 26), (20, 22, 27))
             c.paste(cut(im, (b[0] - w * .12, b[1] - h * .25, b[2] + w * .12, b[3] + h * .25), W, 220), (0, 0)); c.paste(cut(im, (b[0] - q * .45, b[1] - q * .35, b[2] + q * .45, b[3] + q * .75), W, H - 250), (0, 224)); c.save(f"{D}/sign_views/{n}_{i}.webp", quality=66); done.add((n, i))
-    many(save, list(jobs), 6); keep = ("photo", "day", "px", "whole", "score", "sign"); res = {n: [{k: v[k] for k in keep} for v in V if (n, v["photo"]) in done] for n, V in out.items()}
+    many(save, list(jobs), 6); keep = ("photo", "day", "px", "whole", "score", "main"); res = {n: [{k: v[k] for k in keep} for v in V if (n, v["photo"]) in done] for n, V in out.items()}
     json.dump(res, open(D + "/sign_views.json", "w"), indent=0); L = [len(v) for v in res.values()]
     print(f"several views: {sum(L)} pictures of {len(res)} of {len(fronts)} signs, from {len(jobs)} photos | views per sign: {dict(sorted(collections.Counter(L).items()))} | more than one day: {sum(len({v['day'] for v in V}) > 1 for V in res.values())} | couldn't be fetched: {sum(map(len, jobs.values())) - len(done)}")
 if ONLY: several(OLD); sys.exit()

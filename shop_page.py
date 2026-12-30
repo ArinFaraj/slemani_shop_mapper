@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """python3 shop_page.py s198: turns data/s198/shops_checked.json into what shops.html reads:
-sections/s198/shops.json and one cut-out per Mapillary sign in sections/s198/signs/."""
-import json, os, re, shutil, sys
+sections/s198/shops.json, one cut-out per Mapillary sign in sections/s198/signs/, and up to 6 views of each shop's sign in
+sections/s198/sign_views/ (from the job "shop signs" with "198 views"); the mapper taps the one that becomes the mapillary tag."""
+import glob, json, os, re, shutil, sys
 from PIL import Image
 
 sid = sys.argv[1]
@@ -18,6 +19,21 @@ def nums(note):
             found += range(int(a), int(b or a) + 1)
     return [n for n in dict.fromkeys(found) if n in signs]
 
+VIEWS = json.load(open(f"{D}/sign_views.json")) if os.path.exists(f"{D}/sign_views.json") else {}
+os.makedirs(f"{out}/sign_views", exist_ok=True); [os.remove(f) for f in glob.glob(f"{out}/sign_views/*.webp")]
+
+def views(s, most=6):
+    """The views of all cut-outs that were read as this shop: the linked photo first, then large ones, other days before more of the same day."""
+    C = {}
+    for n in s["signs"]:
+        for v in VIEWS.get(str(n), []):
+            if (v["main"] or v["photo"] == s["mapillary"]) and (v["photo"] not in C or C[v["photo"]]["score"] < v["score"]): C[v["photo"]] = {**v, "n": n}
+    V = [C.pop(s["mapillary"])] if s["mapillary"] in C else []
+    while C and len(V) < most:
+        best = max(C.values(), key=lambda v: v["score"] * .7 ** sum(u["day"] == v["day"] for u in V)); V.append(C.pop(best["photo"]))
+    for v in V: shutil.copy(f"{D}/sign_views/{v['n']}_{v['photo']}.webp", f"{out}/sign_views/")
+    return [{"p": v["photo"], "day": v["day"], "n": v["n"]} for v in V]
+
 for s in shops:
     s["signs"] = [n for n in s["signs"] if n in signs] if "signs" in s else nums(s.get("note", ""))
     for n in s["signs"]:
@@ -27,6 +43,7 @@ for s in shops:
             j = (n - 1) % PER
             x, y = (j % 4) * (W + 6), (j // 4) * (H + 6)
             sh.crop((x, y + 26, x + W, y + H)).save(p, quality=72)
+    s["views"] = views(s)
     if os.path.exists(own := f"{D}/signs/{s['id']}.jpg"):          # a better picture of this shop's sign
         Image.open(own).save(f"{out}/signs/{s['id']}.webp", quality=80); s["signs"].insert(0, s["id"])
     why = []
@@ -39,4 +56,4 @@ for s in shops:
 json.dump(shops, open(f"{out}/shops.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 if os.path.exists(f"{D}/views.json"): shutil.copy(f"{D}/views.json", out)          # every photo along the section, for "Other photos": fetch.sh "look up photos" "<box>" "s198"
 else: print(f"no {D}/views.json: the page can't offer other photos. Run the job 'look up photos' with {sid} as the ids")
-print(len(shops), "shops,", sum(bool(s["signs"]) for s in shops), "with cut-outs,", len(os.listdir(f"{out}/signs")), "cut-outs,", sum(bool(s["why"]) for s in shops), "to look at")
+print(len(shops), "shops,", sum(bool(s["signs"]) for s in shops), "with cut-outs,", len(os.listdir(f"{out}/signs")), "cut-outs,", sum(bool(s["why"]) for s in shops), "to look at,", sum(len(s["views"]) > 1 for s in shops), "with several views")
