@@ -43,3 +43,12 @@
 - **Missed in the report: right 9 to 12.** Grand House stood in the box of the house, the tower partly in the box of Grand House. Outlines corrected: 85.1 | 89.2 | 94.4 | 105.3 | 115.3 m.
 - The tower and the sign TYTAN / نەژاد show partly twice, by about 3.5 m, between 98 and 114 m.
 - R17 to R21 have no photo here, so their walls come from the satellite picture alone. Whether the strip at about 191 m belongs to R19 or R20 is open.
+
+## The gap on the right, filled 30 Dec 2026 (Claude)
+- Cause: the job took one day only; Mapillary had placed none of that drive's side photos between 163 and 212 m, and neither had the second drive. Reported correctly above by Gemini.
+- 128 to 212 m now come from single photos of 15, 21 and 22 July 2026, placed by walls that show in several of them: `front_gap_right.json`, made with `front_gap.py`. **After every run of `front_picture.py` run `python3 front_gap.py s291 right <photos>` again**, or the gap is back.
+- Pinned to the map at 142, 171, 192 and 211 m. The photos alone gave a scale about 12% too short, for the known fronts R11 to R13 as well. Not pinned, and right within 1.5 m: R18|R19 at 181 m, R20|R21 at 203 m.
+- What stands there: R15 Olio Cafe, R16 the green board with the prefab on its roof, R17 the blue board, R18 BINA, R19 Kamal Store, R20 the curved glass front, R21 the white tower.
+- **R16|R17 looks wrong in the outlines:** drawn at 162 m, but the blue board goes on to about 158 m. Not changed.
+- Floors to look at: R18 shows 2, not 3; R21 shows about 5, with an open frame on top, not 3. Not changed.
+- The low building with the green board ئۆرمان وود stands to the left of the white tower, so past R21.
