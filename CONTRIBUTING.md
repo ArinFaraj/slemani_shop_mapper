@@ -52,10 +52,24 @@ Every shop street is cut into numbered sections: both sides of the street, 500 m
 3. **Copy the repo:** press Fork and **untick "Copy the main branch only"**.
 4. **Start a new chat with your AI** and paste the sentence from the comment. It looks like this, with your name and your number:
    > Open https://github.com/YOUR-NAME/slemani_shop_mapper, branch tools, and read AGENTS.md. Prepare section 291: do the next step.
-5. **Look at what it made,** compare it with the photos, and have mistakes corrected. Then **a new chat with the same sentence** for the next step. There are five: signs, buildings, outlines, the picture of the street fronts, shops. If your AI gives you a file `section_s291.zip` at the end, attach it to the next chat: it holds the work so far.
+5. **Check what it made** (see [below](#how-to-check)) and have mistakes corrected. Then **a new chat with the same sentence** for the next step. There are five: signs, buildings, outlines, the picture of the street fronts, shops. If your AI gives you a file `section_s291.zip` at the end, attach it to the next chat: it holds the work so far.
 6. **Hand it in:** one pull request into the branch `tools`, with only the files of your section. Can't make one? Attach the last zip to your claim as a comment.
 
 Say what you weren't sure about, so the mapper looks there first.
+
+<a name="how-to-check"></a>
+### How to check what the AI made
+You don't have to go to the street, and you need no Mapillary account. After each step your AI shows you a list with links to the photos. Put the two side by side. No list? Ask: "Show me what to check, with show_person.py."
+
+| Step | Open | Compare |
+|---|---|---|
+| 1. Signs | the numbered sign sheets ([example](https://github.com/rawazrauf/slemani_shop_mapper/blob/tools/data/s291/signs/sheet_01.jpg)) | Find the number from the list on the sheet. Is the name the same, **letter by letter**? Look twice at ر ڕ, گ ک, ی ێ, و ۆ, ل ڵ, and at every digit of a phone number |
+| 2. Buildings | the street photos ([example](https://github.com/rawazrauf/slemani_shop_mapper/blob/tools/data/s291/fronts/left_01.jpg)) | Is every building there, in the right order? Count the rows of windows, the ground floor included: that is the number of floors |
+| 3. Outlines | the satellite links, on a computer or tablet | Does each outline lie on one roof, and stay out of the street? |
+| 4. Street fronts | the long picture of each side ([example](https://github.com/rawazrauf/slemani_shop_mapper/blob/tools/data/s291/front_left_check.jpg)) | Does each box hold exactly one building? |
+| 5. Shops | the photo linked at each shop | Does it show that shop, with that name? Are shops missing, also upstairs? |
+
+Start with the ones marked **NO** (not sure). Tell the AI what is wrong, with the number: "Number 24 is ..., not ...". If you can't read it either, leave it as not sure, and the mapper decides. **A gap is fine, a wrong name is not.**
 
 ## 3. Mappers
 You get a section where the outlines, names, types and floors are already filled in, next to the photos and the satellite picture.
