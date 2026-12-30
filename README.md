@@ -53,7 +53,7 @@ A street is ready when Mapillary has daylight photos of both sides and of the vi
 | **3. Mapper** | Decide what is right, correct it, and put it into OpenStreetMap under your own account | you're an experienced OpenStreetMap mapper |
 | **4. Street checker** | Walk a mapped street and photograph each shop with the free app Fotoshi | you have a phone |
 
-Street photographers can start on any red or amber street of the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html), and street checkers on Jamal Erfan Street. Mappers can ask for a trial block. Preparers can start when Galawezh, the second road, is done. **[How each role works](CONTRIBUTING.md)**
+Street photographers can start on any red or amber street of the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html), and street checkers on Jamal Erfan Street. Preparers can claim a blue or amber section there. Mappers can ask for a trial block. **[How each role works](CONTRIBUTING.md)**
 
 ## Licence
 

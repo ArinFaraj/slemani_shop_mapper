@@ -8,7 +8,7 @@ Every shop street goes through four pairs of hands. Choose the part that suits y
 | **Suits you if** | you often drive in Slemani, or like to ride along | you're good with AI tools and GitHub | you're an experienced OpenStreetMap mapper and know the city | you have a phone and 20 minutes |
 | **You need** | a phone, or a dashcam with GPS such as the AZDOME GS63H Pro; a free Mapillary account | an AI assistant that can run code, look at pictures and open web pages (Claude, Gemini or another), and a free GitHub account | an OpenStreetMap account; reading Kurdish and Arabic | the free app [Fotoshi](https://wiki.openstreetmap.org/wiki/Fotoshi) |
 | **You don't need** | any mapping experience, AI or GitHub | OpenStreetMap experience | AI, GitHub or going out | any mapping experience |
-| **Can I start?** | Yes: any red or amber street on the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html) | Not yet. Galawezh, the second road, is the trial | Yes, for a trial block: [write to Rawaz](https://www.openstreetmap.org/user/Rawaz) | Yes, on [Jamal Erfan Street (39)](https://www.openstreetmap.org/#map=18/35.56990/45.39675) |
+| **Can I start?** | Yes: any red or amber street on the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html) | Yes: claim a blue or amber section on the [claim map](https://rawazrauf.github.io/slemani_shop_mapper/claim.html) | Yes, for a trial block: [write to Rawaz](https://www.openstreetmap.org/user/Rawaz) | Yes, on [Jamal Erfan Street (39)](https://www.openstreetmap.org/#map=18/35.56990/45.39675) |
 
 **The mapper decides.** What a preparer sends is a suggestion, and AI makes mistakes. Nothing goes into OpenStreetMap until a mapper has looked at it, and the upload is the mapper's own edit.
 
