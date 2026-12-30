@@ -21,7 +21,9 @@ for s in S:
     for i, *b in s["o"]: MARK[i].append((s["no"] if READ.get(s["no"]) == s["id"] else None, b))
 def at(x, y):                                                     # metres along, metres to the left of the line, direction of the road there
     p = Point(x, y); a = line.project(p); q0, q1 = line.interpolate(max(0, a - 6)), line.interpolate(min(line.length, a + 6)); dx, dy = q1.x - q0.x, q1.y - q0.y; n = math.hypot(dx, dy); c = line.interpolate(a); return a, (dx * (p.y - c.y) - dy * (p.x - c.x)) / n, math.degrees(math.atan2(dx, dy)) % 360
-SL = {k: float(np.median([abs(at(f["ll"][1] * K, f["ll"][0] * M)[1]) for f in J if f["side"] == k])) for k in ("left", "right")}; print("signs stand", {k: round(v) for k, v in SL.items()}, "m from the line")
+# a sign closer than 8 m to the line stands on the road: Mapillary's position is wrong (section 588: six of seven on the left, so every photo of that side was refused)
+OFF = {k: [o for o in (abs(at(f["ll"][1] * K, f["ll"][0] * M)[1]) for f in J if f["side"] == k) if o >= 8] for k in ("left", "right")}
+SL = {k: float(np.median(o)) if o else 40. for k, o in OFF.items()}; print("signs stand", {k: round(v) for k, v in SL.items()}, "m from the line")
 P = {}
 def box(s):
     c = line.interpolate(s); r = 50; o = []
