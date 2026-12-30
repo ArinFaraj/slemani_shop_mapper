@@ -112,7 +112,7 @@
   "order": 2,
   "what": "gap",
   "from_m": 43,
-  "to_m": 47,
+  "to_m": 49,
   "name": "",
   "kind": "",
   "floors": null,
@@ -132,8 +132,8 @@
   "side": "right",
   "order": 3,
   "what": "building",
-  "from_m": 47,
-  "to_m": 82,
+  "from_m": 49,
+  "to_m": 92,
   "name": "",
   "kind": "commercial",
   "floors": 3,
@@ -155,32 +155,72 @@
    "right_02"
   ],
   "sure": true,
-  "note": "3-story curved dark-grey commercial/medical corner building east of 116-78. Contains MALIK PHARMACY (#18), سەنتەری جوانکاری ئەی ئێم (#20), بەنی (#21), کلینکی د. عمر بەرزنجی (#19), د.کەیوان تۆفیق (#15), چاندنەوەی موو (#24), and حاجی رەحیم 2 (#25)."
+  "note": "Claude, 30 Dec: 43 m wide, from the corner of side street 116-78 to the grey tower. Newer than the satellite picture, which shows empty ground there; position from the street picture, GPS and the side street. 3-story curved dark-grey commercial/medical corner building east of 116-78."
  },
  {
   "side": "right",
   "order": 4,
   "what": "building",
-  "from_m": 82,
-  "to_m": 125,
+  "from_m": 92,
+  "to_m": 121,
   "name": "",
   "kind": "commercial",
-  "floors": 7,
-  "floors_sure": true,
-  "colour": "#b8a68e",
-  "osm_way": 912494686,
+  "floors": 8,
+  "floors_sure": false,
+  "colour": "#8b8a86",
+  "osm_way": null,
   "shops": [
-   2,
-   3,
-   17,
-   22
+   17
   ],
   "extra": [
    {
     "name": "SHAR CRISTAL",
-    "tag": "",
+    "tag": "shop=lighting",
     "floor": "0",
-    "sure": true
+    "sure": false
+   },
+   {
+    "name": "Heart & Chest Clinic",
+    "tag": "amenity=clinic",
+    "floor": "7",
+    "sure": false
+   }
+  ],
+  "photos": [
+   "right_02"
+  ],
+  "sure": true,
+  "note": "Claude, 30 Dec: grey and beige tower with a strip of blue glass, a building of its own. Ground floor دەرمانخانەی شێخان and SHAR CRISTAL. The board with blue plates at the entrance lists several doctors (not readable)."
+ },
+ {
+  "side": "right",
+  "order": 5,
+  "what": "building",
+  "from_m": 121,
+  "to_m": 141,
+  "name": "",
+  "kind": "commercial",
+  "floors": 8,
+  "floors_sure": false,
+  "colour": "#b5a07f",
+  "osm_way": null,
+  "shops": [
+   2,
+   3,
+   22
+  ],
+  "extra": [
+   {
+    "name": "LAVENDER center",
+    "tag": "amenity=clinic",
+    "floor": "5",
+    "sure": false
+   },
+   {
+    "name": "",
+    "tag": "amenity=pharmacy",
+    "floor": "0",
+    "sure": false
    }
   ],
   "photos": [
@@ -188,14 +228,14 @@
    "right_03"
   ],
   "sure": true,
-  "note": "7-story beige/tan tower with blue-grey curtain-wall strips. Contains دەرمانخانەی شێخان (#17), Suli Smile Center (#22), SHAR CRISTAL, and blurry ground-floor bays (#2, #3, mis-projected to left in signs.json). Matches OSM way 912494686 (suli smile center); way 911571963 (shexan pharmacy) overlaps its front pharmacy bay."
+  "note": "Claude, 30 Dec: beige building with a dark red band, Suli Smile Center. The outline that OSM has under that name (912494686) is small and about 35 m too far west."
  },
  {
   "side": "right",
-  "order": 5,
+  "order": 6,
   "what": "building",
-  "from_m": 125,
-  "to_m": 163,
+  "from_m": 141,
+  "to_m": 161,
   "name": "",
   "kind": "apartments",
   "floors": 4,
@@ -220,10 +260,10 @@
  },
  {
   "side": "right",
-  "order": 6,
+  "order": 7,
   "what": "gap",
-  "from_m": 163,
-  "to_m": 167,
+  "from_m": 161,
+  "to_m": 172,
   "name": "",
   "kind": "",
   "floors": null,
@@ -240,10 +280,10 @@
  },
  {
   "side": "right",
-  "order": 7,
+  "order": 8,
   "what": "building",
-  "from_m": 167,
-  "to_m": 266,
+  "from_m": 172,
+  "to_m": 268,
   "name": "SHEKHAN MALL",
   "kind": "retail",
   "floors": 3,
@@ -253,7 +293,6 @@
   "shops": [
    30,
    34,
-   35,
    37,
    38,
    41,
@@ -315,13 +354,13 @@
    "right_05"
   ],
   "sure": true,
-  "note": "Continuous 3-story blue-grey glass shopping mall spanning from 116-82 to east side street (599320590). OSM way 912494685 (Planet Gym) only covers part of the east end; ways 911569662, 911571485, 911574761 and side street 116-84 sit behind the mall. #35 (برنجی مەحمود) faces into side street 116-82 at the west corner."
+  "note": "Continuous 3-story blue-grey glass shopping mall spanning from 116-82 to east side street (599320590). OSM way 912494685 (Planet Gym) only covers part of the east end; ways 911569662, 911571485, 911574761 and side street 116-84 sit behind the mall. Claude, 30 Dec: #35 (برنجی مەحمود) is not in the mall but in a building behind it, on side street 116-82."
  },
  {
   "side": "right",
-  "order": 8,
+  "order": 9,
   "what": "gap",
-  "from_m": 266,
+  "from_m": 268,
   "to_m": 276,
   "name": "",
   "kind": "",

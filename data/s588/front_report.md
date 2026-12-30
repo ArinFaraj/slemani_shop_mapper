@@ -22,3 +22,10 @@
 ## 5. What I didn't do / wasn't sure about
 - `cameras.json` is kept untouched from `origin/tools` (GitHub Actions CPU run: `l1/0: 27`, `l2/0: 33`, `l2/1: 5`, `l3/0: 40`, `r1/0: 45`, `r2/0: 54`).
 - Provisional `lean` `[0.5, 0.0]` in `outline.json` should be verified on the tall `right 4` tower in iD.
+
+## 6. Made again by Claude, 30 Dec 2026 (replaces 1, 2 and 4)
+- **`move: {"r1/0": -14.0, "r2/0": 42.0}`:** with +31 m and 0, about 20 m were missing at 101 m: the front of دەرمانخانەی شێخان and half of the grey tower. The GPS of both drives, side street 116-78, the photo 1889619339045720 and the roofs on the satellite picture agree with the new values.
+- **`depth: {"r2/0": -8}`:** the script's own guess of the distance jumped between -4 and -18 m, so signs showed twice.
+- **Pins:** 47.3 to 49.0 (west corner of the curved building, at side street 116-78), 93.0 to 92.3 (curved building / grey tower), 138.0 to 141.0 (Suli Smile building / terracotta building), 173.0 to 172.5 and 268.0 to 268.3 (both ends of Shekhan Mall). The wall between the two towers wasn't pinned and still fits within 1.5 m.
+- **Buildings:** the tall part is two buildings, R4 (grey, blue glass) and R5 (Suli Smile Center). R3 is 43 m wide. R8 (mall) is 20 m deep.
+- **Left side:** made now. `front_strip.py` takes OSM's buildings or a plain line where nothing new is drawn (`front: {"left": 45}`, the wall).
