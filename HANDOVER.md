@@ -25,8 +25,10 @@ Jobs "osm shops and streets", "shop signs", "front photos" (also with `198 drive
 
 ## Where the work stands (30 Dec 2026)
 The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . It reads OSM each time. By-hand jobs come from `data/<id>/todo.json`; `publish_section.py` copies it and keeps the list of sections.
-- Section 198: buildings and older entries done, 64 of 68 shops in OSM. Box for OSM: `45.3939 35.5761 45.4016 35.5818`.
-- Section 291: goes to the end of the block since 30 Dec (`road.geojson` is 255 m; the claim map still says 212). 16 buildings in OSM at 13:05; the mapper checks R1, R2, L14 and R15 to R25 next, then 52 shops. What was wrong and how it was settled: `data/s291/front_report.md`, `checked.md`.
+- Section 198 is finished (30 Dec, 14:49, all 37 buildings and 68 shops read back). Box for OSM: `45.3939 35.5761 45.4016 35.5818`.
+- Section 291: 28 of 30 buildings in OSM, R1 and R2 can go up, then 52 shops, ZIRAK DECOR first. 12 buildings have no floor count. Box: `45.4042 35.5788 45.4102 35.5822`. `road.geojson` is 255 m, the claim map still says 212. What was wrong and how it was settled: `data/s291/front_report.md`, `checked.md`.
+- **After an upload or corrections: `check_section.py`** (its first lines say how). It lists what changed, missing tags, overlaps, streets through buildings, points outside buildings, older points and doubles. What it finds goes into `data/<id>/todo.json` and `sections/<id>/todo.json`.
+- New on the pages, 30 Dec: another photo for anything, also in OSM (`photo.js`, `tests/photos.py`), and corners added and removed on `section.html` (`tests/corners.py`).
 - Making the right street picture of 291 again: `front_picture.py s291`, then `front_gap.py s291 right <folder>`. The folder needs the photos named in `front_gap_right.json`; fetch them with the job "look up photos" (branch `previews`, overwritten by every run).
 - Section 198 has no `checked.md` yet, so `publish_section.py s198` refuses until someone writes it.
 - Pages: `index.html` home, `road.html` Jamal Erfan, `section.html` buildings, `shops.html` shops, `types.json` the list of types. The editor works alike on `road.html` and `shops.html`; keep it so.
@@ -48,9 +50,9 @@ The home page shows it live: https://rawazrauf.github.io/slemani_shop_mapper/ . 
 - **Sections stopped inside a block** (669 of 794 at one end at least). New ones are lengthened to the side streets by `blocks.py`; not run in a real preparation job yet, so look at the first one. It knows only the streets OSM has.
 - **A day with few photos can still fill a hole in the street picture.** The drive job needs a photo every few metres; a phone photo every 15 m is enough for `front_gap.py` (section 291, right side, R15 to R21). Look in `views.json` for other days before publishing a black stretch.
 - **A job runs the script that is on `tools` at GitHub.** Check that the push went through before starting one. On 30 Dec a failed push made the old script number the signs of 198 and 291 anew; undone at once.
-- `tests/t60`, `t240`, `t270`, `t290` stop on the finished Road 39; `home_page`, `shops_page`, `section_page`, `claim` run (30 Dec). `t300`, `t291`, `t250`, `two_roads` open the base address, which is the home page now: change it to `road.html` first. `two_roads.py` needs its pretend site in `/tmp/site`, which has to be made again.
+- `tests/t60`, `t240`, `t270`, `t290` stop on the finished Road 39; `shops_page`, `section_page s198`, `claim`, `photos`, `corners` run (30 Dec); `home_page` stops at a card that is gone, and `section_page s291` expects older building numbers. `t300`, `t291`, `t250`, `two_roads` open the base address, which is the home page now: change it to `road.html` first. `two_roads.py` needs its pretend site in `/tmp/site`, which has to be made again.
 
 ## To do, not urgent
 - **Counting the claim map again** (done on 28 Dec 2026, about 10 minutes): `bash fetch.sh "whole city"`, `git pull`, `python3 sections.py` (it takes the photo list from the branch `city-images`), compare with the old `sections.json`: numbers and lines must be the same. Then put it on `main`.
 - "Send for review" (`playbook/4-pages.md`), a Kurdish version of the pages, a smaller upload limit for beginners.
-- When section 198 is done: set `OPEN_PREPARE = true` in `claim.html`, change "Not yet" for preparers in `CONTRIBUTING.md` and the README, and write there how much of an AI plan a section takes.
+- Opening to preparers (section 198 is done; only on his word): set `OPEN_PREPARE = true` in `claim.html`, change "Not yet" for preparers in `CONTRIBUTING.md` and the README, and write there how much of an AI plan a section takes.
