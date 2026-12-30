@@ -319,7 +319,7 @@
   "phone": "",
   "sure": true,
   "same_as": null,
-  "note": "The small Latin line is blurred; ALAN is in the round logo."
+  "note": "ALAN BOUTIQUE is under the Kurdish name and in the round logo."
  },
  {
   "no": 24,
@@ -565,13 +565,13 @@
   "name": "وەرشەی سیروان",
   "ku": "وەرشەی سیروان",
   "ar": "",
-  "en": "",
+  "en": "SIRWAN CARSERVICE",
   "tag": "shop=car_repair",
   "floor": "0",
   "phone": "",
   "sure": true,
   "same_as": null,
-  "note": "CAR SERVICE beside the name, with car brand logos. MISSED: مێگا فیڵد (Mega Field), yellow letters on black beside Neon, below it خزمەتگوزاری کارەبایی (electrical service); MISSED: dark board with a grey emblem between Mega Field and the workshop, name not readable; MISSED: black board with a red and gold flame between that one and the workshop, red name not readable, also on a round sign with an arrow"
+  "note": "SIRWAN CARSERVICE under the round logo, CAR SERVICE beside the name, with car brand logos. MISSED: مێگا فیڵد (Mega Field), yellow letters on black beside Neon, below it خزمەتگوزاری کارەبایی (electrical service); MISSED: grey board with a gear and a wrench between Mega Field and the workshop, شو?نکاری مام فائق, one letter not clear; MISSED: black board with two chicken legs between that one and the workshop, مریشکۆ, also on a round sign"
  },
  {
   "no": 42,
@@ -734,12 +734,12 @@
   "ku": "",
   "ar": "",
   "en": "",
-  "tag": "",
+  "tag": "amenity=cafe",
   "floor": "0",
   "phone": "",
   "sure": false,
   "same_as": null,
-  "note": "White name on a round dark plate with a green oval logo, on the glass at the far end of the B&R building. The same green logo is on a post beside the street, under a brown sign. Name not readable."
+  "note": "White name on a round dark plate with a green oval logo, on the glass at the far end of the B&R building. The same green logo is on a post beside the street, under a brown sign. Name not readable. The window says COFFEE & and there are tables outside, so it is a cafe."
  },
  {
   "no": 54,
@@ -807,8 +807,8 @@
   "tag": "amenity=school",
   "floor": "",
   "phone": "",
-  "sure": false,
+  "sure": true,
   "same_as": null,
-  "note": "School. The line above is the education office (بەڕێوەبەرێتی پەروەردەی ڕۆژئاوا). جمال بابان is clear, the smaller lines are blurred. MISSED: second school on the white board to the right (قوتابخانەی ...), name not readable"
+  "note": "School. The line above is the education office (بەڕێوەبەرێتی پەروەردەی ڕۆژئاوا). All lines are clear in the photos of 23 July 2026. MISSED: second school on the white board to the right (قوتابخانەی ...), name not readable"
  }
 ]

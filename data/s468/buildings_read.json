@@ -317,7 +317,7 @@
   "extra": [
    {
     "name": "Alpha House",
-    "tag": "",
+    "tag": "shop=trade",
     "floor": "0",
     "sure": true
    }
@@ -359,21 +359,21 @@
   "to_m": 107,
   "name": "",
   "kind": "retail",
-  "floors": 1,
+  "floors": 2,
   "floors_sure": false,
-  "colour": "#3b3b3d",
+  "colour": "#8d8c88",
   "osm_way": null,
   "shops": [],
   "extra": [
    {
-    "name": "",
-    "tag": "",
+    "name": "شو?نکاری مام فائق",
+    "tag": "shop=car_repair",
     "floor": "0",
     "sure": false
    },
    {
-    "name": "",
-    "tag": "",
+    "name": "مریشکۆ",
+    "tag": "amenity=fast_food",
     "floor": "0",
     "sure": false
    }
@@ -382,7 +382,7 @@
    "right_02"
   ],
   "sure": false,
-  "note": "Low shops between the workshop and Neon."
+  "note": "Low shops with their signs in front, and behind them a grey building without windows, with water tanks on its roof. The satellite picture still shows a yard there. The two shops are مریشکۆ (beside the workshop) and a car body shop (beside Mega Field)."
  },
  {
   "side": "right",
