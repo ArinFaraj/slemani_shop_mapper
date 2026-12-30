@@ -10,3 +10,4 @@ Then:
 3. Update the road's page, `roads/<id>.md`, in a few lines.
 
 Outdoor kiosks may stand outside a building. Overpass can be hours behind; the job reads OSM's own API.
+4. A new item in `todo.json`: `since` is the time of the OSM copy it was found in, in UTC, never a later or rounded-up time. An edit made before `since` doesn't take the item off the home page.
